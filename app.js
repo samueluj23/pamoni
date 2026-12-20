@@ -43,7 +43,10 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
   }
 
   function waMessage(g, plan) {
-    if (g.whatsappText) return g.whatsappText;
+    if (g.whatsappText) {
+      if (!plan) return g.whatsappText;
+      return String(g.whatsappText).replace(/\s+$/, "") + " I am interested in the " + plan.name + " package (" + plan.monthly + "/mo).";
+    }
     var msg = "Hello, I saw " + g.name + " on Pamoni and I'm interested in joining.";
     if (plan) msg = "Hello, I saw " + g.name + " on Pamoni and I'm interested in the " + plan.name + " plan (" + plan.monthly + "/mo).";
     return msg;
@@ -60,6 +63,19 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
   }
 
   function groupPlans(g) { return g.plans || g.packages || []; }
+
+  function groupSlug(g) {
+    if (g && g.slug) return String(g.slug).trim().toLowerCase();
+    var base = String((g && g.name) || "").toLowerCase();
+    if (base.normalize) base = base.normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
+    return base.replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+
+  function groupUrl(g) {
+    var q = "?group=" + encodeURIComponent(groupSlug(g));
+    if (location.protocol !== "file:" && location.origin && location.origin !== "null") return location.origin + location.pathname + q;
+    return "https://samueluj23.github.io/pamoni/" + q;
+  }
 
   function contentsHTML(g, id) {
     var list = groupPlans(g);
@@ -217,7 +233,14 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
       html += '<div class="clear-row"><button class="btn btn-outline" type="button" id="clear-filters">Clear filters</button></div>';
     }
     dirEl.innerHTML = html;
-    dirEl.querySelectorAll(".listing[data-card-id]").forEach(function (card) {
+    applyDefaultPlans(dirEl);
+    dirEl.classList.remove("is-refreshing");
+    void dirEl.offsetWidth;
+    dirEl.classList.add("is-refreshing");
+  }
+
+  function applyDefaultPlans(root) {
+    root.querySelectorAll(".listing[data-card-id]").forEach(function (card) {
       var g = cardData[card.getAttribute("data-card-id")];
       if (!g || g.example || typeof g.defaultPlan !== "number") return;
       var btn = card.querySelector('.plan[data-plan="' + g.defaultPlan + '"]');
@@ -227,10 +250,9 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
       var hint = card.querySelector(".plans-hint");
       if (hint) hint.textContent = "Selected: " + groupPlans(g)[g.defaultPlan].name;
       renderContents(card, g, g.defaultPlan);
+      var wa = card.querySelector("[data-wa]");
+      if (wa && g.whatsapp) wa.href = waLink(g.whatsapp) + "?text=" + encodeURIComponent(waMessage(g, groupPlans(g)[g.defaultPlan] || null));
     });
-    dirEl.classList.remove("is-refreshing");
-    void dirEl.offsetWidth;
-    dirEl.classList.add("is-refreshing");
   }
 
   if (chipsEl) {
@@ -281,6 +303,34 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
   renderChips();
   renderCatChips();
   renderDirectory();
+
+  /* Direct group link: ?group=slug */
+  (function () {
+    var requested = "";
+    try { requested = new URLSearchParams(location.search).get("group") || ""; } catch (err) { requested = ""; }
+    requested = requested.trim().toLowerCase();
+    if (!requested) return;
+    var match = null;
+    for (var i = 0; i < groups.length; i++) {
+      if (groupSlug(groups[i]) === requested) { match = groups[i]; break; }
+    }
+    var single = document.getElementById("single-group");
+    var holder = document.getElementById("single-group-card");
+    if (!match || !single || !holder) {
+      var notice = document.getElementById("group-link-notice");
+      if (notice) notice.hidden = false;
+      return;
+    }
+    document.body.classList.add("single-group-mode");
+    document.title = match.name + " on Pamoni";
+    holder.innerHTML = cardHTML(match, {});
+    applyDefaultPlans(holder);
+    holder.querySelectorAll('a[href^="#"]').forEach(function (a) { a.setAttribute("href", "./" + a.getAttribute("href")); });
+    single.hidden = false;
+    document.querySelectorAll(".site-header .brand, .site-footer .brand").forEach(function (a) { a.setAttribute("href", "./"); });
+    document.querySelectorAll(".footer-nav a[href^='#']").forEach(function (a) { a.setAttribute("href", "./" + a.getAttribute("href")); });
+    window.scrollTo(0, 0);
+  })();
 
   /* Scroll buttons (demo CTA) */
   document.addEventListener("click", function (e) {
@@ -690,7 +740,7 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     var btn = e.target.closest ? e.target.closest(".share-btn") : null;
     if (!btn) return;
     var g = cardData[btn.getAttribute("data-share")] || {};
-    var url = location.origin && location.origin !== "null" ? location.origin + location.pathname + "#groups" : "https://samueluj23.github.io/pamoni/#groups";
+    var url = !g.example && groupSlug(g) ? groupUrl(g) : (location.origin && location.origin !== "null" ? location.origin + location.pathname + "#groups" : "https://samueluj23.github.io/pamoni/#groups");
     var title = g.example ? "Pamoni" : (g.name || "Pamoni");
     var text = g.example ? "Find checked savings and bulk-buying groups by city on Pamoni." : g.name + " on Pamoni. See plans and terms upfront.";
     var label = btn.querySelector("span");

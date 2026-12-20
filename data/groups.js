@@ -6,6 +6,7 @@
 
   {
     name: "Group name",
+    slug: "group-name",        // Optional. Short link name used in ?group=slug. Leave out to build one from the name.
     tag: "Founding Group",
     status: "Open",            // Open, Filling fast, Waitlist or Closed
     open: true,
@@ -47,6 +48,7 @@ window.PAMONI_CITIES = ["Lagos", "Abuja", "Port Harcourt", "Calabar", "Uyo", "Ib
 window.LIVE_GROUPS = [
   {
     name: "MIMI Foodstuff Savings Club",
+    slug: "mimi",
     tag: "Founding Group",
     status: "Open",
     open: true,
