@@ -43,6 +43,7 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
   }
 
   function waMessage(g, plan) {
+    if (g.whatsappText) return g.whatsappText;
     var msg = "Hello, I saw " + g.name + " on Pamoni and I'm interested in joining.";
     if (plan) msg = "Hello, I saw " + g.name + " on Pamoni and I'm interested in the " + plan.name + " plan (" + plan.monthly + "/mo).";
     return msg;
@@ -147,7 +148,7 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
         '<div class="block-title plans-title">Monthly packages <span class="plans-hint">' + (anyItems ? "Tap any plan to view items" : "Tap a plan to select it") + '</span></div>' +
         '<div class="plans" role="group" aria-label="Packages">' + plans + '</div>' +
         contentsHTML(g, id) +
-        (g.packagesNote && !anyItems ? '<p class="packages-note">' + esc(g.packagesNote) + '</p>' : '') +
+        (g.packagesNote ? '<p class="packages-note">' + esc(g.packagesNote) + '</p>' : '') +
         photosHTML(g, id) +
         '<div class="details"><p class="detail-copy"><span class="detail-title">Terms</span> ' + esc(g.terms) + '</p></div>' +
         '<div class="action-row">' + cta + shareBtn + '</div>' +
@@ -195,7 +196,7 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     if (!dirEl) return;
     var live = groups.filter(matches);
     var html = "";
-    var exampleShown = example && matches(example);
+    var exampleShown = !groups.length && example && matches(example);
     if (live.length) {
       html = live.map(function (g) { return cardHTML(g, { lazy: true }); }).join("");
     } else if (!groups.length && exampleShown && !isFiltered()) {
@@ -216,6 +217,17 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
       html += '<div class="clear-row"><button class="btn btn-outline" type="button" id="clear-filters">Clear filters</button></div>';
     }
     dirEl.innerHTML = html;
+    dirEl.querySelectorAll(".listing[data-card-id]").forEach(function (card) {
+      var g = cardData[card.getAttribute("data-card-id")];
+      if (!g || g.example || typeof g.defaultPlan !== "number") return;
+      var btn = card.querySelector('.plan[data-plan="' + g.defaultPlan + '"]');
+      if (!btn || !btn.hasAttribute("aria-expanded")) return;
+      btn.setAttribute("aria-pressed", "true");
+      btn.setAttribute("aria-expanded", "true");
+      var hint = card.querySelector(".plans-hint");
+      if (hint) hint.textContent = "Selected: " + groupPlans(g)[g.defaultPlan].name;
+      renderContents(card, g, g.defaultPlan);
+    });
     dirEl.classList.remove("is-refreshing");
     void dirEl.offsetWidth;
     dirEl.classList.add("is-refreshing");

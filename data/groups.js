@@ -44,7 +44,48 @@
 window.PAMONI_CATEGORIES = ["Food savings", "Bulk buying", "Group thrift", "Goal savings"];
 window.PAMONI_CITIES = ["Lagos", "Abuja", "Port Harcourt", "Calabar", "Uyo", "Ibadan", "Enugu"];
 
-window.LIVE_GROUPS = [];
+window.LIVE_GROUPS = [
+  {
+    name: "MIMI Foodstuff Savings Club",
+    tag: "Founding Group",
+    status: "Open",
+    open: true,
+    category: "Food savings",
+    city: "Calabar",
+    location: "Calabar, Cross River State",
+    cycle: "Jan 1 to Nov 30, 2027",
+    schedule: "11 monthly payments",
+    distribution: "Dec 2027",
+    entry: "Free registration",
+    plans: [
+      { name: "Essential", monthly: "\u20A612,000", total: "\u20A6132,000 total", items: [
+        "1 Bag of Rice (25kg)", "1 Live Chicken", "2 Litres Groundnut Oil", "3 Tins Tomato Paste", "1 Carton Noodles",
+        "1 Sachet Seasoning Cubes", "1 Sachet Salt", "7 Packs Spaghetti", "3 Tins Sardine", "15 Pieces IBAT Fish", "1 Medium Detergent"
+      ] },
+      { name: "Family", monthly: "\u20A615,500", total: "\u20A6170,500 total", items: [
+        "1 Bag of Rice (50kg)", "1 Live Chicken", "2 Litres Groundnut Oil", "4 Tins Tomato Paste", "1 Carton Noodles",
+        "2 Sachets Seasoning Cubes", "1 Sachet Salt", "10 Packs Spaghetti", "3 Tins Sardine", "20 Pieces IBAT Fish", "1 Sachet Milk", "1 Medium Detergent"
+      ] },
+      { name: "Premium Family", monthly: "\u20A620,000", total: "\u20A6220,000 total", items: [
+        "1 Bag of Rice (50kg)", "2 Live Chickens", "3 Litres Groundnut Oil", "5 Tins Tomato Paste", "1 Carton Noodles",
+        "2 Sachets Seasoning Cubes", "2 Sachets Salt", "1 Carton Spaghetti", "5 Tins Sardine", "25 Pieces IBAT Fish", "1 Sachet Milk", "1 Sachet Sugar", "1 Big Detergent"
+      ] }
+    ],
+    defaultPlan: 0,
+    packagesNote: "Each package contains essential foodstuffs. Tap any package to compare items, or message MIMI on WhatsApp for full details.",
+    terms: "Free registration, foodstuff only, no cash payouts",
+    verification: "Checked by Pamoni.",
+    whatsapp: "07064721718",
+    whatsappDisplay: "0706 472 1718",
+    whatsappText: "Hi MIMI Foodstuff Savings Club, I found your group on Pamoni and would like to join.",
+    photos: [
+      { src: "assets/mimi/mimi-haul-1.jpg", alt: "Past foodstuff package delivery with rice, oil, pasta, tomato paste, and seasoning" },
+      { src: "assets/mimi/mimi-haul-2.jpg", alt: "Past delivery haul with bag of rice, noodles, oil, pasta, and salt" },
+      { src: "assets/mimi/mimi-haul-3.jpg", alt: "Past foodstuff bundle with groundnut oil, noodles, spaghetti, tomato mix, and salt" },
+      { src: "assets/mimi/mimi-haul-4.jpg", alt: "Bulk foodstuff cartons and bags stacked for member distribution" }
+    ]
+  }
+];
 
 
 window.EXAMPLE_GROUP = {
