@@ -262,7 +262,7 @@ button,input,textarea{font:inherit;color:inherit}
 .waitlist-note{margin-top:32px;padding-top:24px;border-top:1px solid var(--line)}
 .waitlist-note h3{font-size:1.0625rem;margin-bottom:6px}
 .waitlist-note p{color:var(--slate);font-size:.9375rem;margin-bottom:14px;max-width:48ch}
-.form-card{background:var(--white);border:1px solid var(--line);border-radius:var(--r-xl);padding:24px 20px;box-shadow:var(--shadow-md)}
+.form-card{position:relative;background:var(--white);border:1px solid var(--line);border-radius:var(--r-xl);padding:24px 20px;box-shadow:var(--shadow-md)}
 @media (min-width:640px){.form-card{padding:32px}}
 .role-switch{border:0;margin:0 0 24px;padding:4px;display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--sand);border-radius:12px}
 .role{position:relative;display:block}
@@ -581,3 +581,19 @@ h2,.hp-cities{text-wrap:balance}
 .listing .listing-tags{flex:1 1 auto;min-width:0}
 .listing .listing-top .status{flex:none;margin-top:4px}
 .listing .details .detail-copy{text-wrap:pretty}
+
+
+/* ---------- Trust tabs on mobile, direct form submission ---------- */
+.trust-tabs{display:none}
+@media (max-width:767px){
+  .trust-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:0 0 16px;background:rgba(255,255,255,.08);border:1px solid rgba(251,247,238,.14);border-radius:12px}
+  .trust-tab{min-height:44px;padding:8px 10px;border:0;border-radius:9px;background:transparent;color:var(--cream);font-family:var(--display);font-weight:700;font-size:.9375rem;cursor:pointer;transition:background .15s ease,color .15s ease}
+  .trust-tab[aria-selected="true"]{background:var(--cream);color:var(--pine)}
+  .trust-tab:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .trust-grid[data-active="list"] #trust-panel-pay,.trust-grid[data-active="pay"] #trust-panel-list{display:none}
+}
+@media (min-width:768px){.trust-grid{grid-template-columns:1fr 1fr;gap:24px;align-items:stretch}}
+.hp-field{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0;pointer-events:none}
+#submit-btn:disabled{opacity:.75;cursor:progress}
+.confirm.is-fallback .confirm-head .icon{color:var(--clay)}
+.confirm [hidden]{display:none!important}

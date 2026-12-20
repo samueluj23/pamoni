@@ -1,3 +1,4 @@
+var FORM_ENDPOINT = "https://formsubmit.co/ajax/samueluj23@gmail.com";
 (function () {
   "use strict";
 
@@ -346,7 +347,9 @@
     if (input) input.checked = true;
     document.getElementById("organizer-fields").hidden = v !== "organizer";
     document.getElementById("member-fields").hidden = v !== "member";
-    document.getElementById("submit-btn").textContent = v === "member" ? "Review request" : "Review application";
+    document.getElementById("submit-btn").textContent = v === "member" ? "Join waitlist" : "Submit application";
+    var fine = document.getElementById("form-fine");
+    if (fine) fine.textContent = v === "member" ? "No spam. We only message when groups open." : "We review every submission and reply on WhatsApp.";
   }
   if (form) {
     form.querySelectorAll('input[name="role"]').forEach(function (r) { r.addEventListener("change", function () { setRole(r.value); }); });
@@ -445,19 +448,96 @@
         return;
       }
 
+      var isMember = role() === "member";
+      var submittedAt = new Date().toLocaleString("en-NG", { timeZone: "Africa/Lagos", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) + " WAT";
+      var payload;
+      if (!isMember) {
+        payload = {
+          _subject: "New Pamoni organizer: " + name + " (" + city + ")",
+          Role: "Organizer",
+          "Group name": name,
+          Category: val("f-cat"),
+          City: city,
+          "Delivery areas": areas || "Not given",
+          Plans: plans,
+          "Start date": niceDate(start),
+          "Payment schedule": val("f-sched"),
+          WhatsApp: phone,
+          "Social page": social || "Not given"
+        };
+      } else {
+        payload = {
+          _subject: "New Pamoni member waitlist: " + mc,
+          Role: "Member waitlist",
+          Name: mn,
+          City: mc,
+          Category: mcat || "Any category",
+          WhatsApp: mct,
+          Email: mem || "Not given"
+        };
+      }
+      payload["Submitted at"] = submittedAt;
+      payload._template = "table";
+      payload._captcha = "false";
+      payload._honey = val("f-honey");
+
       summaryEl.textContent = lines.join("\n");
-      document.getElementById("confirm-title").textContent = role() === "member" ? "Your waitlist request is ready" : "Your application is ready";
-      form.hidden = true;
-      confirmBox.hidden = false;
-      confirmBox.focus();
+      var btn = document.getElementById("submit-btn");
+      var btnLabel = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Sending...";
+      form.setAttribute("aria-busy", "true");
+
+      (payload._honey ? Promise.resolve(true) : sendSubmission(payload)).then(function (ok) {
+        showResult(ok, isMember);
+      }, function () {
+        showResult(false, isMember);
+      }).then(function () {
+        btn.disabled = false;
+        btn.textContent = btnLabel;
+        form.removeAttribute("aria-busy");
+      });
     });
+  }
+
+  function sendSubmission(payload) {
+    if (!window.fetch) return Promise.resolve(false);
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 15000);
+    return fetch(FORM_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(payload),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (res) {
+      clearTimeout(timer);
+      if (!res.ok) return false;
+      return res.json().then(function (data) {
+        return !data || data.success === undefined || String(data.success) === "true";
+      }, function () { return true; });
+    }, function (err) { clearTimeout(timer); throw err; });
+  }
+
+  function showResult(ok, isMember) {
+    var box = confirmBox;
+    box.classList.toggle("is-fallback", !ok);
+    document.getElementById("confirm-title").textContent = ok ? (isMember ? "You're on the waitlist" : "Application received") : "Could not send directly";
+    document.getElementById("confirm-copy").textContent = ok
+      ? (isMember ? "We will message you on WhatsApp when groups open in your city." : "We will review your details and reply on WhatsApp with a preview to approve.")
+      : "Could not send directly. Copy your summary below and send to @usepamoni on X.";
+    document.getElementById("copy-btn").hidden = ok;
+    document.getElementById("again-btn").hidden = !ok;
+    document.getElementById("edit-btn").hidden = ok;
+    form.hidden = true;
+    box.hidden = false;
+    box.focus();
   }
 
   var copyBtn = document.getElementById("copy-btn");
   if (copyBtn) {
     copyBtn.addEventListener("click", function () {
       var text = summaryEl.textContent;
-      function done() { copyBtn.textContent = "Copied"; setTimeout(function () { copyBtn.textContent = "Copy application"; }, 2200); }
+      function done() { copyBtn.textContent = "Copied"; setTimeout(function () { copyBtn.textContent = "Copy summary"; }, 2200); }
       function fallback() {
         var ta = document.createElement("textarea");
         ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
@@ -467,6 +547,18 @@
       }
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
       else fallback();
+    });
+  }
+  var againBtn = document.getElementById("again-btn");
+  if (againBtn) {
+    againBtn.addEventListener("click", function () {
+      var keep = role();
+      form.reset();
+      setRole(keep);
+      ["f-city", "m-city"].forEach(function (id) { var el = document.getElementById(id); if (el) el.dispatchEvent(new Event("change")); });
+      confirmBox.hidden = true; form.hidden = false;
+      var first = form.querySelector(keep === "member" ? "#m-name" : "#f-name");
+      if (first) first.focus();
     });
   }
   var editBtn = document.getElementById("edit-btn");
@@ -642,4 +734,33 @@
     }, { rootMargin: "-40% 0px -55% 0px" });
     Object.keys(map).forEach(function (k) { io.observe(document.getElementById(k)); });
   }
+})();
+
+
+/* Trust tabs (mobile) */
+(function () {
+  var list = document.querySelector(".trust-tabs");
+  if (!list) return;
+  var tabs = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
+  var grid = document.querySelector("#trust .trust-grid");
+  function select(i, focus) {
+    tabs.forEach(function (t, j) {
+      var on = i === j;
+      t.setAttribute("aria-selected", on ? "true" : "false");
+      t.tabIndex = on ? 0 : -1;
+    });
+    grid.setAttribute("data-active", tabs[i].id === "trust-tab-pay" ? "pay" : "list");
+    if (focus) tabs[i].focus();
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener("click", function () { select(i, false); });
+    t.addEventListener("keydown", function (e) {
+      var k = e.key, n = null;
+      if (k === "ArrowRight" || k === "ArrowDown") n = (i + 1) % tabs.length;
+      else if (k === "ArrowLeft" || k === "ArrowUp") n = (i - 1 + tabs.length) % tabs.length;
+      else if (k === "Home") n = 0;
+      else if (k === "End") n = tabs.length - 1;
+      if (n !== null) { e.preventDefault(); select(n, true); }
+    });
+  });
 })();

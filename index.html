@@ -230,8 +230,12 @@
         <h2 id="trust-title">What we check, and how to stay safe</h2>
         <p class="section-lead">Every organizer is checked before listing, and payments go directly to the group.</p>
       </div>
-      <div class="trust-grid">
-        <div class="trust-col">
+      <div class="trust-tabs" role="tablist" aria-label="Trust and safety">
+        <button class="trust-tab" type="button" role="tab" id="trust-tab-list" aria-controls="trust-panel-list" aria-selected="true">Before we list</button>
+        <button class="trust-tab" type="button" role="tab" id="trust-tab-pay" aria-controls="trust-panel-pay" aria-selected="false" tabindex="-1">Before you pay</button>
+      </div>
+      <div class="trust-grid" data-active="list">
+        <div class="trust-col" id="trust-panel-list" role="tabpanel" aria-labelledby="trust-tab-list">
           <h3 class="trust-col-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>Before we list</h3>
           <ul class="trust-list">
             <li><strong>Active history.</strong> Business page, social profile, and WhatsApp contact.</li>
@@ -240,7 +244,7 @@
             <li><strong>Organizer approval.</strong> Every listing is approved before going public.</li>
           </ul>
         </div>
-        <div class="trust-col">
+        <div class="trust-col" id="trust-panel-pay" role="tabpanel" aria-labelledby="trust-tab-pay">
           <h3 class="trust-col-title"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Before you pay</h3>
           <ul class="trust-list">
             <li><strong>Match the account name.</strong> Confirm the bank account matches the organizer.</li>
@@ -304,6 +308,7 @@
 
       <div class="form-card">
         <form id="apply-form" novalidate>
+          <input class="hp-field" type="text" name="_honey" id="f-honey" tabindex="-1" autocomplete="off" aria-hidden="true">
           <fieldset class="role-switch">
             <legend class="sr-only">I am</legend>
             <label class="role"><input type="radio" name="role" value="organizer" checked><span>I run a group</span></label>
@@ -435,8 +440,8 @@
             </div>
           </div>
 
-          <button class="btn btn-gold btn-lg btn-block" type="submit" id="submit-btn">Review application</button>
-          <p class="form-fine">Review before you send.</p>
+          <button class="btn btn-gold btn-lg btn-block" type="submit" id="submit-btn">Submit application</button>
+          <p class="form-fine" id="form-fine">We review every submission and reply on WhatsApp.</p>
         </form>
 
         <div class="confirm" id="confirm" hidden tabindex="-1" aria-live="polite">
@@ -447,8 +452,9 @@
           <p class="confirm-copy" id="confirm-copy">Copy it, then send it to @usepamoni on X in a direct message.</p>
           <pre class="summary" id="summary"></pre>
           <div class="confirm-actions">
-            <button class="btn btn-gold" type="button" id="copy-btn">Copy application</button>
-            <a class="btn btn-outline" id="x-link" href="https://x.com/usepamoni" target="_blank" rel="noopener">Open @usepamoni on X</a>
+            <button class="btn btn-gold" type="button" id="copy-btn">Copy summary</button>
+            <a class="btn btn-outline" id="x-link" href="https://x.com/usepamoni" target="_blank" rel="noopener">Message @usepamoni on X</a>
+            <button class="btn btn-outline" type="button" id="again-btn" hidden>Submit another</button>
           </div>
           <button class="link-btn" type="button" id="edit-btn">Edit details</button>
         </div>
