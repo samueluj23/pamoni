@@ -623,9 +623,13 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     document.getElementById("copy-btn").hidden = ok;
     document.getElementById("again-btn").hidden = !ok;
     document.getElementById("edit-btn").hidden = ok;
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     form.hidden = true;
     box.hidden = false;
-    box.focus();
+    window.requestAnimationFrame(function () {
+      box.scrollIntoView({ behavior: "smooth", block: "start" });
+      box.focus({ preventScroll: true });
+    });
   }
 
   var copyBtn = document.getElementById("copy-btn");

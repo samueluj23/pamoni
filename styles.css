@@ -620,3 +620,5 @@ h2,.hp-cities{text-wrap:balance}
 .confirm .icon-err{display:none;color:var(--clay)}
 .confirm.is-fallback .icon-ok{display:none}
 .confirm.is-fallback .icon-err{display:inline-block}
+
+#confirm { scroll-margin-top: 84px; }
