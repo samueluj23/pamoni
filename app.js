@@ -20,20 +20,85 @@
 
   var waIcon = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.8-.8L3 21l1.9-4.9A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/></svg>';
 
+  var cardSeq = 0;
+  var cardData = {};
+
+  function initials(name) {
+    var skip = { foodstuff: 1, savings: 1, club: 1, group: 1, foods: 1, food: 1, and: 1, the: 1, of: 1 };
+    var words = String(name || "").replace(/[^\w\s]/g, " ").split(/\s+/).filter(Boolean);
+    var main = words.filter(function (w) { return !skip[w.toLowerCase()]; });
+    if (!main.length) main = words;
+    if (main.length === 1) return main[0].slice(0, 2).toUpperCase();
+    return (main[0].charAt(0) + main[1].charAt(0)).toUpperCase();
+  }
+
+  function avatarHTML(g) {
+    if (g.logo) {
+      return '<img class="avatar" src="' + esc(g.logo) + '" alt="' + esc(g.name) + ' logo" width="48" height="48" loading="lazy" decoding="async">';
+    }
+    return '<span class="avatar avatar-mono" aria-hidden="true">' + esc(initials(g.name)) + '</span>';
+  }
+
+  function waMessage(g, plan) {
+    var msg = "Hello, I saw " + g.name + " on Pamoni and I'm interested in joining.";
+    if (plan) msg = "Hello, I saw " + g.name + " on Pamoni and I'm interested in the " + plan.name + " plan (" + plan.monthly + "/mo).";
+    return msg;
+  }
+
+  function photosHTML(g, id) {
+    var photos = Array.isArray(g.photos) ? g.photos.filter(function (p) { return p && p.src; }) : [];
+    if (!photos.length) return "";
+    return '<div class="photos"><div class="block-title">Past delivery proof</div><div class="photo-strip">' +
+      photos.map(function (p, i) {
+        return '<button class="photo-thumb" type="button" data-card="' + id + '" data-photo="' + i + '" aria-label="View photo ' + (i + 1) + ' of ' + photos.length + (p.caption ? ": " + esc(p.caption) : "") + '">' +
+          '<img src="' + esc(p.src) + '" alt="' + esc(p.alt || p.caption || g.name + " past delivery") + '" width="160" height="100" loading="lazy" decoding="async"></button>';
+      }).join("") + '</div></div>';
+  }
+
+  function groupPlans(g) { return g.plans || g.packages || []; }
+
+  function contentsHTML(g, id) {
+    var list = groupPlans(g);
+    if (!list.some(function (p) { return Array.isArray(p.items) && p.items.length; })) return "";
+    return '<div class="contents" id="contents-' + id + '"><div class="contents-clip"><div class="contents-panel" aria-live="polite"></div></div></div>';
+  }
+
+  function renderContents(card, g, idx) {
+    var box = card.querySelector(".contents");
+    if (!box) return;
+    var panel = box.querySelector(".contents-panel");
+    var plan = idx == null ? null : groupPlans(g)[idx];
+    if (!plan || !Array.isArray(plan.items) || !plan.items.length) {
+      box.classList.remove("is-open");
+      return;
+    }
+    var check = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    panel.innerHTML = '<p class="contents-title">What\'s in ' + esc(plan.name) + (g.example ? ' <span class="contents-flag">Example items</span>' : '') + '</p>' +
+      '<ul class="contents-list">' + plan.items.map(function (it) { return '<li>' + check + '<span>' + esc(it) + '</span></li>'; }).join("") + '</ul>';
+    box.classList.add("is-open");
+  }
+
   function cardHTML(g, opts) {
     opts = opts || {};
     var isExample = !!g.example;
-    var plans = (g.plans || []).map(function (p) {
-      return '<div class="plan"><div class="plan-name">' + esc(p.name) + '</div>' +
+    var id = "card" + (++cardSeq);
+    cardData[id] = g;
+    var planList = groupPlans(g);
+    var anyItems = planList.some(function (p) { return Array.isArray(p.items) && p.items.length; });
+    var plans = planList.map(function (p, i) {
+      var hasItems = Array.isArray(p.items) && p.items.length;
+      return '<button class="plan" type="button" aria-pressed="false" ' + (hasItems ? 'aria-expanded="false" aria-controls="contents-' + id + '" ' : '') + 'data-plan="' + i + '"><span class="plan-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="plan-name">' + esc(p.name) + '</div>' +
         '<div class="plan-price">' + esc(p.monthly) + '<span>/mo</span></div>' +
-        '<div class="plan-total">' + esc(p.total) + '</div></div>';
+        '<div class="plan-total">' + esc(p.total) + '</div>' +
+        (hasItems ? '<span class="plan-view">View items<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>' : '') +
+        '</button>';
     }).join("");
 
     var cta;
     if (isExample) {
       cta = '<button class="cta-btn is-demo" type="button" data-scroll="#list-group">See how listing works</button>';
     } else if (g.whatsapp) {
-      cta = '<a class="cta-btn" href="' + esc(waLink(g.whatsapp)) + '" target="_blank" rel="noopener">' + waIcon +
+      cta = '<a class="cta-btn" data-wa="' + id + '" href="' + esc(waLink(g.whatsapp) + "?text=" + encodeURIComponent(waMessage(g, null))) + '" target="_blank" rel="noopener">' + waIcon +
         'WhatsApp ' + esc(g.whatsappDisplay || g.whatsapp) + '</a>';
     } else {
       cta = "";
@@ -45,30 +110,35 @@
       loc += ". Delivers to " + g.coverage;
     }
 
-    return '<article class="listing' + (isExample ? " is-example" : "") + '">' +
+    return '<article data-card-id="' + id + '" class="listing' + (isExample ? " is-example" : "") + '">' +
       '<div class="listing-bar"><div class="listing-brand"><img src="' + LOGO + '" alt="" width="28" height="28"' + (opts.lazy ? ' loading="lazy"' : '') + '><span>Pamoni</span></div>' +
-      '<span class="listing-bar-right">' + (isExample ? "Sample" : "2027 listing") + '</span></div>' +
+      '<span class="listing-bar-right">' + (isExample ? "Sample" : "Verified listing") + '</span></div>' +
       '<div class="listing-body">' +
         '<div class="listing-top"><span class="tag">' + esc(g.tag || "Founding Group") + '</span>' +
-        '<span class="status' + statusClass + '">' + esc(g.status || "Open for 2027") + '</span></div>' +
+        '<span class="status' + statusClass + '">' + esc(g.status || "Open to join") + '</span></div>' +
+        '<div class="listing-id">' + avatarHTML(g) + '<div class="listing-id-text">' +
         '<h3 class="listing-name">' + esc(g.name) + '</h3>' +
         '<p class="listing-loc">' + esc(loc) + '</p>' +
+        '</div></div>' +
         '<div class="info-strip">' +
           '<div class="info-item"><div class="info-label">Cycle</div><div class="info-value">' + esc(g.cycle) + '</div></div>' +
           '<div class="info-item"><div class="info-label">Schedule</div><div class="info-value">' + esc(g.schedule) + '</div></div>' +
           '<div class="info-item"><div class="info-label">Distribution</div><div class="info-value">' + esc(g.distribution) + '</div></div>' +
           '<div class="info-item"><div class="info-label">Entry fee</div><div class="info-value">' + esc(g.entry) + '</div></div>' +
         '</div>' +
-        '<div class="block-title">Monthly packages</div>' +
-        '<div class="plans">' + plans + '</div>' +
+        '<div class="block-title plans-title">Monthly packages <span class="plans-hint">' + (anyItems ? "Tap a plan to view items" : "Tap a plan to select it") + '</span></div>' +
+        '<div class="plans" role="group" aria-label="Packages">' + plans + '</div>' +
+        contentsHTML(g, id) +
+        (g.packagesNote ? '<p class="packages-note">' + esc(g.packagesNote) + '</p>' : '') +
+        photosHTML(g, id) +
         '<div class="details">' +
           '<div><div class="detail-title">Terms</div><p class="detail-copy">' + esc(g.terms) + '</p></div>' +
           '<div><div class="detail-title">Verification</div><p class="detail-copy">' + esc(g.verification) + '</p></div>' +
         '</div>' +
-        '<div class="cta-row"><div><div class="cta-title">' + (isExample ? "Your group could be listed here" : "Join " + esc(g.name) + " for 2027") + '</div>' +
-        '<div class="cta-sub">' + (isExample ? "Coordinators approve their preview before it goes public." : "Message the coordinator directly for item lists and terms.") + '</div></div>' +
+        '<div class="cta-row"><div><div class="cta-title">' + (isExample ? "Your group could be listed here" : "Join " + esc(g.name)) + '</div>' +
+        '<div class="cta-sub">' + (isExample ? "Organizers approve their preview before it goes public." : "Message the organizer directly for item lists and terms.") + '</div></div>' +
         cta + '</div>' +
-        '<p class="listing-foot">Independent coordinator. Payments go directly to the group.</p>' +
+        '<p class="listing-foot">Independent organizer. Payments go directly to the group.</p>' +
       '</div></article>';
   }
 
@@ -114,14 +184,21 @@
       var where = state.city === "All" ? "" : " in " + esc(state.city);
       var filtered = state.city !== "All" || state.q.trim();
       html = '<div class="empty"><h3>' + (groups.length && filtered ? "No groups match" + where + " yet" : "No verified groups listed" + where + " yet") + '</h3>' +
-        '<p>' + (groups.length ? "Try another city, or list your group to be first here." : "The first checked 2027 groups will appear here this week.") + '</p>' +
-        '<a class="btn btn-pine" href="#list-group">List your 2027 group</a></div>';
+        '<p>' + (groups.length ? "Try another city, or list your group to be first here." : "The first checked groups will appear here this week.") + '</p>' +
+        '<a class="btn btn-pine" href="#list-group">List your group</a></div>';
     }
     if (exampleShown) {
       html += '<div class="example-block">' + cardHTML(example, { lazy: true }) +
         '<p class="example-note"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>This is a sample layout, not a real group. Example figures only.</span></p></div>';
     }
+    var filtered = state.city !== "All" || state.q.trim();
+    if (filtered && !live.length) {
+      html += '<div class="clear-row"><button class="btn btn-outline" type="button" id="clear-filters">Clear filters</button></div>';
+    }
     dirEl.innerHTML = html;
+    dirEl.classList.remove("is-refreshing");
+    void dirEl.offsetWidth;
+    dirEl.classList.add("is-refreshing");
   }
 
   if (chipsEl) {
@@ -133,6 +210,17 @@
       renderDirectory();
       var again = chipsEl.querySelector('[data-city="' + CSS.escape(state.city) + '"]');
       if (again) again.focus({ preventScroll: true });
+    });
+  }
+  if (dirEl) {
+    dirEl.addEventListener("click", function (e) {
+      if (e.target.closest("#clear-filters")) {
+        state.city = "All"; state.q = "";
+        if (searchEl) searchEl.value = "";
+        renderChips(); renderDirectory();
+        var first = chipsEl && chipsEl.querySelector(".chip");
+        if (first) first.focus({ preventScroll: true });
+      }
     });
   }
   if (searchEl) {
@@ -187,15 +275,19 @@
     });
   });
 
-  /* FAQ accordion */
+  /* FAQ accordion (animated) */
   document.querySelectorAll(".acc-btn").forEach(function (btn) {
     btn.addEventListener("click", function () {
       var open = btn.getAttribute("aria-expanded") === "true";
       btn.setAttribute("aria-expanded", String(!open));
       var panel = document.getElementById(btn.getAttribute("aria-controls"));
-      if (panel) panel.hidden = open;
+      if (!panel) return;
+      panel.classList.toggle("is-open", !open);
+      panel.setAttribute("aria-hidden", String(open));
+      if (open) panel.setAttribute("inert", ""); else panel.removeAttribute("inert");
     });
   });
+  document.querySelectorAll(".acc-panel").forEach(function (p) { p.hidden = false; p.setAttribute("aria-hidden", "true"); p.setAttribute("inert", ""); });
 
   /* Application form */
   var form = document.getElementById("apply-form");
@@ -205,13 +297,13 @@
 
   function role() {
     var r = form && form.querySelector('input[name="role"]:checked');
-    return r ? r.value : "coordinator";
+    return r ? r.value : "organizer";
   }
   function setRole(v) {
     if (!form) return;
     var input = form.querySelector('input[name="role"][value="' + v + '"]');
     if (input) input.checked = true;
-    document.getElementById("coordinator-fields").hidden = v !== "coordinator";
+    document.getElementById("organizer-fields").hidden = v !== "organizer";
     document.getElementById("member-fields").hidden = v !== "member";
     document.getElementById("submit-btn").textContent = v === "member" ? "Prepare my waitlist request" : "Prepare my application";
   }
@@ -241,15 +333,15 @@
       var lines = [], firstBad = null;
       function check(inputId, errId, msg, ok) { setErr(inputId, errId, ok ? "" : msg); if (!ok && !firstBad) firstBad = document.getElementById(inputId); }
 
-      if (role() === "coordinator") {
+      if (role() === "organizer") {
         var name = val("f-name"), city = val("f-city"), plans = val("f-plans"), start = val("f-start"), phone = val("f-phone");
         check("f-name", "e-name", "Enter your group or business name.", name.length > 1);
         check("f-city", "e-city", "Enter your city and where you deliver.", city.length > 1);
-        check("f-plans", "e-plans", "Add your 2027 plans and amounts.", plans.length > 1);
+        check("f-plans", "e-plans", "Add your plans and amounts.", plans.length > 1);
         check("f-start", "e-start", "Enter your start date.", start.length > 1);
         var digits = phone.replace(/\D/g, "");
         check("f-phone", "e-phone", "Enter a valid WhatsApp number.", digits.length >= 10 && digits.length <= 14);
-        lines = ["Pamoni 2027 group listing application", "", "Group: " + name, "City and coverage: " + city, "2027 plans: " + plans, "Start date: " + start, "WhatsApp: " + phone];
+        lines = ["Pamoni group listing application", "", "Group: " + name, "City and coverage: " + city, "Plans: " + plans, "Start date: " + start, "WhatsApp: " + phone];
       } else {
         var mn = val("m-name"), mc = val("m-city"), mct = val("m-contact");
         check("m-name", "e-mname", "Enter your name.", mn.length > 1);
@@ -290,5 +382,132 @@
       var first = form.querySelector(role() === "member" ? "#m-name" : "#f-name");
       if (first) first.focus();
     });
+  }
+
+  /* Package selector */
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest(".plan[data-plan]");
+    if (!btn) return;
+    var card = btn.closest(".listing");
+    if (!card) return;
+    var wasOn = btn.getAttribute("aria-pressed") === "true";
+    card.querySelectorAll(".plan[data-plan]").forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+    if (!wasOn) btn.setAttribute("aria-pressed", "true");
+    var id = card.getAttribute("data-card-id");
+    var g = cardData[id];
+    var wa = card.querySelector("[data-wa]");
+    if (g && wa) {
+      var plan = !wasOn && groupPlans(g).length ? groupPlans(g)[Number(btn.getAttribute("data-plan"))] : null;
+      wa.href = waLink(g.whatsapp) + "?text=" + encodeURIComponent(waMessage(g, plan));
+    }
+    var hint = card.querySelector(".plans-hint");
+    if (hint) {
+      var sel = !wasOn && g && groupPlans(g).length ? groupPlans(g)[Number(btn.getAttribute("data-plan"))] : null;
+      var anyItems = g && groupPlans(g).some(function (p) { return Array.isArray(p.items) && p.items.length; });
+      hint.textContent = sel ? "Selected: " + sel.name : (anyItems ? "Tap a plan to view items" : "Tap a plan to select it");
+    }
+    if (g) renderContents(card, g, wasOn ? null : Number(btn.getAttribute("data-plan")));
+    card.querySelectorAll(".plan[data-plan]").forEach(function (b) {
+      if (b.hasAttribute("aria-expanded")) b.setAttribute("aria-expanded", String(b.getAttribute("aria-pressed") === "true"));
+    });
+  });
+
+  /* Lightbox */
+  var lb = document.getElementById("lightbox");
+  var lbImg = document.getElementById("lb-img");
+  var lbCap = document.getElementById("lb-caption");
+  var lbState = { photos: [], i: 0, opener: null };
+
+  function lbShow(i) {
+    var n = lbState.photos.length;
+    lbState.i = (i + n) % n;
+    var p = lbState.photos[lbState.i];
+    lbImg.src = p.src;
+    lbImg.alt = p.alt || p.caption || "";
+    lbCap.textContent = (p.caption ? p.caption + " (" : "(") + (lbState.i + 1) + " of " + n + ")";
+    if (!p.caption) lbCap.textContent = (lbState.i + 1) + " of " + n;
+    var multi = n > 1;
+    document.getElementById("lb-prev").hidden = !multi;
+    document.getElementById("lb-next").hidden = !multi;
+  }
+  function lbOpen(cardId, i, opener) {
+    var g = cardData[cardId];
+    if (!g || !lb) return;
+    lbState.photos = (g.photos || []).filter(function (p) { return p && p.src; });
+    lbState.opener = opener;
+    lbShow(i);
+    lb.hidden = false;
+    document.body.classList.add("lb-open");
+    document.getElementById("lb-close").focus();
+  }
+  function lbClose() {
+    if (!lb || lb.hidden) return;
+    lb.hidden = true;
+    document.body.classList.remove("lb-open");
+    if (lbState.opener) lbState.opener.focus({ preventScroll: true });
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest(".photo-thumb");
+    if (t) lbOpen(t.getAttribute("data-card"), Number(t.getAttribute("data-photo")), t);
+  });
+  if (lb) {
+    document.getElementById("lb-close").addEventListener("click", lbClose);
+    document.getElementById("lb-prev").addEventListener("click", function () { lbShow(lbState.i - 1); });
+    document.getElementById("lb-next").addEventListener("click", function () { lbShow(lbState.i + 1); });
+    lb.addEventListener("click", function (e) { if (e.target === lb || e.target.classList.contains("lb-figure")) lbClose(); });
+    document.addEventListener("keydown", function (e) {
+      if (lb.hidden) return;
+      if (e.key === "Escape") lbClose();
+      else if (e.key === "ArrowLeft") lbShow(lbState.i - 1);
+      else if (e.key === "ArrowRight") lbShow(lbState.i + 1);
+      else if (e.key === "Tab") {
+        var f = Array.prototype.filter.call(lb.querySelectorAll("button"), function (b) { return !b.hidden; });
+        var idx = f.indexOf(document.activeElement);
+        e.preventDefault();
+        f[(idx + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus();
+      }
+    });
+    var tx = null;
+    lb.addEventListener("touchstart", function (e) { tx = e.changedTouches[0].clientX; }, { passive: true });
+    lb.addEventListener("touchend", function (e) {
+      if (tx == null) return;
+      var dx = e.changedTouches[0].clientX - tx;
+      if (Math.abs(dx) > 50 && lbState.photos.length > 1) lbShow(lbState.i + (dx < 0 ? 1 : -1));
+      tx = null;
+    }, { passive: true });
+  }
+
+  /* Broken group logo falls back to initials */
+  document.addEventListener("error", function (e) {
+    var img = e.target;
+    if (img && img.classList && img.classList.contains("avatar")) {
+      var card = img.closest(".listing");
+      var g = card && cardData[card.getAttribute("data-card-id")];
+      var span = document.createElement("span");
+      span.className = "avatar avatar-mono";
+      span.setAttribute("aria-hidden", "true");
+      span.textContent = initials(g ? g.name : "");
+      img.replaceWith(span);
+    }
+  }, true);
+
+  /* Header shadow on scroll + active nav link */
+  var header = document.getElementById("site-header");
+  function onScroll() { if (header) header.classList.toggle("is-scrolled", window.scrollY > 8); }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav-list a[href^="#"]'));
+  if ("IntersectionObserver" in window && navLinks.length) {
+    var map = {};
+    navLinks.forEach(function (a) { var sec = document.querySelector(a.getAttribute("href")); if (sec) map[sec.id] = a; });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        navLinks.forEach(function (a) { a.classList.remove("is-active"); a.removeAttribute("aria-current"); });
+        var a = map[en.target.id];
+        if (a) { a.classList.add("is-active"); a.setAttribute("aria-current", "true"); }
+      });
+    }, { rootMargin: "-40% 0px -55% 0px" });
+    Object.keys(map).forEach(function (k) { io.observe(document.getElementById(k)); });
   }
 })();
