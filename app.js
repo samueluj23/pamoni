@@ -5,6 +5,7 @@
   var groups = Array.isArray(window.LIVE_GROUPS) ? window.LIVE_GROUPS : [];
   var example = window.EXAMPLE_GROUP || null;
   var cities = window.PAMONI_CITIES || [];
+  var categories = window.PAMONI_CATEGORIES || ["Food savings", "Bulk buying", "Group thrift", "Festive sharing"];
 
   function esc(v) {
     return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
@@ -78,6 +79,18 @@
     box.classList.add("is-open");
   }
 
+  var shield = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>';
+
+  function statusInfo(g) {
+    var label = g.status || (g.open === false ? "Closed" : "Open");
+    var k = String(label).toLowerCase();
+    var cls = "st-open";
+    if (g.open === false || k.indexOf("closed") !== -1 || k.indexOf("full") !== -1) cls = "st-closed";
+    else if (k.indexOf("filling") !== -1 || k.indexOf("few") !== -1) cls = "st-filling";
+    else if (k.indexOf("waitlist") !== -1 || k.indexOf("soon") !== -1) cls = "st-waitlist";
+    return { label: label, cls: cls };
+  }
+
   function cardHTML(g, opts) {
     opts = opts || {};
     var isExample = !!g.example;
@@ -104,7 +117,7 @@
       cta = "";
     }
 
-    var statusClass = g.open === false ? " is-closed" : "";
+    var st = statusInfo(g);
     var loc = g.location || g.city || "";
     if (g.coverage && g.coverage !== g.city && loc.indexOf(g.coverage) === -1) {
       loc += ". Delivers to " + g.coverage;
@@ -112,10 +125,11 @@
 
     return '<article data-card-id="' + id + '" class="listing' + (isExample ? " is-example" : "") + '">' +
       '<div class="listing-bar"><div class="listing-brand"><img src="' + LOGO + '" alt="" width="28" height="28"' + (opts.lazy ? ' loading="lazy"' : '') + '><span>Pamoni</span></div>' +
-      '<span class="listing-bar-right">' + (isExample ? "Sample" : "Verified listing") + '</span></div>' +
+      '<span class="listing-bar-right">' + (isExample ? "Sample" : "Checked by Pamoni") + '</span></div>' +
       '<div class="listing-body">' +
-        '<div class="listing-top"><span class="tag">' + esc(g.tag || "Founding Group") + '</span>' +
-        '<span class="status' + statusClass + '">' + esc(g.status || "Open to join") + '</span></div>' +
+        '<div class="listing-top"><span class="listing-tags"><span class="tag">' + esc(g.tag || "Founding Group") + '</span>' +
+        (g.category ? '<span class="cat-pill">' + esc(g.category) + '</span>' : '') + '</span>' +
+        '<span class="status ' + st.cls + '">' + esc(st.label) + '</span></div>' +
         '<div class="listing-id">' + avatarHTML(g) + '<div class="listing-id-text">' +
         '<h3 class="listing-name">' + esc(g.name) + '</h3>' +
         '<p class="listing-loc">' + esc(loc) + '</p>' +
@@ -126,14 +140,14 @@
           '<div class="info-item"><div class="info-label">Distribution</div><div class="info-value">' + esc(g.distribution) + '</div></div>' +
           '<div class="info-item"><div class="info-label">Entry fee</div><div class="info-value">' + esc(g.entry) + '</div></div>' +
         '</div>' +
-        '<div class="block-title plans-title">Monthly packages <span class="plans-hint">' + (anyItems ? "Tap a plan to view items" : "Tap a plan to select it") + '</span></div>' +
+        '<div class="block-title plans-title">Monthly packages <span class="plans-hint">' + (anyItems ? "Tap any plan to view items" : "Tap a plan to select it") + '</span></div>' +
         '<div class="plans" role="group" aria-label="Packages">' + plans + '</div>' +
         contentsHTML(g, id) +
         (g.packagesNote ? '<p class="packages-note">' + esc(g.packagesNote) + '</p>' : '') +
         photosHTML(g, id) +
         '<div class="details">' +
           '<div><div class="detail-title">Terms</div><p class="detail-copy">' + esc(g.terms) + '</p></div>' +
-          '<div><div class="detail-title">Verification</div><p class="detail-copy">' + esc(g.verification) + '</p></div>' +
+          '<div><div class="detail-title">Verification</div><a class="verified-link" href="#trust">' + shield + '<span>Checked by Pamoni</span></a><p class="detail-copy">' + esc(g.verification || "See what Pamoni checks before listing.") + '</p></div>' +
         '</div>' +
         '<div class="cta-row"><div><div class="cta-title">' + (isExample ? "Your group could be listed here" : "Join " + esc(g.name)) + '</div>' +
         '<div class="cta-sub">' + (isExample ? "Organizers approve their preview before it goes public." : "Message the organizer directly for item lists and terms.") + '</div></div>' +
@@ -142,14 +156,9 @@
       '</div></article>';
   }
 
-  /* Hero showcase */
-  var showcase = document.getElementById("hero-showcase");
-  if (showcase && example) {
-    showcase.innerHTML = cardHTML(groups.length ? groups[0] : example);
-  }
-
   /* Directory */
-  var state = { city: "All", q: "" };
+  var state = { city: "All", cat: "All", q: "" };
+  var catEl = document.getElementById("cat-filters");
   var chipsEl = document.getElementById("city-filters");
   var dirEl = document.getElementById("directory");
   var searchEl = document.getElementById("group-search");
@@ -163,13 +172,25 @@
     }).join("");
   }
 
+  function renderCatChips() {
+    if (!catEl) return;
+    var all = ["All"].concat(categories);
+    catEl.innerHTML = all.map(function (c) {
+      var label = c === "All" ? "All categories" : c;
+      return '<button class="chip chip-cat" type="button" data-cat="' + esc(c) + '" aria-pressed="' + (state.cat === c) + '">' + esc(label) + '</button>';
+    }).join("");
+  }
+
   function matches(g) {
     var cityOk = state.city === "All" || g.city === state.city;
+    var catOk = state.cat === "All" || g.category === state.cat;
     var q = state.q.trim().toLowerCase();
-    if (!q) return cityOk;
-    var hay = [g.name, g.city, g.location, g.coverage].join(" ").toLowerCase();
-    return cityOk && hay.indexOf(q) !== -1;
+    if (!q) return cityOk && catOk;
+    var hay = [g.name, g.city, g.location, g.coverage, g.category].join(" ").toLowerCase();
+    return cityOk && catOk && hay.indexOf(q) !== -1;
   }
+
+  function isFiltered() { return state.city !== "All" || state.cat !== "All" || !!state.q.trim(); }
 
   function renderDirectory() {
     if (!dirEl) return;
@@ -178,21 +199,20 @@
     var exampleShown = example && matches(example);
     if (live.length) {
       html = live.map(function (g) { return cardHTML(g, { lazy: true }); }).join("");
-    } else if (!groups.length && exampleShown && state.city === "All" && !state.q.trim()) {
+    } else if (!groups.length && exampleShown && !isFiltered()) {
       html = "";
     } else {
-      var where = state.city === "All" ? "" : " in " + esc(state.city);
-      var filtered = state.city !== "All" || state.q.trim();
-      html = '<div class="empty"><h3>' + (groups.length && filtered ? "No groups match" + where + " yet" : "No verified groups listed" + where + " yet") + '</h3>' +
+      var where = (state.city === "All" ? "" : " in " + esc(state.city)) + (state.cat === "All" ? "" : " for " + esc(state.cat.toLowerCase()));
+      var filtered = isFiltered();
+      html = '<div class="empty"><h3>' + (groups.length && filtered ? "No groups match" + where + " yet" : "No checked groups listed" + where + " yet") + '</h3>' +
         '<p>' + (groups.length ? "Try another city, or list your group to be first here." : "The first checked groups will appear here this week.") + '</p>' +
         '<a class="btn btn-pine" href="#list-group">List your group</a></div>';
     }
     if (exampleShown) {
       html += '<div class="example-block">' + cardHTML(example, { lazy: true }) +
-        '<p class="example-note"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>This is a sample layout, not a real group. Example figures only.</span></p></div>';
+        '<p class="example-note"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Sample listing to preview the card layout. Example figures only.</span></p></div>';
     }
-    var filtered = state.city !== "All" || state.q.trim();
-    if (filtered && !live.length) {
+    if (isFiltered() && !live.length) {
       html += '<div class="clear-row"><button class="btn btn-outline" type="button" id="clear-filters">Clear filters</button></div>';
     }
     dirEl.innerHTML = html;
@@ -215,18 +235,39 @@
   if (dirEl) {
     dirEl.addEventListener("click", function (e) {
       if (e.target.closest("#clear-filters")) {
-        state.city = "All"; state.q = "";
+        state.city = "All"; state.cat = "All"; state.q = "";
         if (searchEl) searchEl.value = "";
-        renderChips(); renderDirectory();
+        renderChips(); renderCatChips(); renderDirectory();
         var first = chipsEl && chipsEl.querySelector(".chip");
         if (first) first.focus({ preventScroll: true });
       }
     });
   }
+  if (catEl) {
+    catEl.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-cat]");
+      if (!b) return;
+      state.cat = b.getAttribute("data-cat");
+      renderCatChips();
+      renderDirectory();
+      var again = catEl.querySelector('[data-cat="' + CSS.escape(state.cat) + '"]');
+      if (again) again.focus({ preventScroll: true });
+    });
+  }
+  document.querySelectorAll("[data-goto-cat]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      state.cat = b.getAttribute("data-goto-cat");
+      renderCatChips();
+      renderDirectory();
+      var g = document.getElementById("groups");
+      if (g) g.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
   if (searchEl) {
     searchEl.addEventListener("input", function () { state.q = searchEl.value; renderDirectory(); });
   }
   renderChips();
+  renderCatChips();
   renderDirectory();
 
   /* Scroll buttons (demo CTA) */
@@ -254,24 +295,26 @@
     window.addEventListener("resize", function () { if (window.innerWidth > 860) setNav(false); });
   }
 
-  /* Tabs */
-  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
-  function selectTab(tab) {
-    tabs.forEach(function (t) {
-      var on = t === tab;
-      t.setAttribute("aria-selected", String(on));
-      t.tabIndex = on ? 0 : -1;
-      var p = document.getElementById(t.getAttribute("aria-controls"));
-      if (p) p.hidden = !on;
-    });
-  }
-  tabs.forEach(function (t, i) {
-    t.addEventListener("click", function () { selectTab(t); });
-    t.addEventListener("keydown", function (e) {
-      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-      e.preventDefault();
-      var next = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
-      selectTab(next); next.focus();
+  /* Tabs (each tablist works on its own) */
+  document.querySelectorAll('[role="tablist"]').forEach(function (list) {
+    var tabs = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
+    function selectTab(tab) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute("aria-selected", String(on));
+        t.tabIndex = on ? 0 : -1;
+        var p = document.getElementById(t.getAttribute("aria-controls"));
+        if (p) p.hidden = !on;
+      });
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener("click", function () { selectTab(t); });
+      t.addEventListener("keydown", function (e) {
+        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+        e.preventDefault();
+        var next = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+        selectTab(next); next.focus();
+      });
     });
   });
 
@@ -341,7 +384,7 @@
         check("f-start", "e-start", "Enter your start date.", start.length > 1);
         var digits = phone.replace(/\D/g, "");
         check("f-phone", "e-phone", "Enter a valid WhatsApp number.", digits.length >= 10 && digits.length <= 14);
-        lines = ["Pamoni group listing application", "", "Group: " + name, "City and coverage: " + city, "Plans: " + plans, "Start date: " + start, "WhatsApp: " + phone];
+        lines = ["Pamoni group listing application", "", "Group: " + name, "Category: " + val("f-cat"), "City and coverage: " + city, "Plans: " + plans, "Start date: " + start, "WhatsApp: " + phone];
       } else {
         var mn = val("m-name"), mc = val("m-city"), mct = val("m-contact");
         check("m-name", "e-mname", "Enter your name.", mn.length > 1);
@@ -404,7 +447,7 @@
     if (hint) {
       var sel = !wasOn && g && groupPlans(g).length ? groupPlans(g)[Number(btn.getAttribute("data-plan"))] : null;
       var anyItems = g && groupPlans(g).some(function (p) { return Array.isArray(p.items) && p.items.length; });
-      hint.textContent = sel ? "Selected: " + sel.name : (anyItems ? "Tap a plan to view items" : "Tap a plan to select it");
+      hint.textContent = sel ? "Selected: " + sel.name : (anyItems ? "Tap any plan to view items" : "Tap a plan to select it");
     }
     if (g) renderContents(card, g, wasOn ? null : Number(btn.getAttribute("data-plan")));
     card.querySelectorAll(".plan[data-plan]").forEach(function (b) {
