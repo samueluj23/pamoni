@@ -623,6 +623,8 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     document.getElementById("copy-btn").hidden = ok;
     document.getElementById("again-btn").hidden = !ok;
     document.getElementById("edit-btn").hidden = ok;
+    var xBtn = document.getElementById("x-action-btn");
+    if (xBtn) xBtn.textContent = ok ? "Follow @usepamoni on X" : "Message @usepamoni on X";
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     form.hidden = true;
     box.hidden = false;
