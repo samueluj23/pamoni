@@ -1,4 +1,5 @@
-var FORM_ENDPOINT = "https://formsubmit.co/ajax/samueluj23@gmail.com";
+var FORM_ENDPOINT = "https://api.web3forms.com/submit";
+var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
 (function () {
   "use strict";
 
@@ -521,7 +522,9 @@ var FORM_ENDPOINT = "https://formsubmit.co/ajax/samueluj23@gmail.com";
       var payload;
       if (!isMember) {
         payload = {
-          _subject: meta.tag + " Pamoni organizer: " + name + " (" + city + ")",
+          access_key: WEB3FORMS_KEY,
+          subject: meta.tag + " Pamoni organizer: " + name + " (" + city + ")",
+          from_name: "Pamoni Website",
           Role: "Organizer",
           "Applying for": meta.label,
           "Group name": name,
@@ -540,7 +543,9 @@ var FORM_ENDPOINT = "https://formsubmit.co/ajax/samueluj23@gmail.com";
         }
       } else {
         payload = {
-          _subject: "New Pamoni member waitlist: " + mc,
+          access_key: WEB3FORMS_KEY,
+          subject: "New Pamoni member waitlist: " + mc,
+          from_name: "Pamoni Website",
           Role: "Member waitlist",
           Name: mn,
           City: mc,
@@ -550,11 +555,9 @@ var FORM_ENDPOINT = "https://formsubmit.co/ajax/samueluj23@gmail.com";
         };
       }
       var replyEmail = isMember ? mem : orgEmail;
-      if (replyEmail) payload._replyto = replyEmail;
+      if (replyEmail) payload.replyto = replyEmail;
       payload["Submitted at"] = submittedAt;
-      payload._template = "table";
-      payload._captcha = "false";
-      payload._honey = val("f-honey");
+      var isBot = val("f-honey").length > 0;
 
       summaryEl.textContent = lines.join("\n");
       var btn = document.getElementById("submit-btn");
@@ -564,7 +567,7 @@ var FORM_ENDPOINT = "https://formsubmit.co/ajax/samueluj23@gmail.com";
       form.setAttribute("aria-busy", "true");
       var slowTimer = setTimeout(function () { btn.textContent = "Still sending..."; }, 5000);
 
-      (payload._honey ? Promise.resolve(true) : sendSubmission(payload)).then(function (ok) {
+      (isBot ? Promise.resolve(true) : sendSubmission(payload)).then(function (ok) {
         showResult(ok, isMember, curIntent);
       }, function () {
         showResult(false, isMember, curIntent);
@@ -580,7 +583,7 @@ var FORM_ENDPOINT = "https://formsubmit.co/ajax/samueluj23@gmail.com";
   function sendSubmission(payload) {
     if (!window.fetch || !window.FormData) return Promise.resolve(false);
     var ctrl = window.AbortController ? new AbortController() : null;
-    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 40000);
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 20000);
     var fd = new FormData();
     Object.keys(payload).forEach(function (k) {
       if (payload[k] !== undefined && payload[k] !== null) fd.append(k, String(payload[k]));
@@ -596,9 +599,9 @@ var FORM_ENDPOINT = "https://formsubmit.co/ajax/samueluj23@gmail.com";
       return res.text().then(function (txt) {
         try {
           var data = JSON.parse(txt);
-          return !data || data.success === undefined || String(data.success) === "true";
+          return !!data && data.success === true;
         } catch (err) {
-          return true;
+          return false;
         }
       });
     }, function (err) { clearTimeout(timer); throw err; });
