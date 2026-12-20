@@ -562,3 +562,22 @@ h2,.hp-cities{text-wrap:balance}
 .share-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .share-btn:hover{border-color:var(--leaf)}
 .share-btn:focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
+
+/* ---------- Card declutter ---------- */
+.listing-top{flex-wrap:wrap;row-gap:8px}
+.listing-tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.verified-badge{margin:0 0 0 2px;font-size:.8125rem;white-space:nowrap}
+.verified-badge svg{width:15px;height:15px}
+.listing .details{display:block;padding-top:14px;margin:18px 0 0}
+.listing .details .detail-title{display:inline;margin:0 4px 0 0}
+.listing .details .detail-copy{font-size:.8125rem}
+.action-row{display:flex;align-items:stretch;gap:10px;margin-top:16px}
+.action-row .cta-btn{flex:1 1 auto;min-width:0;border:0;cursor:pointer}
+.action-row .cta-btn.is-demo{background:var(--pine);color:var(--cream);border:0}
+.action-row .cta-btn.is-demo:hover{background:var(--night)}
+.action-row .share-btn{min-height:48px;padding:8px 16px;border-radius:10px;font-size:.875rem}
+.listing .listing-foot{display:block;margin-top:12px;text-align:center;font-size:.75rem;color:#646C67}
+.listing .listing-top{flex-wrap:nowrap;align-items:flex-start}
+.listing .listing-tags{flex:1 1 auto;min-width:0}
+.listing .listing-top .status{flex:none;margin-top:4px}
+.listing .details .detail-copy{text-wrap:pretty}

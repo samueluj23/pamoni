@@ -107,12 +107,13 @@
         '</button>';
     }).join("");
 
+    var shareBtn = '<button class="share-btn" type="button" data-share="' + id + '" aria-live="polite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg><span>Share</span></button>';
     var cta;
     if (isExample) {
-      cta = '<button class="cta-btn is-demo" type="button" data-scroll="#list-group">See how listing works</button>';
+      cta = '<button class="cta-btn is-demo" type="button" data-scroll="#list-group">List your group</button>';
     } else if (g.whatsapp) {
       cta = '<a class="cta-btn" data-wa="' + id + '" href="' + esc(waLink(g.whatsapp) + "?text=" + encodeURIComponent(waMessage(g, null))) + '" target="_blank" rel="noopener">' + waIcon +
-        'WhatsApp ' + esc(g.whatsappDisplay || g.whatsapp) + '</a>';
+        'Message on WhatsApp</a>';
     } else {
       cta = "";
     }
@@ -125,10 +126,11 @@
 
     return '<article data-card-id="' + id + '" class="listing' + (isExample ? " is-example" : "") + '">' +
       '<div class="listing-bar"><div class="listing-brand"><img src="' + LOGO + '" alt="" width="28" height="28"' + (opts.lazy ? ' loading="lazy"' : '') + '><span>Pamoni</span></div>' +
-      '<span class="listing-bar-right">' + (isExample ? "Sample" : "Checked by Pamoni") + '</span></div>' +
+      (isExample ? '<span class="listing-bar-right">Sample</span>' : '') + '</div>' +
       '<div class="listing-body">' +
         '<div class="listing-top"><span class="listing-tags"><span class="tag">' + esc(g.tag || "Founding Group") + '</span>' +
-        (g.category ? '<span class="cat-pill">' + esc(g.category) + '</span>' : '') + '</span>' +
+        (g.category ? '<span class="cat-pill">' + esc(g.category) + '</span>' : '') +
+        '<a class="verified-link verified-badge" href="#trust">' + shield + '<span>Checked by Pamoni</span></a></span>' +
         '<span class="status ' + st.cls + '">' + esc(st.label) + '</span></div>' +
         '<div class="listing-id">' + avatarHTML(g) + '<div class="listing-id-text">' +
         '<h3 class="listing-name">' + esc(g.name) + '</h3>' +
@@ -143,17 +145,11 @@
         '<div class="block-title plans-title">Monthly packages <span class="plans-hint">' + (anyItems ? "Tap any plan to view items" : "Tap a plan to select it") + '</span></div>' +
         '<div class="plans" role="group" aria-label="Packages">' + plans + '</div>' +
         contentsHTML(g, id) +
-        (g.packagesNote ? '<p class="packages-note">' + esc(g.packagesNote) + '</p>' : '') +
+        (g.packagesNote && !anyItems ? '<p class="packages-note">' + esc(g.packagesNote) + '</p>' : '') +
         photosHTML(g, id) +
-        '<div class="details">' +
-          '<div><div class="detail-title">Terms</div><p class="detail-copy">' + esc(g.terms) + '</p></div>' +
-          '<div><div class="detail-title">Verification</div><a class="verified-link" href="#trust">' + shield + '<span>Checked by Pamoni</span></a><p class="detail-copy">' + esc(g.verification || "See what Pamoni checks before listing.") + '</p></div>' +
-        '</div>' +
-        '<div class="cta-row"><div><div class="cta-title">' + (isExample ? "Your group could be listed here" : "Join " + esc(g.name)) + '</div>' +
-        '<div class="cta-sub">' + (isExample ? "Organizers approve their preview before it goes public." : "Message the organizer directly for item lists and terms.") + '</div></div>' +
-        cta + '</div>' +
-        '<div class="listing-foot"><span>Independent organizer. Payments go directly to the group.</span>' +
-        '<button class="share-btn" type="button" data-share="' + id + '" aria-live="polite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg><span>Share</span></button></div>' +
+        '<div class="details"><p class="detail-copy"><span class="detail-title">Terms</span> ' + esc(g.terms) + '</p></div>' +
+        '<div class="action-row">' + cta + shareBtn + '</div>' +
+        '<p class="listing-foot">Independent organizer. Payments go directly to the group.</p>' +
       '</div></article>';
   }
 
@@ -212,7 +208,7 @@
     }
     if (exampleShown) {
       html += '<div class="example-block">' + cardHTML(example, { lazy: true }) +
-        '<p class="example-note"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Sample listing to preview the card layout. Example figures only.</span></p></div>';
+        '</div>';
     }
     if (isFiltered() && !live.length) {
       html += '<div class="clear-row"><button class="btn btn-outline" type="button" id="clear-filters">Clear filters</button></div>';

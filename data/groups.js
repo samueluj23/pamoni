@@ -67,6 +67,6 @@ window.EXAMPLE_GROUP = {
     { name: "Premium", monthly: "\u20A620,000", total: "\u20A6220,000 total", items: ["Rice, 25kg", "Vegetable oil, 3L", "Beans, 5kg", "Garri, 5kg", "Tomato paste, 1 carton", "Seasoning cubes, 3 packs", "Spaghetti, 2 packs", "Semovita, 2kg"] }
   ],
   packagesNote: "Each package includes essential foodstuffs. Contact the organizer on WhatsApp for the full list.",
-  terms: "Example figures only. Each listing shows the organizer's own plans, dates and rules.",
+  terms: "Each group sets its own schedule and payout rules.",
   verification: "Each organizer is checked by Pamoni before listing."
 };
