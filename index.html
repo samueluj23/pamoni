@@ -347,10 +347,29 @@
                 </select>
               </div>
               <div class="field">
-                <label for="f-city">City and delivery areas</label>
-                <input id="f-city" name="city" type="text" placeholder="City and delivery areas" required>
+                <label for="f-city">City</label>
+                <select id="f-city" name="city" required>
+                  <option value="" disabled selected>Select your city</option>
+                  <option>Lagos</option>
+                  <option>Abuja</option>
+                  <option>Port Harcourt</option>
+                  <option>Calabar</option>
+                  <option>Uyo</option>
+                  <option>Ibadan</option>
+                  <option>Enugu</option>
+                  <option value="Other city">Other city</option>
+                </select>
                 <p class="error" id="e-city" hidden></p>
               </div>
+            </div>
+            <div class="field other-city" id="f-other-wrap" hidden>
+              <label for="f-other">Your city</label>
+              <input id="f-other" name="otherCity" type="text" autocomplete="address-level2" placeholder="Enter your city">
+              <p class="error" id="e-other" hidden></p>
+            </div>
+            <div class="field">
+              <label for="f-areas">Delivery areas <span class="opt">(optional)</span></label>
+              <input id="f-areas" name="areas" type="text" placeholder="Lekki, Ikeja, or statewide">
             </div>
             <div class="field">
               <label for="f-plans">Plans and amounts</label>
@@ -359,14 +378,28 @@
             </div>
             <div class="field-row">
               <div class="field">
-                <label for="f-start">Start date</label>
-                <input id="f-start" name="start" type="text" placeholder="Jan 2027" required>
+                <label for="org-start">Start date</label>
+                <input id="org-start" name="start" type="date" min="2026-12-20" required>
                 <p class="error" id="e-start" hidden></p>
               </div>
+              <div class="field">
+                <label for="f-sched">Payment schedule</label>
+                <select id="f-sched" name="schedule">
+                  <option>Monthly</option>
+                  <option>Weekly</option>
+                  <option>Flexible</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-row">
               <div class="field">
                 <label for="f-phone">Contact WhatsApp number</label>
                 <input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0800 000 0000" required>
                 <p class="error" id="e-phone" hidden></p>
+              </div>
+              <div class="field">
+                <label for="f-social">Social or business page <span class="opt">(optional)</span></label>
+                <input id="f-social" name="social" type="text" inputmode="url" autocapitalize="off" placeholder="X, Instagram, or Facebook link">
               </div>
             </div>
           </div>
@@ -377,15 +410,47 @@
               <input id="m-name" name="memberName" type="text" autocomplete="name">
               <p class="error" id="e-mname" hidden></p>
             </div>
-            <div class="field">
-              <label for="m-city">Your city</label>
-              <input id="m-city" name="memberCity" type="text">
-              <p class="error" id="e-mcity" hidden></p>
+            <div class="field-row">
+              <div class="field">
+                <label for="m-city">City</label>
+                <select id="m-city" name="memberCity">
+                  <option value="" disabled selected>Select your city</option>
+                  <option>Lagos</option>
+                  <option>Abuja</option>
+                  <option>Port Harcourt</option>
+                  <option>Calabar</option>
+                  <option>Uyo</option>
+                  <option>Ibadan</option>
+                  <option>Enugu</option>
+                  <option value="Other city">Other city</option>
+                </select>
+                <p class="error" id="e-mcity" hidden></p>
+              </div>
+              <div class="field">
+                <label for="m-cat">Category</label>
+                <select id="m-cat" name="memberCategory">
+                  <option value="" selected>Any category</option>
+                  <option>Food savings</option>
+                  <option>Bulk buying</option>
+                  <option>Group thrift</option>
+                  <option>Festive sharing</option>
+                </select>
+              </div>
+            </div>
+            <div class="field other-city" id="m-other-wrap" hidden>
+              <label for="m-other">Your city</label>
+              <input id="m-other" name="memberOtherCity" type="text" autocomplete="address-level2" placeholder="Enter your city">
+              <p class="error" id="e-mother" hidden></p>
             </div>
             <div class="field">
-              <label for="m-contact">WhatsApp number or X handle</label>
-              <input id="m-contact" name="memberContact" type="text">
+              <label for="m-contact">WhatsApp number</label>
+              <input id="m-contact" name="memberContact" type="tel" inputmode="tel" autocomplete="tel" placeholder="0800 000 0000">
               <p class="error" id="e-mcontact" hidden></p>
+            </div>
+            <div class="field">
+              <label for="m-email">Email address <span class="opt">(optional)</span></label>
+              <input id="m-email" name="memberEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com">
+              <p class="error" id="e-memail" hidden></p>
             </div>
           </div>
 

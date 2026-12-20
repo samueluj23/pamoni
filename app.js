@@ -152,7 +152,8 @@
         '<div class="cta-row"><div><div class="cta-title">' + (isExample ? "Your group could be listed here" : "Join " + esc(g.name)) + '</div>' +
         '<div class="cta-sub">' + (isExample ? "Organizers approve their preview before it goes public." : "Message the organizer directly for item lists and terms.") + '</div></div>' +
         cta + '</div>' +
-        '<p class="listing-foot">Independent organizer. Payments go directly to the group.</p>' +
+        '<div class="listing-foot"><span>Independent organizer. Payments go directly to the group.</span>' +
+        '<button class="share-btn" type="button" data-share="' + id + '" aria-live="polite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg><span>Share</span></button></div>' +
       '</div></article>';
   }
 
@@ -363,6 +364,45 @@
     });
   }
 
+  function cityValue(selId, otherId) {
+    var c = val(selId);
+    return c === "Other city" ? val(otherId) : c;
+  }
+  function validNGPhone(v) {
+    var d = String(v || "").replace(/[\s\-().]/g, "");
+    if (d.charAt(0) === "+") d = d.slice(1);
+    if (/^234[789]\d{9}$/.test(d)) return true;
+    if (/^0[789]\d{9}$/.test(d)) return true;
+    return false;
+  }
+  function niceDate(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+    if (!m) return iso;
+    var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    return parseInt(m[3], 10) + " " + months[parseInt(m[2], 10) - 1] + " " + m[1];
+  }
+  function wireOtherCity(selId, wrapId, otherId) {
+    var sel = document.getElementById(selId), wrap = document.getElementById(wrapId), other = document.getElementById(otherId);
+    if (!sel || !wrap || !other) return;
+    function sync(focus) {
+      var on = sel.value === "Other city";
+      wrap.hidden = !on;
+      if (on) { other.required = true; if (focus) other.focus(); }
+      else { other.required = false; other.value = ""; }
+    }
+    sel.addEventListener("change", function () { sync(true); });
+    sync(false);
+  }
+  wireOtherCity("f-city", "f-other-wrap", "f-other");
+  wireOtherCity("m-city", "m-other-wrap", "m-other");
+
+  var startEl = document.getElementById("org-start");
+  if (startEl) {
+    var now = new Date();
+    var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+    startEl.min = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
+  }
+
   function val(id) { var el = document.getElementById(id); return el ? el.value.trim() : ""; }
   function setErr(inputId, errId, msg) {
     var input = document.getElementById(inputId), err = document.getElementById(errId);
@@ -378,22 +418,36 @@
       function check(inputId, errId, msg, ok) { setErr(inputId, errId, ok ? "" : msg); if (!ok && !firstBad) firstBad = document.getElementById(inputId); }
 
       if (role() === "organizer") {
-        var name = val("f-name"), city = val("f-city"), plans = val("f-plans"), start = val("f-start"), phone = val("f-phone");
+        var name = val("f-name"), city = cityValue("f-city", "f-other"), plans = val("f-plans"), start = val("org-start"), phone = val("f-phone"), areas = val("f-areas");
         check("f-name", "e-name", "Enter your group or business name.", name.length > 1);
-        check("f-city", "e-city", "Enter your city and where you deliver.", city.length > 1);
+        check("f-city", "e-city", "Select your city.", val("f-city").length > 0);
+        if (val("f-city") === "Other city") check("f-other", "e-other", "Enter your city.", val("f-other").length > 1);
         check("f-plans", "e-plans", "Add your plans and amounts.", plans.length > 1);
-        check("f-start", "e-start", "Enter your start date.", start.length > 1);
-        var digits = phone.replace(/\D/g, "");
-        check("f-phone", "e-phone", "Enter a valid WhatsApp number.", digits.length >= 10 && digits.length <= 14);
-        lines = ["Pamoni group listing application", "", "Group: " + name, "Category: " + val("f-cat"), "City and coverage: " + city, "Plans: " + plans, "Start date: " + start, "WhatsApp: " + phone];
+        check("org-start", "e-start", "Choose your start date.", start.length > 0);
+        check("f-phone", "e-phone", "Enter a valid WhatsApp number, like 0803 000 0000.", validNGPhone(phone));
+        lines = ["Pamoni group listing application", "", "Group: " + name, "Category: " + val("f-cat"), "City: " + city];
+        if (areas) lines.push("Delivery areas: " + areas);
+        lines.push("Plans: " + plans, "Payment schedule: " + val("f-sched"), "Start date: " + niceDate(start), "WhatsApp: " + phone);
+        var social = val("f-social");
+        if (social) lines.push("Social or business page: " + social);
       } else {
-        var mn = val("m-name"), mc = val("m-city"), mct = val("m-contact");
+        var mn = val("m-name"), mc = cityValue("m-city", "m-other"), mct = val("m-contact"), mcat = val("m-cat"), mem = val("m-email");
         check("m-name", "e-mname", "Enter your name.", mn.length > 1);
-        check("m-city", "e-mcity", "Enter your city.", mc.length > 1);
-        check("m-contact", "e-mcontact", "Enter a WhatsApp number or X handle.", mct.length > 2);
-        lines = ["Pamoni member waitlist", "", "Name: " + mn, "City: " + mc, "Contact: " + mct];
+        check("m-city", "e-mcity", "Select your city.", val("m-city").length > 0);
+        if (val("m-city") === "Other city") check("m-other", "e-mother", "Enter your city.", val("m-other").length > 1);
+        check("m-contact", "e-mcontact", "Enter a valid WhatsApp number, like 0803 000 0000.", validNGPhone(mct));
+        if (mem) check("m-email", "e-memail", "Enter a valid email address.", /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mem));
+        else setErr("m-email", "e-memail", "");
+        lines = ["Pamoni member waitlist", "", "Name: " + mn, "City: " + mc];
+        if (mcat) lines.push("Category: " + mcat);
+        lines.push("WhatsApp: " + mct);
+        if (mem) lines.push("Email: " + mem);
       }
-      if (firstBad) { firstBad.focus(); return; }
+      if (firstBad) {
+        firstBad.focus({ preventScroll: true });
+        firstBad.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
 
       summaryEl.textContent = lines.join("\n");
       document.getElementById("confirm-title").textContent = role() === "member" ? "Your waitlist request is ready" : "Your application is ready";
@@ -427,6 +481,44 @@
       if (first) first.focus();
     });
   }
+
+  /* Share a group card */
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest ? e.target.closest(".share-btn") : null;
+    if (!btn) return;
+    var g = cardData[btn.getAttribute("data-share")] || {};
+    var url = location.origin && location.origin !== "null" ? location.origin + location.pathname + "#groups" : "https://samueluj23.github.io/pamoni/#groups";
+    var title = g.example ? "Pamoni" : (g.name || "Pamoni");
+    var text = g.example ? "Find checked savings and bulk-buying groups by city on Pamoni." : g.name + " on Pamoni. See plans and terms upfront.";
+    var label = btn.querySelector("span");
+    function feedback(msg) {
+      if (!label) return;
+      var prev = label.textContent;
+      label.textContent = msg;
+      setTimeout(function () { label.textContent = prev; }, 2200);
+    }
+    function copyLink() {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () { feedback("Link copied"); }, fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    }
+    function fallbackCopy() {
+        var ta = document.createElement("textarea");
+        ta.value = url; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); feedback("Link copied"); } catch (err) {}
+        document.body.removeChild(ta);
+    }
+    if (navigator.share) {
+      navigator.share({ title: title, text: text, url: url }).catch(function (err) {
+        if (!err || err.name !== "AbortError") copyLink();
+      });
+    } else {
+      copyLink();
+    }
+  });
 
   /* Package selector */
   document.addEventListener("click", function (e) {

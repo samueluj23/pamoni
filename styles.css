@@ -543,3 +543,22 @@ h2,.hp-cities{text-wrap:balance}
 
 .offer-note{margin:0 0 16px;padding-top:14px;border-top:1px solid var(--line);font-size:.875rem;line-height:1.55;color:var(--slate)}
 .offer .check-list{margin-bottom:16px}
+
+/* ---------- Form upgrade: city selects, date picker, optional labels ---------- */
+.field select{width:100%;min-height:48px;padding:10px 40px 10px 14px;border-radius:10px;border:1px solid var(--line-strong);background-color:var(--white);background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235E6761' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>");background-repeat:no-repeat;background-position:right 12px center;background-size:18px;appearance:none;-webkit-appearance:none;font-size:1rem;line-height:1.5;cursor:pointer}
+.field select:focus{outline:3px solid var(--leaf);outline-offset:1px;border-color:var(--leaf)}
+.field select:has(option[value=""]:checked){color:#6B736E}
+.field select option{color:var(--ink)}
+.field label .opt{font-weight:400;color:var(--slate)}
+.field input[type="date"]{appearance:none;-webkit-appearance:none;display:block;position:relative;text-align:left;background-color:var(--white);color:var(--ink)}
+.field input[type="date"]::-webkit-date-and-time-value{text-align:left;min-height:1.5em}
+.field input[type="date"]::-webkit-calendar-picker-indicator{opacity:.75;cursor:pointer;padding:4px;margin:0}
+.field input[type="date"]:not(.has-value):invalid,.field input[type="date"]:not(.has-value)::-webkit-datetime-edit{color:#6B736E}
+.other-city{animation:reveal .22s ease-out}
+@keyframes reveal{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (max-width:767px){.field input,.field select,.field textarea,.search input{font-size:16px}}
+.listing-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}
+.share-btn{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:36px;padding:6px 12px;border:1px solid var(--line-strong);border-radius:999px;background:var(--white);color:var(--pine);font-size:.8125rem;font-weight:600;cursor:pointer}
+.share-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.share-btn:hover{border-color:var(--leaf)}
+.share-btn:focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
