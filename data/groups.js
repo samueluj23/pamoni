@@ -86,28 +86,3 @@ window.LIVE_GROUPS = [
     ]
   }
 ];
-
-
-window.EXAMPLE_GROUP = {
-  example: true,
-  name: "Example Lagos Food Pool",
-  tag: "Example preview",
-  status: "Open",
-  open: true,
-  category: "Food savings",
-  city: "Lagos",
-  location: "Lagos",
-  coverage: "Lagos",
-  cycle: "Jan to Nov 2027",
-  schedule: "11 monthly",
-  distribution: "Dec 2027",
-  entry: "Free",
-  plans: [
-    { name: "Standard", monthly: "\u20A610,000", total: "\u20A6110,000 total", items: ["Rice, 5kg", "Vegetable oil, 1L", "Beans, 2kg", "Garri, 2kg", "Tomato paste, 2 tins", "Seasoning cubes, 1 pack"] },
-    { name: "Family", monthly: "\u20A615,000", total: "\u20A6165,000 total", items: ["Rice, 10kg", "Vegetable oil, 2L", "Beans, 3kg", "Garri, 3kg", "Tomato paste, 4 tins", "Seasoning cubes, 2 packs", "Spaghetti, 1 pack"] },
-    { name: "Premium", monthly: "\u20A620,000", total: "\u20A6220,000 total", items: ["Rice, 25kg", "Vegetable oil, 3L", "Beans, 5kg", "Garri, 5kg", "Tomato paste, 1 carton", "Seasoning cubes, 3 packs", "Spaghetti, 2 packs", "Semovita, 2kg"] }
-  ],
-  packagesNote: "Each package includes essential foodstuffs. Contact the organizer on WhatsApp for the full list.",
-  terms: "Each group sets its own schedule and payout rules.",
-  verification: "Each organizer is checked by Pamoni before listing."
-};
