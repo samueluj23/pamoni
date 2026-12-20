@@ -39,10 +39,10 @@
   }
 
   Put image files in assets/groups/. Use small JPG or WebP files (under about 300 KB each).
-  city must match one filter exactly: Lagos, Abuja, Calabar, Port Harcourt, Ibadan, Enugu.
+  city must match one filter: Lagos, Abuja, Port Harcourt, Calabar, Uyo, Ibadan, Enugu.
 */
 window.PAMONI_CATEGORIES = ["Food savings", "Bulk buying", "Group thrift", "Festive sharing"];
-window.PAMONI_CITIES = ["Lagos", "Abuja", "Calabar", "Port Harcourt", "Ibadan", "Enugu"];
+window.PAMONI_CITIES = ["Lagos", "Abuja", "Port Harcourt", "Calabar", "Uyo", "Ibadan", "Enugu"];
 
 window.LIVE_GROUPS = [];
 
@@ -66,7 +66,7 @@ window.EXAMPLE_GROUP = {
     { name: "Family", monthly: "\u20A615,000", total: "\u20A6165,000 total", items: ["Rice, 10kg", "Vegetable oil, 2L", "Beans, 3kg", "Garri, 3kg", "Tomato paste, 4 tins", "Seasoning cubes, 2 packs", "Spaghetti, 1 pack"] },
     { name: "Premium", monthly: "\u20A620,000", total: "\u20A6220,000 total", items: ["Rice, 25kg", "Vegetable oil, 3L", "Beans, 5kg", "Garri, 5kg", "Tomato paste, 1 carton", "Seasoning cubes, 3 packs", "Spaghetti, 2 packs", "Semovita, 2kg"] }
   ],
-  packagesNote: "Each package includes a selection of essential foodstuffs. Contact the organizer on WhatsApp for the full list.",
+  packagesNote: "Each package includes essential foodstuffs. Contact the organizer on WhatsApp for the full list.",
   terms: "Example figures only. Each listing shows the organizer's own plans, dates and rules.",
   verification: "Each organizer is checked by Pamoni before listing."
 };

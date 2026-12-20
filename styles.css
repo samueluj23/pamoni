@@ -526,3 +526,20 @@ select{font:inherit;color:inherit}
 
 h2,.hp-cities{text-wrap:balance}
 @media (max-width:480px){.hp-cities{flex-wrap:wrap;overflow:visible}}
+
+/* ---------- Refinements: steps header row, trust rows, founding note ---------- */
+.step-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.steps li .step-num{display:inline-block;width:auto;height:auto;background:none;border-radius:0;margin:0;padding:0;color:var(--leaf);font-family:var(--display);font-weight:700;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;font-variant-numeric:tabular-nums}
+.steps li .step-icon{display:inline-flex;width:auto;height:auto;background:none;border-radius:0;margin:0;color:var(--leaf)}
+.steps li .step-icon svg{width:22px;height:22px}
+
+.trust-list{gap:0}
+.trust-list li{padding:14px 0 14px 30px;border-top:1px solid rgba(251,247,238,.12)}
+.trust-list li:first-child{border-top:0;padding-top:2px}
+.trust-list li:last-child{padding-bottom:0}
+.trust-list li::before{content:"";position:absolute;left:0;top:calc(14px + .3em);width:14px;height:14px;border-radius:0;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F2B632' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12.5l4.5 4.5L19 7.5'/></svg>") no-repeat center/contain}
+.trust-list li:first-child::before{top:.3em}
+.trust-col-title{white-space:nowrap}
+
+.offer-note{margin:0 0 16px;padding-top:14px;border-top:1px solid var(--line);font-size:.875rem;line-height:1.55;color:var(--slate)}
+.offer .check-list{margin-bottom:16px}

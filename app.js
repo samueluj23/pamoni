@@ -204,9 +204,10 @@
     } else {
       var where = (state.city === "All" ? "" : " in " + esc(state.city)) + (state.cat === "All" ? "" : " for " + esc(state.cat.toLowerCase()));
       var filtered = isFiltered();
-      html = '<div class="empty"><h3>' + (groups.length && filtered ? "No groups match" + where + " yet" : "No checked groups listed" + where + " yet") + '</h3>' +
-        '<p>' + (groups.length ? "Try another city, or list your group to be first here." : "The first checked groups will appear here this week.") + '</p>' +
-        '<a class="btn btn-pine" href="#list-group">List your group</a></div>';
+      var title = (state.q.trim() || state.cat !== "All") ? "No groups match these filters" : (state.city !== "All" ? "No groups in " + esc(state.city) + " yet" : "No groups listed yet");
+      html = '<div class="empty"><h3>' + title + '</h3>' +
+        '<p>Be the first to list here.</p>' +
+        '<a class="btn btn-pine" href="#list-group">List a group</a></div>';
     }
     if (exampleShown) {
       html += '<div class="example-block">' + cardHTML(example, { lazy: true }) +
@@ -348,7 +349,7 @@
     if (input) input.checked = true;
     document.getElementById("organizer-fields").hidden = v !== "organizer";
     document.getElementById("member-fields").hidden = v !== "member";
-    document.getElementById("submit-btn").textContent = v === "member" ? "Prepare my waitlist request" : "Prepare my application";
+    document.getElementById("submit-btn").textContent = v === "member" ? "Review request" : "Review application";
   }
   if (form) {
     form.querySelectorAll('input[name="role"]').forEach(function (r) { r.addEventListener("change", function () { setRole(r.value); }); });
