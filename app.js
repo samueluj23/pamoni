@@ -471,7 +471,7 @@ var FORM_ENDPOINT = "https://formsubmit.co/ajax/samueluj23@gmail.com";
       var curSize = groupSize();
 
       if (role() === "organizer") {
-        var name = val("f-name"), city = cityValue("f-city", "f-other"), plans = val("f-plans"), start = val("org-start"), phone = val("f-phone"), areas = val("f-areas");
+        var name = val("f-name"), city = cityValue("f-city", "f-other"), plans = val("f-plans"), start = val("org-start"), phone = val("f-phone"), areas = val("f-areas"), orgEmail = val("f-email");
         var cycleRequired = curIntent !== "tools";
         check("f-name", "e-name", "Enter your group or business name.", name.length > 1);
         check("f-city", "e-city", "Select your city.", val("f-city").length > 0);
@@ -484,6 +484,8 @@ var FORM_ENDPOINT = "https://formsubmit.co/ajax/samueluj23@gmail.com";
           setErr("org-start", "e-start", "");
         }
         check("f-phone", "e-phone", "Enter a valid WhatsApp number, like 0803 000 0000.", validNGPhone(phone));
+        if (orgEmail) check("f-email", "e-email", "Enter a valid email address.", /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(orgEmail));
+        else setErr("f-email", "e-email", "");
         lines = ["Pamoni organizer submission", "", "Applying for: " + meta.label];
         if ((curIntent === "tools" || curIntent === "both") && curSize) lines.push("Current group size: " + curSize);
         lines.push("Group: " + name, "Category: " + val("f-cat"), "City: " + city);
@@ -492,6 +494,7 @@ var FORM_ENDPOINT = "https://formsubmit.co/ajax/samueluj23@gmail.com";
         if (cycleRequired || plans || start) lines.push("Payment schedule: " + val("f-sched"));
         if (start) lines.push("Start date: " + niceDate(start));
         lines.push("WhatsApp: " + phone);
+        if (orgEmail) lines.push("Email: " + orgEmail);
         var social = val("f-social");
         if (social) lines.push("Social or business page: " + social);
       } else {
@@ -529,6 +532,7 @@ var FORM_ENDPOINT = "https://formsubmit.co/ajax/samueluj23@gmail.com";
           "Start date": start ? niceDate(start) : "Not given",
           "Payment schedule": (curIntent === "tools" && !plans && !start) ? "Not given" : val("f-sched"),
           WhatsApp: phone,
+          Email: orgEmail || "Not given",
           "Social page": social || "Not given"
         };
         if (curIntent === "tools" || curIntent === "both") {
@@ -545,6 +549,8 @@ var FORM_ENDPOINT = "https://formsubmit.co/ajax/samueluj23@gmail.com";
           Email: mem || "Not given"
         };
       }
+      var replyEmail = isMember ? mem : orgEmail;
+      if (replyEmail) payload._replyto = replyEmail;
       payload["Submitted at"] = submittedAt;
       payload._template = "table";
       payload._captcha = "false";
@@ -556,12 +562,14 @@ var FORM_ENDPOINT = "https://formsubmit.co/ajax/samueluj23@gmail.com";
       btn.disabled = true;
       btn.textContent = "Sending...";
       form.setAttribute("aria-busy", "true");
+      var slowTimer = setTimeout(function () { btn.textContent = "Still sending..."; }, 5000);
 
       (payload._honey ? Promise.resolve(true) : sendSubmission(payload)).then(function (ok) {
         showResult(ok, isMember, curIntent);
       }, function () {
         showResult(false, isMember, curIntent);
       }).then(function () {
+        clearTimeout(slowTimer);
         btn.disabled = false;
         btn.textContent = btnLabel;
         form.removeAttribute("aria-busy");
@@ -572,7 +580,7 @@ var FORM_ENDPOINT = "https://formsubmit.co/ajax/samueluj23@gmail.com";
   function sendSubmission(payload) {
     if (!window.fetch || !window.FormData) return Promise.resolve(false);
     var ctrl = window.AbortController ? new AbortController() : null;
-    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 20000);
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 40000);
     var fd = new FormData();
     Object.keys(payload).forEach(function (k) {
       if (payload[k] !== undefined && payload[k] !== null) fd.append(k, String(payload[k]));
