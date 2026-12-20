@@ -3,6 +3,16 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
 (function () {
   "use strict";
 
+  /* Analytics: safe no-op if Google Analytics is blocked or not loaded */
+  function track(name, params) { if (typeof window.gtag === "function") { window.gtag("event", name, params || {}); } }
+  function trackViewMode() { return document.body.classList.contains("single-group-mode") ? "direct" : "directory"; }
+  function trackGroup(g) { return { group_slug: g && !g.example ? groupSlug(g) : "", group_name: g && g.name ? String(g.name) : "" }; }
+  function trackSelectedPlan(card, g) {
+    var on = card ? card.querySelector('.plan[data-plan][aria-pressed="true"]') : null;
+    if (!on && g && typeof g.defaultPlan === "number" && !(card && card.querySelector(".plan[data-plan]"))) return groupPlans(g)[g.defaultPlan] || null;
+    return on && g ? (groupPlans(g)[Number(on.getAttribute("data-plan"))] || null) : null;
+  }
+
   var LOGO = "assets/pamoni-pfp-1-together-p.svg";
   var groups = Array.isArray(window.LIVE_GROUPS) ? window.LIVE_GROUPS : [];
   var example = window.EXAMPLE_GROUP || null;
@@ -327,6 +337,7 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     applyDefaultPlans(holder);
     holder.querySelectorAll('a[href^="#"]').forEach(function (a) { a.setAttribute("href", "./" + a.getAttribute("href")); });
     single.hidden = false;
+    track("group_view", { group_slug: groupSlug(match), group_name: match.name || "", city: match.city || "", category: match.category || "" });
     document.querySelectorAll(".site-header .brand, .site-footer .brand").forEach(function (a) { a.setAttribute("href", "./"); });
     document.querySelectorAll(".footer-nav a[href^='#']").forEach(function (a) { a.setAttribute("href", "./" + a.getAttribute("href")); });
     window.scrollTo(0, 0);
@@ -632,6 +643,7 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
       var slowTimer = setTimeout(function () { btn.textContent = "Still sending..."; }, 5000);
 
       (isBot ? Promise.resolve(true) : sendSubmission(payload)).then(function (ok) {
+        if (ok && !isBot) track("lead_submit", { role: isMember ? "member" : "organizer", intent: isMember ? "waitlist" : curIntent });
         showResult(ok, isMember, curIntent);
       }, function () {
         showResult(false, isMember, curIntent);
@@ -735,11 +747,28 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     });
   }
 
+  /* WhatsApp CTA clicks (capture so the link is read before navigation) */
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest ? e.target.closest('.listing a[data-wa], .listing a[href^="https://wa.me/"]') : null;
+    if (!a) return;
+    var card = a.closest(".listing");
+    var g = card ? cardData[card.getAttribute("data-card-id")] : null;
+    if (!g || g.example) return;
+    var plan = trackSelectedPlan(card, g);
+    var params = trackGroup(g);
+    params.package_name = plan ? String(plan.name || "") : "";
+    params.package_price = plan ? String(plan.monthly || "") : "";
+    params.view_mode = trackViewMode();
+    track("whatsapp_click", params);
+  }, true);
+
   /* Share a group card */
   document.addEventListener("click", function (e) {
     var btn = e.target.closest ? e.target.closest(".share-btn") : null;
     if (!btn) return;
     var g = cardData[btn.getAttribute("data-share")] || {};
+    var shareParams = trackGroup(g); shareParams.view_mode = trackViewMode();
+    track("group_share", shareParams);
     var url = !g.example && groupSlug(g) ? groupUrl(g) : (location.origin && location.origin !== "null" ? location.origin + location.pathname + "#groups" : "https://samueluj23.github.io/pamoni/#groups");
     var title = g.example ? "Pamoni" : (g.name || "Pamoni");
     var text = g.example ? "Find checked savings and bulk-buying groups by city on Pamoni." : g.name + " on Pamoni. See plans and terms upfront.";
@@ -784,6 +813,11 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     if (!wasOn) btn.setAttribute("aria-pressed", "true");
     var id = card.getAttribute("data-card-id");
     var g = cardData[id];
+    if (g && !g.example) {
+      var tapped = groupPlans(g)[Number(btn.getAttribute("data-plan"))];
+      var pkgParams = trackGroup(g); pkgParams.package_name = tapped ? String(tapped.name || "") : "";
+      track("package_select", pkgParams);
+    }
     var wa = card.querySelector("[data-wa]");
     if (g && wa) {
       var plan = !wasOn && groupPlans(g).length ? groupPlans(g)[Number(btn.getAttribute("data-plan"))] : null;
@@ -827,6 +861,7 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     lbShow(i);
     lb.hidden = false;
     document.body.classList.add("lb-open");
+    track("photo_open", trackGroup(g));
     document.getElementById("lb-close").focus();
   }
   function lbClose() {
