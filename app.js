@@ -392,6 +392,8 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     }
     if (role() === "organizer") {
       document.getElementById("submit-btn").textContent = INTENT_META[v].btn;
+      var fineEl = document.getElementById("form-fine");
+      if (fineEl) fineEl.textContent = v === "tools" ? "We will reach out on WhatsApp or email as soon as organizer tools open." : "We review every submission and reply on WhatsApp or email.";
     }
   }
   function setRole(v) {
@@ -402,7 +404,7 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     document.getElementById("member-fields").hidden = v !== "member";
     document.getElementById("submit-btn").textContent = v === "member" ? "Join waitlist" : INTENT_META[intent()].btn;
     var fine = document.getElementById("form-fine");
-    if (fine) fine.textContent = v === "member" ? "No spam. We only message when groups open." : (intent() === "tools" ? "We\u2019ll message you on WhatsApp as soon as organizer tools open." : "We review every submission and reply on WhatsApp.");
+    if (fine) fine.textContent = v === "member" ? "No spam. We only message when groups open." : (intent() === "tools" ? "We will reach out on WhatsApp or email as soon as organizer tools open." : "We review every submission and reply on WhatsApp or email.");
   }
   if (form) {
     form.querySelectorAll('input[name="role"]').forEach(function (r) { r.addEventListener("change", function () { setRole(r.value); }); });
@@ -624,10 +626,10 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     box.classList.toggle("is-fallback", !ok);
     var okTitle = isMember ? "You're on the waitlist" : (curIntent === "tools" ? "Early access saved" : "Application received");
     var okCopy = isMember
-      ? "We will message you on WhatsApp when groups open in your city."
+      ? "We will reach out on WhatsApp or email when groups open in your city."
       : (curIntent === "tools"
-        ? "We will message you on WhatsApp as soon as organizer tools open."
-        : "We will review your details and reply on WhatsApp with a preview to approve.");
+        ? "We will reach out on WhatsApp or email as soon as organizer tools open."
+        : "We will review your details and reply on WhatsApp or email with a preview to approve.");
     document.getElementById("confirm-title").textContent = ok ? okTitle : "Could not send directly";
     document.getElementById("confirm-copy").textContent = ok
       ? okCopy
