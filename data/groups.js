@@ -9,7 +9,7 @@
     tag: "Founding Group",
     status: "Open",            // Open, Filling fast, Waitlist or Closed
     open: true,
-    category: "Food savings",  // Food savings, Bulk buying, Group thrift or Festive sharing
+    category: "Food savings",  // Food savings, Bulk buying, Group thrift or Goal savings
     city: "Calabar",
     location: "Calabar, Cross River State",
     coverage: "Cross River State",
@@ -41,7 +41,7 @@
   Put image files in assets/groups/. Use small JPG or WebP files (under about 300 KB each).
   city must match one filter: Lagos, Abuja, Port Harcourt, Calabar, Uyo, Ibadan, Enugu.
 */
-window.PAMONI_CATEGORIES = ["Food savings", "Bulk buying", "Group thrift", "Festive sharing"];
+window.PAMONI_CATEGORIES = ["Food savings", "Bulk buying", "Group thrift", "Goal savings"];
 window.PAMONI_CITIES = ["Lagos", "Abuja", "Port Harcourt", "Calabar", "Uyo", "Ibadan", "Enugu"];
 
 window.LIVE_GROUPS = [];

@@ -48,7 +48,7 @@
         <li><a href="#organizers">For organizers</a></li>
         <li><a href="#faq">FAQ</a></li>
       </ul>
-      <a class="btn btn-gold nav-cta" href="#list-group">List your group</a>
+      <a class="btn btn-gold nav-cta" href="#list-group" data-intent="founding">List your group</a>
     </nav>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
       <svg class="icon icon-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -66,7 +66,7 @@
         <p class="lead">Compare checked savings and bulk&#8209;buying groups by city, see plans and terms upfront, and join the organizer directly on WhatsApp.</p>
         <div class="hero-actions">
           <a class="btn btn-gold btn-lg" href="#groups">Browse groups</a>
-          <a class="btn btn-outline btn-lg" href="#list-group">List your group</a>
+          <a class="btn btn-outline btn-lg" href="#list-group" data-intent="founding">List your group</a>
         </div>
       </div>
 
@@ -139,26 +139,26 @@
         <button class="cat-card" type="button" data-goto-cat="Food savings">
           <span class="cat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span>
           <span class="cat-name">Food savings</span>
-          <span class="cat-copy">Save monthly, collect food.</span>
-          <span class="cat-state is-live"><span class="state-dot" aria-hidden="true"></span>Opening now</span>
+          <span class="cat-copy">Save monthly and collect foodstuff at cycle end.</span>
+          <span class="cat-state is-live">Open now</span>
         </button>
         <button class="cat-card" type="button" data-goto-cat="Bulk buying">
           <span class="cat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg></span>
           <span class="cat-name">Bulk buying</span>
-          <span class="cat-copy">Bulk prices on staples.</span>
-          <span class="cat-state"><span class="state-dot" aria-hidden="true"></span>Coming soon</span>
+          <span class="cat-copy">Split wholesale bags, crates, or cow and ram shares.</span>
+          <span class="cat-state">Waitlist open</span>
         </button>
         <button class="cat-card" type="button" data-goto-cat="Group thrift">
           <span class="cat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v12H4z"/><path d="M4 11h16"/><circle cx="16" cy="15" r="1.2"/></svg></span>
           <span class="cat-name">Group thrift</span>
-          <span class="cat-copy">Fixed savings each cycle.</span>
-          <span class="cat-state"><span class="state-dot" aria-hidden="true"></span>Coming soon</span>
+          <span class="cat-copy">Rotating cash pools like ajo and esusu.</span>
+          <span class="cat-state">Waitlist open</span>
         </button>
-        <button class="cat-card" type="button" data-goto-cat="Festive sharing">
-          <span class="cat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9H4z"/><path d="M3 7h18v4H3z"/><path d="M12 7v13"/><path d="M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0"/></svg></span>
-          <span class="cat-name">Festive sharing</span>
-          <span class="cat-copy">Share festive food costs.</span>
-          <span class="cat-state"><span class="state-dot" aria-hidden="true"></span>Coming soon</span>
+        <button class="cat-card" type="button" data-goto-cat="Goal savings">
+          <span class="cat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></svg></span>
+          <span class="cat-name">Goal savings</span>
+          <span class="cat-copy">Pool together for rent, school fees, or festive hampers.</span>
+          <span class="cat-state">Waitlist open</span>
         </button>
       </div>
     </div>
@@ -276,7 +276,7 @@
             <li>Early access to organizer tools</li>
           </ul>
           <p class="offer-note">Apply below to claim a founding spot.</p>
-          <a class="btn btn-pine btn-block" href="#list-group">List your group</a>
+          <a class="btn btn-pine btn-block" href="#list-group" data-intent="founding">List your group</a>
         </article>
         <article class="offer offer-dark">
           <p class="offer-kicker">Organizer Tools</p>
@@ -288,7 +288,7 @@
             <li>WhatsApp payment reminders</li>
             <li>Protected group accounts with a licensed banking partner</li>
           </ul>
-          <a class="btn btn-onDark btn-block" href="#list-group">Register interest</a>
+          <a class="btn btn-onDark btn-block" href="#list-group" data-intent="tools">Register interest</a>
         </article>
       </div>
     </div>
@@ -316,6 +316,40 @@
           </fieldset>
 
           <div id="organizer-fields">
+            <fieldset class="choice-field" id="intent-wrap">
+              <legend class="choice-legend">What are you applying for?</legend>
+              <div class="intent-grid">
+                <label class="choice-opt">
+                  <input type="radio" name="intent" value="founding" checked>
+                  <span>Founding listing (free)</span>
+                </label>
+                <label class="choice-opt">
+                  <input type="radio" name="intent" value="tools">
+                  <span>Organizer tools early access</span>
+                </label>
+                <label class="choice-opt">
+                  <input type="radio" name="intent" value="both">
+                  <span>Both</span>
+                </label>
+              </div>
+            </fieldset>
+            <fieldset class="choice-field" id="size-wrap" hidden>
+              <legend class="choice-legend">Current group size <span class="opt">(optional)</span></legend>
+              <div class="size-grid">
+                <label class="choice-opt">
+                  <input type="radio" name="groupSize" value="Under 30">
+                  <span>Under 30</span>
+                </label>
+                <label class="choice-opt">
+                  <input type="radio" name="groupSize" value="30 to 100">
+                  <span>30 to 100</span>
+                </label>
+                <label class="choice-opt">
+                  <input type="radio" name="groupSize" value="100+">
+                  <span>100+</span>
+                </label>
+              </div>
+            </fieldset>
             <div class="field">
               <label for="f-name">Group or business name</label>
               <input id="f-name" name="groupName" type="text" autocomplete="organization" placeholder="Group name" required>
@@ -328,7 +362,7 @@
                   <option>Food savings</option>
                   <option>Bulk buying</option>
                   <option>Group thrift</option>
-                  <option>Festive sharing</option>
+                  <option>Goal savings</option>
                   <option>Other</option>
                 </select>
               </div>
@@ -358,18 +392,18 @@
               <input id="f-areas" name="areas" type="text" placeholder="Lekki, Ikeja, or statewide">
             </div>
             <div class="field">
-              <label for="f-plans">Plans and amounts</label>
+              <label for="f-plans">Plans and amounts <span class="opt cycle-opt" hidden>(optional)</span></label>
               <textarea id="f-plans" name="plans" rows="3" placeholder="Standard &#8358;10,000/mo, Family &#8358;15,000/mo" required></textarea>
               <p class="error" id="e-plans" hidden></p>
             </div>
             <div class="field-row">
               <div class="field">
-                <label for="org-start">Start date</label>
+                <label for="org-start">Start date <span class="opt cycle-opt" hidden>(optional)</span></label>
                 <input id="org-start" name="start" type="date" min="2026-12-20" required>
                 <p class="error" id="e-start" hidden></p>
               </div>
               <div class="field">
-                <label for="f-sched">Payment schedule</label>
+                <label for="f-sched">Payment schedule <span class="opt cycle-opt" hidden>(optional)</span></label>
                 <select id="f-sched" name="schedule">
                   <option>Monthly</option>
                   <option>Weekly</option>
@@ -419,7 +453,7 @@
                   <option>Food savings</option>
                   <option>Bulk buying</option>
                   <option>Group thrift</option>
-                  <option>Festive sharing</option>
+                  <option>Goal savings</option>
                 </select>
               </div>
             </div>
@@ -440,13 +474,14 @@
             </div>
           </div>
 
-          <button class="btn btn-gold btn-lg btn-block" type="submit" id="submit-btn">Submit application</button>
+          <button class="btn btn-gold btn-lg btn-block" type="submit" id="submit-btn">Apply for founding spot</button>
           <p class="form-fine" id="form-fine">We review every submission and reply on WhatsApp.</p>
         </form>
 
         <div class="confirm" id="confirm" hidden tabindex="-1" aria-live="polite">
           <div class="confirm-head">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>
+            <svg class="icon icon-ok" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>
+            <svg class="icon icon-err" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16.5h.01"/></svg>
             <h3 id="confirm-title">Your application is ready</h3>
           </div>
           <p class="confirm-copy" id="confirm-copy">Copy it, then send it to @usepamoni on X in a direct message.</p>
@@ -479,7 +514,7 @@
           <div class="accordion">
             <div class="acc-item">
               <h3><button class="acc-btn" type="button" aria-expanded="false" aria-controls="mf-1" id="mf-b1"><span>What types of groups can I find on Pamoni?</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>
-              <div class="acc-panel" id="mf-1" role="region" aria-labelledby="mf-b1" hidden><p>Food savings pools, bulk buying, festive sharing and group thrift. Food savings pools are the first category opening, across cities in Nigeria.</p></div>
+              <div class="acc-panel" id="mf-1" role="region" aria-labelledby="mf-b1" hidden><p>Food savings pools, bulk buying, group thrift and goal savings. Food savings pools are the first category opening, across cities in Nigeria.</p></div>
             </div>
             <div class="acc-item">
               <h3><button class="acc-btn" type="button" aria-expanded="false" aria-controls="mf-2" id="mf-b2"><span>How does Pamoni check organizers before listing them?</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>
@@ -504,11 +539,11 @@
           <div class="accordion">
             <div class="acc-item">
               <h3><button class="acc-btn" type="button" aria-expanded="false" aria-controls="of-0" id="of-b0"><span>How do I become a founding organizer?</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>
-              <div class="acc-panel" id="of-0" role="region" aria-labelledby="of-b0" hidden><p>Submit your group using the <a href="#list-group">form above</a> or message <a href="https://x.com/usepamoni" target="_blank" rel="noopener">@usepamoni</a> on X. Once reviewed and you approve your preview, your group goes live with a Founding badge and free listing for the cycle.</p></div>
+              <div class="acc-panel" id="of-0" role="region" aria-labelledby="of-b0" hidden><p>Submit your group using the <a href="#list-group" data-intent="founding">form above</a> or message <a href="https://x.com/usepamoni" target="_blank" rel="noopener">@usepamoni</a> on X. Once reviewed and you approve your preview, your group goes live with a Founding badge and free listing for the cycle.</p></div>
             </div>
             <div class="acc-item">
               <h3><button class="acc-btn" type="button" aria-expanded="false" aria-controls="of-1" id="of-b1"><span>How do I get my group listed, and how long does it take?</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>
-              <div class="acc-panel" id="of-1" role="region" aria-labelledby="of-b1" hidden><p>Submit your plans, city and WhatsApp contact using the <a href="#list-group">form above</a>. We prepare a preview for your approval before anything goes public.</p></div>
+              <div class="acc-panel" id="of-1" role="region" aria-labelledby="of-b1" hidden><p>Submit your plans, city and WhatsApp contact using the <a href="#list-group" data-intent="founding">form above</a>. We prepare a preview for your approval before anything goes public.</p></div>
             </div>
             <div class="acc-item">
               <h3><button class="acc-btn" type="button" aria-expanded="false" aria-controls="of-2" id="of-b2"><span>Does Pamoni hold my group's money or take a cut?</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>
