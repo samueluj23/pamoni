@@ -352,7 +352,7 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
 
   var INTENT_META = {
     founding: { label: "Founding listing (free)", tag: "[Founding]", btn: "Apply for founding spot" },
-    tools: { label: "Organizer tools early access", tag: "[Tools]", btn: "Join tools early access" },
+    tools: { label: "Organizer tools early access", tag: "[Tools]", btn: "Get early access" },
     both: { label: "Both", tag: "[Founding + Tools]", btn: "Submit application" }
   };
 
@@ -402,7 +402,7 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     document.getElementById("member-fields").hidden = v !== "member";
     document.getElementById("submit-btn").textContent = v === "member" ? "Join waitlist" : INTENT_META[intent()].btn;
     var fine = document.getElementById("form-fine");
-    if (fine) fine.textContent = v === "member" ? "No spam. We only message when groups open." : "We review every submission and reply on WhatsApp.";
+    if (fine) fine.textContent = v === "member" ? "No spam. We only message when groups open." : (intent() === "tools" ? "We\u2019ll message you on WhatsApp as soon as organizer tools open." : "We review every submission and reply on WhatsApp.");
   }
   if (form) {
     form.querySelectorAll('input[name="role"]').forEach(function (r) { r.addEventListener("change", function () { setRole(r.value); }); });
