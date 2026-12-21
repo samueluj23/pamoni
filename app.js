@@ -45,8 +45,10 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
   }
 
   function avatarHTML(g) {
-    if (g.logo) {
-      return '<img class="avatar" src="' + esc(g.logo) + '" alt="' + esc(g.name) + ' logo" width="48" height="48" loading="lazy" decoding="async">';
+    var imgSrc = g.logo || (g.photos && g.photos.length && g.photos[0] && g.photos[0].src) || "";
+    if (imgSrc) {
+      var altText = g.logo ? (g.name + " logo") : (g.name + " delivery photo");
+      return '<img class="avatar" src="' + esc(imgSrc) + '" alt="' + esc(altText) + '" width="48" height="48" loading="lazy" decoding="async">';
     }
     return '<span class="avatar avatar-mono" aria-hidden="true">' + esc(initials(g.name)) + '</span>';
   }
