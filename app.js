@@ -203,9 +203,8 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
       loc += ". Delivers to " + coverageText;
     }
 
-    return '<article data-card-id="' + id + '" class="listing' + (isExample ? " is-example" : "") + '">' +
-      '<div class="listing-bar"><div class="listing-brand"><img src="' + LOGO + '" alt="" width="28" height="28"' + (opts.lazy ? ' loading="lazy"' : '') + '><span>Pamoni</span></div>' +
-      (isExample ? '<span class="listing-bar-right">Sample</span>' : '') + '</div>' +
+    return '<article data-card-id="' + id + '" class="listing listing-detail' + (isExample ? " is-example" : "") + '">' +
+      (isExample ? '<p class="listing-sample">Sample listing</p>' : '') +
       '<div class="listing-body">' +
         '<div class="listing-top"><span class="listing-tags"><span class="tag">' + esc(g.tag || "Founding Group") + '</span>' +
         (g.category ? '<span class="cat-pill">' + esc(g.category) + '</span>' : '') +
@@ -337,13 +336,107 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
 
   function isFiltered() { return state.city !== "All" || state.cat !== "All" || !!state.q.trim(); }
 
+  /* Show a filter only when it helps: 2+ locations, 2+ categories, 3+ groups for search */
+  function updateFilterVisibility() {
+    var showLoc = locationOptions().length >= 2;
+    var showCat = liveCategories().length >= 2;
+    var showSearch = groups.length >= 3;
+    if (!showLoc) state.city = "All";
+    if (!showCat) state.cat = "All";
+    if (!showSearch) { state.q = ""; if (searchEl) searchEl.value = ""; }
+    var locRow = chipsEl ? chipsEl.closest(".filter-row") : null;
+    var catRow = catEl ? catEl.closest(".filter-row") : null;
+    var searchWrap = searchEl ? searchEl.closest(".search") : null;
+    if (locRow) locRow.hidden = !showLoc;
+    if (catRow) catRow.hidden = !showCat;
+    if (searchWrap) searchWrap.hidden = !showSearch;
+    var box = document.querySelector("#groups .filters");
+    if (box) {
+      box.hidden = !(showLoc || showCat || showSearch);
+      box.classList.toggle("has-search", showSearch);
+    }
+    var lead = document.getElementById("groups-lead");
+    if (lead) {
+      var any = showLoc || showCat || showSearch;
+      lead.textContent = any
+        ? (showLoc || showCat ? "Founding groups are onboarding now. Filter by location or category." : "Founding groups are onboarding now. Search by group name or city.")
+        : "Checked groups currently open for members.";
+    }
+  }
+
+  /* Compact directory card: scan and compare, opens the full group view */
+  function priceValue(v) {
+    var d = String(v == null ? "" : v).replace(/[^\d.]/g, "");
+    var n = parseFloat(d);
+    return isNaN(n) ? null : n;
+  }
+  function lowestPlan(g) {
+    var best = null, bestN = Infinity;
+    groupPlans(g).forEach(function (p) {
+      var n = priceValue(p.monthly);
+      if (n !== null && n < bestN) { bestN = n; best = p; }
+    });
+    return best || groupPlans(g)[0] || null;
+  }
+  function groupHref(g) { return "?group=" + encodeURIComponent(groupSlug(g)); }
+
+  function dirPhotosHTML(g, id) {
+    var photos = Array.isArray(g.photos) ? g.photos.filter(function (p) { return p && p.src; }) : [];
+    if (!photos.length) return "";
+    var shown = photos.slice(0, 3);
+    var extra = photos.length - shown.length;
+    return '<div class="dc-photos">' + shown.map(function (p, i) {
+      var more = extra > 0 && i === shown.length - 1;
+      return '<a class="dc-photo" href="' + esc(groupHref(g)) + '" data-open-group="' + esc(groupSlug(g)) + '" tabindex="-1" aria-hidden="true">' +
+        '<img src="' + esc(p.src) + '" alt="" width="120" height="80" loading="lazy" decoding="async">' +
+        (more ? '<span class="dc-more">+' + extra + '</span>' : '') + '</a>';
+    }).join("") + '</div>';
+  }
+
+  function dirCardHTML(g) {
+    var id = "card" + (++cardSeq);
+    cardData[id] = g;
+    var slug = groupSlug(g);
+    var st = statusInfo(g);
+    var plans = groupPlans(g);
+    var low = lowestPlan(g);
+    var loc = g.location || g.city || "";
+    var stats = [];
+    if (low && low.monthly) stats.push('<div class="dc-stat"><span class="dc-stat-label">From</span><span class="dc-stat-value dc-price">' + esc(low.monthly) + '<span class="dc-unit">/mo</span></span></div>');
+    if (plans.length) stats.push('<div class="dc-stat"><span class="dc-stat-label">Packages</span><span class="dc-stat-value">' + plans.length + '</span></div>');
+    if (g.cycle) stats.push('<div class="dc-stat"><span class="dc-stat-label">Cycle</span><span class="dc-stat-value">' + esc(g.cycle) + '</span></div>');
+    var meta = [];
+    if (!g.example) meta.push('<span class="dc-checked">' + shield + '<span>Checked by Pamoni</span></span>');
+    if (g.category) meta.push('<span class="dc-cat">' + esc(g.category) + '</span>');
+    var wa = g.whatsapp && !g.example
+      ? '<a class="dc-wa" data-wa="' + id + '" href="' + esc(waLink(g.whatsapp) + "?text=" + encodeURIComponent(waMessage(g, null))) + '" target="_blank" rel="noopener" aria-label="Message ' + esc(g.name) + ' on WhatsApp">' + waIcon + '<span>WhatsApp</span></a>'
+      : "";
+    return '<article class="dir-card" data-card-id="' + id + '" data-group="' + esc(slug) + '">' +
+      '<div class="dc-head">' + avatarHTML(g) +
+        '<div class="dc-id">' +
+          '<h3 class="dc-name"><a href="' + esc(groupHref(g)) + '" data-open-group="' + esc(slug) + '">' + esc(g.name) + '</a></h3>' +
+          (loc ? '<p class="dc-loc">' + esc(loc) + '</p>' : '') +
+        '</div>' +
+        '<span class="status ' + st.cls + '">' + esc(st.label) + '</span>' +
+      '</div>' +
+      (meta.length ? '<p class="dc-meta">' + meta.join("") + '</p>' : '') +
+      (stats.length ? '<div class="dc-stats">' + stats.join("") + '</div>' : '') +
+      dirPhotosHTML(g, id) +
+      '<div class="dc-actions">' +
+        '<a class="dc-view" href="' + esc(groupHref(g)) + '" data-open-group="' + esc(slug) + '">View packages<span class="sr-only"> for ' + esc(g.name) + '</span></a>' +
+        wa +
+      '</div>' +
+    '</article>';
+  }
+
   function renderDirectory() {
     if (!dirEl) return;
     var live = groups.filter(matches);
     var html = "";
     var exampleShown = !groups.length && example && matches(example);
     if (live.length) {
-      html = live.map(function (g) { return cardHTML(g, { lazy: true }); }).join("");
+      html = live.map(function (g) { return dirCardHTML(g); }).join("");
+      dirEl.classList.toggle("is-multi", live.length > 1);
     } else if (!groups.length && exampleShown && !isFiltered()) {
       html = "";
     } else {
@@ -447,6 +540,10 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     var row = document.querySelector(".hp-rows .hp-row");
     var g = groups[0];
     if (!row || !g) return;
+    if (row.tagName === "A") {
+      row.setAttribute("href", groupHref(g));
+      row.setAttribute("data-open-group", groupSlug(g));
+    }
     var cur = row.querySelector(".hp-avatar");
     if (!cur) return;
     var photos = Array.isArray(g.photos) ? g.photos.filter(function (p) { return p && p.src; }) : [];
@@ -469,37 +566,143 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
 
   renderHeroLocations();
   renderHeroThumb();
+  updateFilterVisibility();
   renderChips();
   renderCatChips();
   renderDirectory();
 
-  /* Direct group link: ?group=slug */
-  (function () {
-    var requested = "";
-    try { requested = new URLSearchParams(location.search).get("group") || ""; } catch (err) { requested = ""; }
-    requested = requested.trim().toLowerCase();
-    if (!requested) return;
-    var match = null;
-    for (var i = 0; i < groups.length; i++) {
-      if (groupSlug(groups[i]) === requested) { match = groups[i]; break; }
+  /* Group view routing: ?group=slug opens one group, All groups and Back return to the directory without a reload */
+  var singleEl = document.getElementById("single-group");
+  var holderEl = document.getElementById("single-group-card");
+  var homeTitle = document.title;
+  var route = { slug: "", dirScroll: 0, pushed: false };
+
+  function urlGroupSlug() {
+    var v = "";
+    try { v = new URLSearchParams(location.search).get("group") || ""; } catch (err) { v = ""; }
+    return v.trim().toLowerCase();
+  }
+  function findLiveGroup(slug) {
+    for (var i = 0; i < groups.length; i++) { if (groupSlug(groups[i]) === slug) return groups[i]; }
+    return null;
+  }
+  function jumpScroll(y) {
+    try { window.scrollTo({ top: y, left: 0, behavior: "instant" }); } catch (err) { window.scrollTo(0, y); }
+  }
+  function setBrandLinks(single) {
+    document.querySelectorAll(".site-header .brand, .site-footer .brand").forEach(function (a) { a.setAttribute("href", single ? "./" : "#top"); });
+    document.querySelectorAll(".footer-nav a[href^='#']").forEach(function (a) {
+      var h = a.getAttribute("href");
+      a.setAttribute("href", single ? "./" + h : h.replace(/^\.\//, ""));
+    });
+  }
+  function openGroupView(g, doTrack) {
+    if (!singleEl || !holderEl) return;
+    route.slug = groupSlug(g);
+    document.body.classList.add("single-group-mode");
+    document.title = g.name + " on Pamoni";
+    holderEl.innerHTML = cardHTML(g, {});
+    applyDefaultPlans(holderEl);
+    holderEl.querySelectorAll('a[href^="#"]').forEach(function (a) { a.setAttribute("href", "./" + a.getAttribute("href")); });
+    singleEl.hidden = false;
+    setBrandLinks(true);
+    if (doTrack) track("group_view", { group_slug: route.slug, group_name: g.name || "", city: g.city || "", category: g.category || "" });
+    jumpScroll(0);
+  }
+  function closeGroupView(restoreScroll) {
+    route.slug = "";
+    document.body.classList.remove("single-group-mode");
+    document.title = homeTitle;
+    if (singleEl) singleEl.hidden = true;
+    if (holderEl) holderEl.innerHTML = "";
+    setBrandLinks(false);
+    if (restoreScroll) jumpScroll(route.dirScroll || 0);
+  }
+  function urlWithGroup(slug) {
+    var q;
+    try { q = new URLSearchParams(location.search); } catch (err) { q = new URLSearchParams(); }
+    if (slug) q.set("group", slug); else q.delete("group");
+    var qs = q.toString();
+    return location.pathname + (qs ? "?" + qs : "");
+  }
+  function goToGroup(slug) {
+    var g = findLiveGroup(slug);
+    if (!g) return false;
+    if (route.slug === slug) { jumpScroll(0); return true; }
+    var inDirectory = !document.body.classList.contains("single-group-mode");
+    if (inDirectory) route.dirScroll = window.scrollY || window.pageYOffset || 0;
+    try {
+      if (inDirectory) { history.pushState({ pamoniGroup: slug, fromDirectory: true, dirScroll: route.dirScroll }, "", urlWithGroup(slug)); route.pushed = true; }
+      else history.replaceState({ pamoniGroup: slug, fromDirectory: route.pushed }, "", urlWithGroup(slug));
+    } catch (err) {}
+    openGroupView(g, true);
+    var h = document.querySelector("#single-group-card .listing-name");
+    if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+    jumpScroll(0);
+    return true;
+  }
+  function goToDirectory() {
+    if (route.pushed && history.state && history.state.fromDirectory) { history.back(); return; }
+    try { history.pushState({ pamoniGroup: "" }, "", urlWithGroup("") ); } catch (err) {}
+    route.pushed = false;
+    closeGroupView(false);
+    var sec = document.getElementById("groups");
+    if (sec) {
+      var top = sec.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0);
+      try { window.scrollTo({ top: top, left: 0, behavior: "instant" }); } catch (err) { window.scrollTo(0, top); }
     }
-    var single = document.getElementById("single-group");
-    var holder = document.getElementById("single-group-card");
-    if (!match || !single || !holder) {
+  }
+
+  document.addEventListener("click", function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var t = e.target.closest ? e.target : null;
+    if (!t) return;
+    var back = t.closest(".header-all-groups, .single-group-links a[href='./#groups']");
+    if (back && document.body.classList.contains("single-group-mode")) {
+      e.preventDefault();
+      goToDirectory();
+      return;
+    }
+    var opener = t.closest("[data-open-group]");
+    if (opener) {
+      e.preventDefault();
+      goToGroup(opener.getAttribute("data-open-group"));
+      return;
+    }
+    var card = t.closest(".dir-card");
+    if (card && !t.closest("a, button")) {
+      goToGroup(card.getAttribute("data-group"));
+    }
+  });
+
+  window.addEventListener("popstate", function (e) {
+    var slug = urlGroupSlug();
+    var g = slug ? findLiveGroup(slug) : null;
+    if (g) {
+      if (route.slug !== slug) openGroupView(g, true);
+      route.pushed = !!(e.state && e.state.fromDirectory);
+      if (e.state && typeof e.state.dirScroll === "number") route.dirScroll = e.state.dirScroll;
+      return;
+    }
+    if (route.slug) {
+      closeGroupView(true);
+    }
+    route.pushed = false;
+  });
+
+  (function initRoute() {
+    var slug = urlGroupSlug();
+    if (!slug) {
+      try { history.replaceState({ pamoniGroup: "", dirScroll: 0 }, "", location.href); } catch (err) {}
+      return;
+    }
+    var g = findLiveGroup(slug);
+    if (!g || !singleEl || !holderEl) {
       var notice = document.getElementById("group-link-notice");
       if (notice) notice.hidden = false;
       return;
     }
-    document.body.classList.add("single-group-mode");
-    document.title = match.name + " on Pamoni";
-    holder.innerHTML = cardHTML(match, {});
-    applyDefaultPlans(holder);
-    holder.querySelectorAll('a[href^="#"]').forEach(function (a) { a.setAttribute("href", "./" + a.getAttribute("href")); });
-    single.hidden = false;
-    track("group_view", { group_slug: groupSlug(match), group_name: match.name || "", city: match.city || "", category: match.category || "" });
-    document.querySelectorAll(".site-header .brand, .site-footer .brand").forEach(function (a) { a.setAttribute("href", "./"); });
-    document.querySelectorAll(".footer-nav a[href^='#']").forEach(function (a) { a.setAttribute("href", "./" + a.getAttribute("href")); });
-    window.scrollTo(0, 0);
+    openGroupView(g, true);
   })();
 
   /* Update or claim a listing sheet, and organizer tools links (?claim=slug, ?intent=tools) */
@@ -1276,9 +1479,9 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
 
   /* WhatsApp CTA clicks (capture so the link is read before navigation) */
   document.addEventListener("click", function (e) {
-    var a = e.target.closest ? e.target.closest('.listing a[data-wa], .listing a[href^="https://wa.me/"]') : null;
+    var a = e.target.closest ? e.target.closest('.listing a[data-wa], .listing a[href^="https://wa.me/"], .dir-card a[data-wa]') : null;
     if (!a) return;
-    var card = a.closest(".listing");
+    var card = a.closest(".listing, .dir-card");
     var g = card ? cardData[card.getAttribute("data-card-id")] : null;
     if (!g || g.example) return;
     var plan = trackSelectedPlan(card, g);
