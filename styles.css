@@ -644,3 +644,14 @@ body.single-group-mode main > section:not(.single-group){display:none}
 @media (min-width:712px){.single-group{padding:40px 0 72px}.single-group-inner{padding:0 16px}}
 @media (min-width:640px) and (max-width:711px){.single-group{padding:40px 0 72px}.single-group-inner{padding:0 20px}.single-group-foot{margin-top:24px;padding:20px 28px}}
 @media (max-width:420px){.single-group-inner{padding:0 12px}.single-group-note{text-align:left}}
+
+/* ---------- Update or claim listing, sample tracker link ---------- */
+.listing .claim-row{margin-top:6px;text-align:center;font-size:.75rem;line-height:1.5}
+.claim-link{display:inline-flex;align-items:center;min-height:32px;padding:4px 2px;color:#646C67;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(11,59,46,.28)}
+.claim-link:hover{color:var(--pine);text-decoration-color:var(--pine)}
+.claim-note{margin:0 0 18px;padding:12px 14px;background:var(--sand);border:1px solid var(--line);border-radius:var(--r-md);font-size:.875rem;line-height:1.5;color:var(--ink)}
+.claim-note[hidden]{display:none}
+.claim-note strong{font-weight:600;color:var(--pine)}
+.offer-sample-link{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:6px;color:var(--cream);font-weight:600;font-size:.9375rem;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(251,247,238,.45)}
+.offer-sample-link:hover{text-decoration-color:var(--cream)}
+.offer-dark .offer-sample-link:focus-visible{outline-color:var(--gold)}

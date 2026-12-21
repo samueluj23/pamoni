@@ -49,6 +49,7 @@ window.LIVE_GROUPS = [
   {
     name: "MIMI Foodstuff Savings Club",
     slug: "mimi",
+    ogDescription: "Calabar foodstuff savings. Plans from ₦12,000/mo with full item lists and past delivery photos.",
     tag: "Founding Group",
     status: "Open",
     open: true,

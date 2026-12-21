@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google Analytics 4 (Pamoni) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4ZNG1S0WMS"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-4ZNG1S0WMS');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample Member Payment Tracker | Pamoni</title>
+<meta name="description" content="See how a Pamoni member payment tracker works, using example data. Members check their paid months, and organizers see who has paid and who is overdue.">
+<meta name="theme-color" content="#0B3B2E">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://samueluj23.github.io/pamoni/tracker-demo/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pamoni">
+<meta property="og:title" content="Sample Member Payment Tracker | Pamoni">
+<meta property="og:description" content="See how a Pamoni member payment tracker works, using example data.">
+<meta property="og:url" content="https://samueluj23.github.io/pamoni/tracker-demo/">
+<meta property="og:image" content="https://samueluj23.github.io/pamoni/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@usepamoni">
+<link rel="icon" href="../assets/favicon.png" type="image/png" sizes="64x64">
+<link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../assets/favicon-180.png">
+<link rel="preload" href="../assets/jakarta-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:600 800;font-display:swap;src:url('../assets/jakarta-var.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:400 600;font-display:swap;src:url('../assets/inter-var.woff2') format('woff2')}
+:root{
+  --pine:#0B3B2E; --night:#06241C; --leaf:#14664A; --gold:#F2B632; --gold-hover:#E5A923;
+  --cream:#FBF7EE; --sand:#F1EADB; --ink:#1B211E; --slate:#5E6761;
+  --white:#FFFFFF; --line:rgba(11,59,46,.09); --line-strong:rgba(11,59,46,.16);
+  --paid-bg:#E4F1E9; --paid-ink:#14664A; --due-bg:#FBEFD3; --due-ink:#7A5200; --late-bg:#F8E3DD; --late-ink:#9A3412;
+  --shadow-md:0 1px 2px rgba(6,36,28,.04), 0 12px 32px -16px rgba(6,36,28,.18);
+  --display:'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --body:'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img,svg{display:block;max-width:100%}
+h1,h2,h3{font-family:var(--display);color:var(--night);margin:0;letter-spacing:-.025em;line-height:1.15}
+p{margin:0}
+a{color:var(--leaf)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--leaf);outline-offset:2px;border-radius:6px}
+.wrap{width:100%;max-width:760px;margin:0 auto;padding:0 16px}
+@media (min-width:768px){.wrap{padding:0 24px}}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* Header */
+.top{position:sticky;top:0;z-index:20;background:rgba(251,247,238,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-inner{display:flex;align-items:center;justify-content:space-between;height:60px;gap:12px}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;min-height:44px}
+.brand img{border-radius:9px}
+.brand span{font-family:var(--display);font-weight:800;font-size:1.25rem;letter-spacing:-.025em;color:var(--pine)}
+.back{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--line-strong);border-radius:10px;color:var(--pine);font-family:var(--display);font-weight:700;font-size:.875rem;text-decoration:none;white-space:nowrap}
+.back:hover{background:var(--sand)}
+
+/* Intro */
+.intro{padding:24px 0 4px}
+.sample-label{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--sand);border:1px solid var(--line-strong);color:var(--pine);font-size:.8125rem;font-weight:600}
+.sample-label svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+h1{margin-top:14px;font-size:clamp(1.625rem,5vw,2.25rem);font-weight:800;letter-spacing:-.03em}
+.lead{margin-top:10px;color:var(--slate);font-size:.9688rem;max-width:56ch}
+
+/* Tabs */
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:22px 0 18px;padding:4px;background:var(--sand);border:1px solid var(--line);border-radius:14px}
+.tab{min-height:46px;border:0;border-radius:10px;background:transparent;color:var(--slate);font-family:var(--display);font-weight:700;font-size:.9375rem;cursor:pointer;transition:background-color .15s ease,color .15s ease}
+.tab[aria-selected="true"]{background:var(--white);color:var(--pine);box-shadow:0 1px 2px rgba(6,36,28,.08),0 2px 8px -4px rgba(6,36,28,.18)}
+.panel[hidden]{display:none}
+
+/* Cards */
+.card{background:var(--white);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow-md);padding:18px}
+@media (min-width:640px){.card{padding:24px}}
+.card + .card{margin-top:14px}
+
+/* Search */
+.search-label{display:block;font-family:var(--display);font-weight:700;font-size:.9375rem;color:var(--night);margin-bottom:8px}
+.search-box{position:relative}
+.search-box svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:19px;height:19px;fill:none;stroke:var(--slate);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.search-box input{width:100%;min-height:50px;padding:12px 14px 12px 42px;border:1px solid var(--line-strong);border-radius:12px;background:var(--cream);font-size:16px}
+.search-box input:focus{background:var(--white);border-color:var(--leaf);outline:none;box-shadow:0 0 0 3px rgba(20,102,74,.16)}
+.quick{margin-top:14px}
+.quick-label{font-size:.8125rem;color:var(--slate);margin-bottom:8px}
+.quick-list{display:flex;flex-wrap:wrap;gap:8px}
+.pick{min-height:40px;padding:8px 14px;border-radius:10px;border:1px solid var(--line-strong);background:var(--white);color:var(--pine);font-size:.875rem;font-weight:600;cursor:pointer;transition:background-color .15s ease,border-color .15s ease}
+.pick:hover{background:var(--sand)}
+.pick[aria-pressed="true"]{background:var(--pine);border-color:var(--pine);color:var(--cream)}
+.no-match{margin-top:14px;padding:14px;border-radius:12px;background:var(--sand);color:var(--ink);font-size:.9375rem}
+.no-match[hidden]{display:none}
+
+/* Member record */
+.record{margin-top:14px}
+.record[hidden]{display:none}
+.rec-head{display:flex;align-items:center;gap:12px}
+.avatar{flex:none;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--pine);color:var(--cream);font-family:var(--display);font-weight:700;font-size:.9375rem}
+.rec-name{font-size:1.1875rem;font-weight:700}
+.rec-sub{color:var(--slate);font-size:.875rem}
+.rec-id{min-width:0}
+@media (max-width:479px){
+  .rec-head{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:12px;row-gap:8px}
+  .rec-head .status{grid-column:2;justify-self:start;margin-left:0}
+}
+.status{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:.7813rem;font-weight:600;white-space:nowrap}
+.status::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.s-paid{background:var(--paid-bg);color:var(--paid-ink)}
+.s-due{background:var(--due-bg);color:var(--due-ink)}
+.s-late{background:var(--late-bg);color:var(--late-ink)}
+
+.totals{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.total{padding:12px 14px;border-radius:12px;background:var(--cream);border:1px solid var(--line)}
+.total-label{font-size:.7813rem;color:var(--slate)}
+.total-value{margin-top:2px;font-family:var(--display);font-weight:700;font-size:1.125rem;color:var(--night);letter-spacing:-.02em}
+.progress{margin-top:14px}
+.progress-bar{height:10px;border-radius:999px;background:var(--sand);overflow:hidden}
+.progress-fill{height:100%;border-radius:999px;background:var(--leaf);transition:width .35s ease}
+.progress-text{display:flex;justify-content:space-between;gap:12px;margin-top:8px;font-size:.8125rem;color:var(--slate)}
+
+.block-title{margin:22px 0 10px;font-family:var(--display);font-weight:700;font-size:.9375rem;color:var(--night)}
+.months{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;list-style:none;margin:0;padding:0}
+@media (min-width:560px){.months{grid-template-columns:repeat(6,1fr)}}
+.month{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;padding:8px 4px;border-radius:12px;border:1px solid transparent;text-align:center}
+.month-name{font-family:var(--display);font-weight:700;font-size:.9375rem}
+.month-state{font-size:.7188rem;font-weight:600}
+.m-paid{background:var(--paid-bg);color:var(--paid-ink)}
+.m-due{background:var(--due-bg);color:var(--due-ink)}
+.m-late{background:var(--late-bg);color:var(--late-ink)}
+.m-next{background:var(--cream);border-color:var(--line-strong);color:var(--slate)}
+.month.is-current{box-shadow:inset 0 0 0 2px var(--pine)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:.7813rem;color:var(--slate);list-style:none;padding:0}
+.legend li{display:inline-flex;align-items:center;gap:6px}
+.swatch{width:12px;height:12px;border-radius:4px;flex:none}
+.legend .is-current-key{box-shadow:inset 0 0 0 2px var(--pine)}
+
+.package{padding:14px 16px;border-radius:12px;background:var(--cream);border:1px solid var(--line)}
+.package-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.package-name{font-family:var(--display);font-weight:700;color:var(--night)}
+.package-price{font-weight:600;color:var(--pine)}
+.package ul{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+@media (min-width:560px){.package ul{grid-template-columns:1fr 1fr;column-gap:18px}}
+.package li{display:flex;gap:8px;align-items:flex-start;font-size:.875rem}
+.package li svg{flex:none;width:16px;height:16px;margin-top:3px;fill:none;stroke:var(--leaf);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:12px 20px;border-radius:12px;border:1px solid transparent;font-family:var(--display);font-weight:700;font-size:.9688rem;line-height:1.2;text-decoration:none;cursor:pointer;transition:background-color .15s ease,border-color .15s ease}
+.btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.btn-pine{background:var(--pine);color:var(--cream)}
+.btn-pine:hover{background:var(--night)}
+.btn-gold{background:var(--gold);color:var(--night)}
+.btn-gold:hover{background:var(--gold-hover)}
+.btn-block{width:100%}
+.receipt-btn{margin-top:18px}
+.receipt{margin-top:12px;padding:14px 16px;border-radius:12px;border:1px dashed var(--line-strong);background:var(--cream)}
+.receipt[hidden]{display:none}
+.receipt-title{font-family:var(--display);font-weight:700;font-size:.875rem;color:var(--pine)}
+.receipt pre{margin:8px 0 0;white-space:pre-wrap;font-family:var(--body);font-size:.875rem;line-height:1.55;color:var(--ink)}
+
+/* Organizer view */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media (min-width:560px){.stats{gap:12px}}
+.stat{padding:14px 12px;border-radius:14px;background:var(--white);border:1px solid var(--line);box-shadow:var(--shadow-md)}
+@media (min-width:560px){.stat{padding:16px 18px}}
+.stat-label{font-size:.75rem;color:var(--slate);line-height:1.3}
+.stat-value{margin-top:4px;font-family:var(--display);font-weight:800;font-size:clamp(1rem,4.2vw,1.5rem);letter-spacing:-.02em;color:var(--night);white-space:nowrap}
+.stat-sub{margin-top:2px;font-size:.7188rem;color:var(--slate)}
+.stat.is-late .stat-value{color:var(--late-ink)}
+.list-card{margin-top:14px;background:var(--white);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow-md);overflow:hidden}
+.list-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 16px 12px}
+@media (min-width:640px){.list-head{padding:20px 24px 12px}}
+.list-title{font-size:1.0625rem}
+.month-note{font-size:.8125rem;color:var(--slate)}
+.filters{display:flex;gap:6px;padding:0 16px 12px}
+@media (min-width:640px){.filters{padding:0 24px 14px}}
+.filter{min-height:38px;padding:6px 14px;border-radius:999px;border:1px solid var(--line-strong);background:var(--white);color:var(--pine);font-size:.875rem;font-weight:600;cursor:pointer}
+.filter[aria-pressed="true"]{background:var(--pine);border-color:var(--pine);color:var(--cream)}
+.rows{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:14px 16px;border-top:1px solid var(--line)}
+@media (min-width:640px){.row{padding:14px 24px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto auto}}
+.row-name{font-family:var(--display);font-weight:700;color:var(--night);font-size:.9688rem}
+.row-meta{font-size:.8125rem;color:var(--slate)}
+.row-paid{font-size:.875rem;color:var(--ink)}
+.row .status{margin-left:0;justify-self:end}
+@media (max-width:639px){
+  .row > div:first-child{display:contents}
+  .row-name{grid-column:1;grid-row:1}
+  .row-paid{grid-column:2;grid-row:1;justify-self:end;white-space:nowrap}
+  .row-meta{grid-column:1;grid-row:2}
+  .row .status{grid-column:2;grid-row:2}
+  .row-action{grid-column:1 / -1;grid-row:3}
+  .row-action[aria-hidden="true"]{display:none}
+}
+.row-action{grid-column:1 / -1;justify-self:start}
+@media (min-width:640px){.row-action{grid-column:auto;justify-self:end;min-width:150px;text-align:right}}
+.copy-btn{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:6px 12px;border-radius:10px;border:1px solid var(--line-strong);background:var(--white);color:var(--pine);font-size:.8125rem;font-weight:600;cursor:pointer}
+.copy-btn:hover{background:var(--sand)}
+.copy-btn.is-done{background:var(--paid-bg);border-color:var(--paid-bg);color:var(--paid-ink)}
+.copy-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.rows-empty{padding:20px 16px;border-top:1px solid var(--line);color:var(--slate);font-size:.9375rem}
+.rows-empty[hidden]{display:none}
+
+/* Bottom CTA */
+.cta{margin:22px 0 32px;padding:22px 18px;border-radius:18px;background:var(--pine);color:var(--cream);text-align:center}
+@media (min-width:640px){.cta{padding:28px 32px}}
+.cta p{font-family:var(--display);font-weight:700;font-size:1.0625rem;line-height:1.4;color:var(--cream);letter-spacing:-.015em}
+.cta .btn{margin-top:16px;width:100%}
+@media (min-width:560px){.cta .btn{width:auto;min-width:240px}}
+.cta .btn:focus-visible{outline-color:var(--gold)}
+.foot{padding:0 0 28px;text-align:center;font-size:.8125rem;color:var(--slate)}
+.foot a{color:var(--leaf)}
+
+/* Toast */
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,12px);z-index:40;max-width:calc(100% - 32px);padding:11px 16px;border-radius:12px;background:var(--night);color:var(--cream);font-size:.875rem;font-weight:500;box-shadow:0 12px 32px -12px rgba(6,36,28,.5);opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+.toast.is-on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="../" aria-label="Pamoni home">
+      <img src="../assets/pamoni-pfp-1-together-p.svg" alt="" width="34" height="34">
+      <span>Pamoni</span>
+    </a>
+    <a class="back" href="../#organizers">Back to Pamoni</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="intro">
+    <p class="sample-label"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>Sample tracker using example data</p>
+    <h1>Member Payment Tracker</h1>
+    <p class="lead">Members check which months they have paid without messaging the organizer. Organizers see who has paid, who is overdue, and copy a reminder in one tap.</p>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Tracker views">
+    <button class="tab" role="tab" id="tab-member" aria-controls="panel-member" aria-selected="true" type="button">Member view</button>
+    <button class="tab" role="tab" id="tab-organizer" aria-controls="panel-organizer" aria-selected="false" tabindex="-1" type="button">Organizer view</button>
+  </div>
+
+  <!-- Member view -->
+  <section class="panel" role="tabpanel" id="panel-member" aria-labelledby="tab-member">
+    <div class="card">
+      <label class="search-label" for="member-search">Find a member</label>
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="member-search" type="search" inputmode="search" autocomplete="off" placeholder="Name or last 4 digits of phone" aria-describedby="quick-label">
+      </div>
+      <div class="quick">
+        <p class="quick-label" id="quick-label">Or tap a sample member</p>
+        <div class="quick-list" id="quick-list"></div>
+      </div>
+      <p class="no-match" id="no-match" hidden>No sample member matches that. Try Adaeze, Chidi, Tope, or the last 4 digits 4821, 7390 or 2156.</p>
+    </div>
+
+    <article class="card record" id="record" aria-live="polite" hidden>
+      <div class="rec-head">
+        <span class="avatar" id="rec-avatar" aria-hidden="true"></span>
+        <div class="rec-id">
+          <h2 class="rec-name" id="rec-name"></h2>
+          <p class="rec-sub" id="rec-sub"></p>
+        </div>
+        <span class="status" id="rec-status"></span>
+      </div>
+
+      <div class="totals">
+        <div class="total"><p class="total-label">Paid so far</p><p class="total-value" id="rec-paid"></p></div>
+        <div class="total"><p class="total-label">Cycle total</p><p class="total-value" id="rec-total"></p></div>
+      </div>
+      <div class="progress">
+        <div class="progress-bar" role="progressbar" id="rec-progress" aria-label="Months paid" aria-valuemin="0" aria-valuemax="11"><div class="progress-fill" id="rec-fill"></div></div>
+        <p class="progress-text"><span id="rec-count"></span><span id="rec-left"></span></p>
+      </div>
+
+      <h3 class="block-title">Monthly payments, January to November</h3>
+      <ol class="months" id="rec-months"></ol>
+      <ul class="legend" aria-hidden="true">
+        <li><span class="swatch m-paid"></span>Paid</li>
+        <li><span class="swatch m-due"></span>Due</li>
+        <li><span class="swatch m-late"></span>Overdue</li>
+        <li><span class="swatch m-next"></span>Upcoming</li>
+        <li><span class="swatch m-next is-current-key"></span>This month</li>
+      </ul>
+
+      <h3 class="block-title">Locked-in package</h3>
+      <div class="package" id="rec-package"></div>
+
+      <button class="btn btn-pine btn-block receipt-btn" type="button" id="receipt-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.8-.8L3 21l1.9-4.9A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/></svg>Send payment receipt on WhatsApp</button>
+      <div class="receipt" id="receipt" hidden>
+        <p class="receipt-title">Receipt preview (sample)</p>
+        <pre id="receipt-text"></pre>
+      </div>
+    </article>
+  </section>
+
+  <!-- Organizer view -->
+  <section class="panel" role="tabpanel" id="panel-organizer" aria-labelledby="tab-organizer" hidden>
+    <div class="stats" aria-label="Group summary">
+      <div class="stat"><p class="stat-label">Collected<br>so far</p><p class="stat-value" id="stat-collected"></p><p class="stat-sub" id="stat-collected-sub"></p></div>
+      <div class="stat"><p class="stat-label">Paid this month</p><p class="stat-value" id="stat-paid"></p><p class="stat-sub">of <span id="stat-total"></span> members</p></div>
+      <div class="stat is-late"><p class="stat-label">Overdue</p><p class="stat-value" id="stat-late"></p><p class="stat-sub" id="stat-late-sub"></p></div>
+    </div>
+
+    <div class="list-card">
+      <div class="list-head">
+        <h2 class="list-title">Members</h2>
+        <p class="month-note">This month in the sample: <span id="org-month"></span></p>
+      </div>
+      <div class="filters" role="group" aria-label="Filter members">
+        <button class="filter" type="button" data-filter="all" aria-pressed="true">All</button>
+        <button class="filter" type="button" data-filter="paid" aria-pressed="false">Paid</button>
+        <button class="filter" type="button" data-filter="overdue" aria-pressed="false">Overdue</button>
+      </div>
+      <ul class="rows" id="rows"></ul>
+      <p class="rows-empty" id="rows-empty" hidden>No members in this filter.</p>
+    </div>
+  </section>
+
+  <section class="cta" aria-label="Get this tracker for your group">
+    <p>Want this set up for your group? Founding organizer rate: &#8358;5,000/month or &#8358;15,000 per cycle.</p>
+    <a class="btn btn-gold" id="cta-tools" href="../?intent=tools#list-group">Get this for my group</a>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p>Sample tracker using example data. Names, phone digits and payments here are made up. <a href="../">Go to Pamoni</a></p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+  function track(name, params) { if (typeof window.gtag === "function") window.gtag("event", name, params || {}); }
+  track("tracker_demo_view", { page: "tracker-demo" });
+
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov"];
+  var MONTH_FULL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November"];
+  var CURRENT = 5; // June in the sample cycle
+  var PACKAGES = {
+    "Essential": { monthly: 12000, items: ["1 Bag of Rice (25kg)", "1 Live Chicken", "2 Litres Groundnut Oil", "3 Tins Tomato Paste", "1 Carton Noodles", "1 Sachet Seasoning Cubes", "1 Sachet Salt", "7 Packs Spaghetti", "3 Tins Sardine", "15 Pieces IBAT Fish", "1 Medium Detergent"] },
+    "Family": { monthly: 15500, items: ["1 Bag of Rice (50kg)", "1 Live Chicken", "2 Litres Groundnut Oil", "4 Tins Tomato Paste", "1 Carton Noodles", "2 Sachets Seasoning Cubes", "1 Sachet Salt", "10 Packs Spaghetti", "3 Tins Sardine", "20 Pieces IBAT Fish", "1 Sachet Milk", "1 Medium Detergent"] },
+    "Premium Family": { monthly: 20000, items: ["1 Bag of Rice (50kg)", "2 Live Chickens", "3 Litres Groundnut Oil", "5 Tins Tomato Paste", "1 Carton Noodles", "2 Sachets Seasoning Cubes", "2 Sachets Salt", "1 Carton Spaghetti", "5 Tins Sardine", "25 Pieces IBAT Fish", "1 Sachet Milk", "1 Sachet Sugar", "1 Big Detergent"] }
+  };
+  // paid = number of months paid from January, in order
+  var MEMBERS = [
+    { id: "adaeze", name: "Adaeze O.", last4: "4821", pkg: "Essential", paid: 6, quick: true },
+    { id: "chidi", name: "Chidi N.", last4: "7390", pkg: "Family", paid: 4, quick: true },
+    { id: "tope", name: "Tope B.", last4: "2156", pkg: "Premium Family", paid: 6, quick: true },
+    { id: "ngozi", name: "Ngozi E.", last4: "6642", pkg: "Family", paid: 5 },
+    { id: "emeka", name: "Emeka U.", last4: "0917", pkg: "Essential", paid: 6 },
+    { id: "halima", name: "Halima S.", last4: "3385", pkg: "Premium Family", paid: 3 },
+    { id: "ibrahim", name: "Ibrahim M.", last4: "5208", pkg: "Essential", paid: 5 },
+    { id: "blessing", name: "Blessing A.", last4: "7734", pkg: "Family", paid: 6 }
+  ];
+
+  function naira(n) { return "\u20A6" + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function monthly(m) { return PACKAGES[m.pkg].monthly; }
+  function paidThisMonth(m) { return m.paid >= CURRENT + 1; }
+  // Member-level status for the sample's current month
+  function memberStatus(m) {
+    if (paidThisMonth(m)) return { key: "paid", label: "Paid up for " + MONTHS[CURRENT], cls: "s-paid" };
+    if (m.paid >= CURRENT) return { key: "due", label: MONTHS[CURRENT] + " due", cls: "s-due" };
+    var missed = CURRENT - m.paid; // unpaid months before the current one
+    return { key: "overdue", label: "Overdue " + (missed + 1) + (missed + 1 === 1 ? " month" : " months"), cls: "s-late" };
+  }
+  function monthState(m, i) {
+    if (i < m.paid) return { cls: "m-paid", label: "Paid" };
+    if (i < CURRENT) return { cls: "m-late", label: "Overdue" };
+    if (i === CURRENT) return { cls: "m-due", label: "Due" };
+    return { cls: "m-next", label: "Upcoming" };
+  }
+  function initials(name) { return name.split(/\s+/).map(function (w) { return w.charAt(0); }).join("").slice(0, 2).toUpperCase(); }
+
+  var toastEl = document.getElementById("toast"), toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("is-on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("is-on"); }, 2600);
+  }
+
+  /* Tabs */
+  var tabs = [document.getElementById("tab-member"), document.getElementById("tab-organizer")];
+  var panels = [document.getElementById("panel-member"), document.getElementById("panel-organizer")];
+  function selectTab(i, focus) {
+    tabs.forEach(function (t, j) {
+      var on = i === j;
+      t.setAttribute("aria-selected", on ? "true" : "false");
+      t.tabIndex = on ? 0 : -1;
+      panels[j].hidden = !on;
+    });
+    if (focus) tabs[i].focus();
+    track("tracker_demo_tab", { view: i === 0 ? "member" : "organizer" });
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener("click", function () { selectTab(i, false); });
+    t.addEventListener("keydown", function (e) {
+      var n = null;
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") n = (i + 1) % 2;
+      else if (e.key === "Home") n = 0;
+      else if (e.key === "End") n = 1;
+      if (n !== null) { e.preventDefault(); selectTab(n, true); }
+    });
+  });
+
+  /* Member view */
+  var search = document.getElementById("member-search");
+  var quickList = document.getElementById("quick-list");
+  var noMatch = document.getElementById("no-match");
+  var record = document.getElementById("record");
+  var receipt = document.getElementById("receipt");
+  var selected = null;
+  var check = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+  quickList.innerHTML = MEMBERS.filter(function (m) { return m.quick; }).map(function (m) {
+    return '<button class="pick" type="button" data-id="' + m.id + '" aria-pressed="false">' + esc(m.name) + ' (' + esc(m.pkg) + ')</button>';
+  }).join("");
+
+  function showMember(m, source) {
+    selected = m;
+    receipt.hidden = true;
+    noMatch.hidden = true;
+    quickList.querySelectorAll(".pick").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-id") === m.id ? "true" : "false"); });
+    var pkg = PACKAGES[m.pkg];
+    var st = memberStatus(m);
+    var paidAmt = m.paid * pkg.monthly;
+    var total = 11 * pkg.monthly;
+    document.getElementById("rec-avatar").textContent = initials(m.name);
+    document.getElementById("rec-name").textContent = m.name;
+    document.getElementById("rec-sub").textContent = m.pkg + " package";
+    var stEl = document.getElementById("rec-status");
+    stEl.className = "status " + st.cls;
+    stEl.textContent = st.label;
+    document.getElementById("rec-paid").textContent = naira(paidAmt);
+    document.getElementById("rec-total").textContent = naira(total);
+    document.getElementById("rec-fill").style.width = Math.round(m.paid / 11 * 100) + "%";
+    document.getElementById("rec-progress").setAttribute("aria-valuenow", String(m.paid));
+    document.getElementById("rec-count").textContent = m.paid + " of 11 months paid";
+    document.getElementById("rec-left").textContent = naira(total - paidAmt) + " left";
+    document.getElementById("rec-months").innerHTML = MONTHS.map(function (mn, i) {
+      var s = monthState(m, i);
+      return '<li class="month ' + s.cls + (i === CURRENT ? " is-current" : "") + '"><span class="month-name">' + mn + '</span><span class="month-state">' + s.label + '</span></li>';
+    }).join("");
+    document.getElementById("rec-package").innerHTML =
+      '<div class="package-head"><span class="package-name">' + esc(m.pkg) + '</span><span class="package-price">' + naira(pkg.monthly) + '/month, ' + naira(total) + ' total</span></div>' +
+      '<ul>' + pkg.items.map(function (it) { return '<li>' + check + '<span>' + esc(it) + '</span></li>'; }).join("") + '</ul>';
+    record.hidden = false;
+    track("tracker_demo_member", { member: m.id, source: source || "search" });
+  }
+
+  function findMembers(q) {
+    q = q.trim().toLowerCase();
+    if (!q) return [];
+    var digits = q.replace(/\D/g, "");
+    return MEMBERS.filter(function (m) {
+      if (digits && digits.length >= 2 && m.last4.indexOf(digits) !== -1) return true;
+      return m.name.toLowerCase().indexOf(q) !== -1;
+    });
+  }
+  search.addEventListener("input", function () {
+    var q = search.value;
+    if (!q.trim()) { noMatch.hidden = true; return; }
+    var hits = findMembers(q);
+    if (hits.length) showMember(hits[0], "search");
+    else { noMatch.hidden = false; }
+  });
+  quickList.addEventListener("click", function (e) {
+    var b = e.target.closest(".pick");
+    if (!b) return;
+    var m = MEMBERS.filter(function (x) { return x.id === b.getAttribute("data-id"); })[0];
+    if (!m) return;
+    search.value = "";
+    showMember(m, "quick-pick");
+  });
+
+  document.getElementById("receipt-btn").addEventListener("click", function () {
+    if (!selected) return;
+    var m = selected, pkg = PACKAGES[m.pkg];
+    var paidMonths = MONTH_FULL[0] + (m.paid > 1 ? " to " + MONTH_FULL[m.paid - 1] : "");
+    var lines = [
+      "Payment receipt (sample)",
+      "Member: " + m.name,
+      "Package: " + m.pkg + " (" + naira(pkg.monthly) + "/month)",
+      "Months paid: " + paidMonths + " (" + m.paid + " of 11)",
+      "Total paid: " + naira(m.paid * pkg.monthly),
+      "Balance left: " + naira((11 - m.paid) * pkg.monthly),
+      "Thank you for saving with us."
+    ];
+    document.getElementById("receipt-text").textContent = lines.join("\n");
+    receipt.hidden = false;
+    toast("Sample receipt ready to send on WhatsApp");
+    track("tracker_demo_receipt", { member: m.id });
+  });
+
+  /* Organizer view */
+  var rowsEl = document.getElementById("rows");
+  var rowsEmpty = document.getElementById("rows-empty");
+  var filter = "all";
+
+  (function stats() {
+    var collected = 0, expected = 0, paidNow = 0, late = 0;
+    MEMBERS.forEach(function (m) {
+      collected += m.paid * monthly(m);
+      expected += 11 * monthly(m);
+      if (paidThisMonth(m)) paidNow++;
+      if (memberStatus(m).key === "overdue") late++;
+    });
+    document.getElementById("stat-collected").textContent = naira(collected);
+    document.getElementById("stat-collected-sub").textContent = Math.round(collected / expected * 100) + "% of cycle total";
+    document.getElementById("stat-paid").textContent = String(paidNow);
+    document.getElementById("stat-total").textContent = String(MEMBERS.length);
+    document.getElementById("stat-late").textContent = String(late);
+    document.getElementById("stat-late-sub").textContent = late === 1 ? "member" : "members";
+    document.getElementById("org-month").textContent = MONTH_FULL[CURRENT];
+  })();
+
+  function reminderText(m) {
+    var unpaid = [];
+    for (var i = m.paid; i <= CURRENT; i++) unpaid.push(MONTH_FULL[i]);
+    var list = unpaid.length > 1 ? unpaid.slice(0, -1).join(", ") + " and " + unpaid[unpaid.length - 1] : unpaid[0];
+    var amount = unpaid.length * monthly(m);
+    return "Hello " + m.name.replace(/\s.*/, "") + ", hope you are well. This is a friendly reminder that your " + list + " contribution" + (unpaid.length > 1 ? "s" : "") + " for the " + m.pkg + " package (" + naira(amount) + ") " + (unpaid.length > 1 ? "are" : "is") + " still open. Kindly pay when you can, and let me know once it is sent. Thank you.";
+  }
+
+  function orgStatus(m) {
+    var st = memberStatus(m);
+    if (st.key === "paid") return { label: "Paid", cls: "s-paid" };
+    if (st.key === "due") return { label: "Due", cls: "s-due" };
+    return { label: "Overdue", cls: "s-late" };
+  }
+
+  function renderRows() {
+    var list = MEMBERS.filter(function (m) {
+      if (filter === "paid") return paidThisMonth(m);
+      if (filter === "overdue") return memberStatus(m).key === "overdue";
+      return true;
+    });
+    rowsEl.innerHTML = list.map(function (m) {
+      var st = orgStatus(m);
+      var action = memberStatus(m).key !== "paid"
+        ? '<button class="copy-btn" type="button" data-copy="' + m.id + '"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span>Copy reminder</span></button>'
+        : "";
+      return '<li class="row" data-id="' + m.id + '">' +
+        '<div><p class="row-name">' + esc(m.name) + '</p><p class="row-meta">' + esc(m.pkg) + ', phone ending ' + esc(m.last4) + '</p></div>' +
+        '<p class="row-paid">' + m.paid + ' of 11 months</p>' +
+        '<span class="status ' + st.cls + '">' + st.label + '</span>' +
+        (action ? '<div class="row-action">' + action + '</div>' : '<div class="row-action" aria-hidden="true"></div>') +
+        '</li>';
+    }).join("");
+    rowsEmpty.hidden = list.length > 0;
+  }
+  renderRows();
+
+  document.querySelector(".filters").addEventListener("click", function (e) {
+    var b = e.target.closest(".filter");
+    if (!b) return;
+    filter = b.getAttribute("data-filter");
+    document.querySelectorAll(".filter").forEach(function (f) { f.setAttribute("aria-pressed", f === b ? "true" : "false"); });
+    renderRows();
+    track("tracker_demo_filter", { filter: filter });
+  });
+
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  rowsEl.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-copy]");
+    if (!b) return;
+    var m = MEMBERS.filter(function (x) { return x.id === b.getAttribute("data-copy"); })[0];
+    if (!m) return;
+    var text = reminderText(m);
+    function done() {
+      var label = b.querySelector("span");
+      b.classList.add("is-done");
+      label.textContent = "Copied";
+      toast("Reminder copied. Paste it into WhatsApp.");
+      setTimeout(function () { b.classList.remove("is-done"); label.textContent = "Copy reminder"; }, 2200);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { if (fallbackCopy(text)) done(); else toast("Could not copy. Please try again."); });
+    else if (fallbackCopy(text)) done();
+    else toast("Could not copy. Please try again.");
+    track("tracker_demo_copy_reminder", { member: m.id });
+  });
+
+  document.getElementById("cta-tools").addEventListener("click", function () { track("tracker_demo_cta", { target: "organizer-tools" }); });
+
+  /* Start with the first sample member so the page never looks empty */
+  showMember(MEMBERS[0], "default");
+})();
+</script>
+</body>
+</html>

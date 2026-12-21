@@ -81,10 +81,18 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     return base.replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   }
 
+  function siteBasePath() {
+    var p = location.pathname || "/";
+    p = p.replace(/index\.html?$/i, "");
+    if (p.charAt(p.length - 1) !== "/") p = p.slice(0, p.lastIndexOf("/") + 1);
+    return p;
+  }
+
+  /* Clean per-group link, e.g. https://samueluj23.github.io/pamoni/mimi/ (built by scripts/build-group-pages.js) */
   function groupUrl(g) {
-    var q = "?group=" + encodeURIComponent(groupSlug(g));
-    if (location.protocol !== "file:" && location.origin && location.origin !== "null") return location.origin + location.pathname + q;
-    return "https://samueluj23.github.io/pamoni/" + q;
+    var slug = encodeURIComponent(groupSlug(g)) + "/";
+    if (location.protocol !== "file:" && location.origin && location.origin !== "null") return location.origin + siteBasePath() + slug;
+    return "https://samueluj23.github.io/pamoni/" + slug;
   }
 
   function contentsHTML(g, id) {
@@ -179,7 +187,17 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
         '<div class="details"><p class="detail-copy"><span class="detail-title">Terms</span> ' + esc(g.terms) + '</p></div>' +
         '<div class="action-row">' + cta + shareBtn + '</div>' +
         '<p class="listing-foot">Independent organizer. Payments go directly to the group.</p>' +
+        claimHTML(g, isExample) +
       '</div></article>';
+  }
+
+  function claimHTML(g, isExample) {
+    if (isExample) return "";
+    var slug = groupSlug(g);
+    if (!slug) return "";
+    var single = document.body.classList.contains("single-group-mode");
+    var href = single ? "./" + (/\/index\.html?$/i.test(location.pathname) ? "index.html" : "") + "?claim=" + encodeURIComponent(slug) + "#list-group" : "#list-group";
+    return '<p class="claim-row"><a class="claim-link" href="' + esc(href) + '" data-claim="' + esc(slug) + '">Update or claim listing</a></p>';
   }
 
   /* Directory */
@@ -342,6 +360,101 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     document.querySelectorAll(".footer-nav a[href^='#']").forEach(function (a) { a.setAttribute("href", "./" + a.getAttribute("href")); });
     window.scrollTo(0, 0);
   })();
+
+  /* Update or claim a listing, and organizer tools links (?claim=slug, ?intent=tools) */
+  var claimState = { slug: "", name: "" };
+  function findGroupBySlug(slug) {
+    slug = String(slug || "").trim().toLowerCase();
+    for (var i = 0; i < groups.length; i++) { if (groupSlug(groups[i]) === slug) return groups[i]; }
+    return null;
+  }
+  function claimNote() {
+    var note = document.getElementById("claim-note");
+    if (!note && form) {
+      note = document.createElement("p");
+      note.id = "claim-note";
+      note.className = "claim-note";
+      note.hidden = true;
+      var orgFields = document.getElementById("organizer-fields");
+      form.insertBefore(note, orgFields || form.firstChild);
+    }
+    return note;
+  }
+  function setClaim(g) {
+    claimState.slug = g ? groupSlug(g) : "";
+    claimState.name = g ? String(g.name || "") : "";
+    var note = claimNote();
+    if (!note) return;
+    if (g) {
+      note.innerHTML = "<strong>Update or claim listing</strong> for " + esc(g.name) + ". Tell us what to change, or confirm you run this group.";
+      note.hidden = false;
+    } else {
+      note.hidden = true;
+    }
+  }
+  function prefillCity(g) {
+    var sel = document.getElementById("f-city");
+    if (!sel || !g || !g.city || sel.value) return;
+    var opts = Array.prototype.slice.call(sel.options);
+    for (var i = 0; i < opts.length; i++) {
+      if (opts[i].textContent.trim() === g.city) { sel.value = opts[i].value; return; }
+    }
+  }
+  function prefillCategory(g) {
+    var sel = document.getElementById("f-cat");
+    if (!sel || !g || !g.category) return;
+    var opts = Array.prototype.slice.call(sel.options);
+    for (var i = 0; i < opts.length; i++) {
+      if (opts[i].textContent.trim() === g.category) { sel.value = opts[i].value; return; }
+    }
+  }
+  function startClaim(slug, scroll) {
+    var g = findGroupBySlug(slug);
+    if (!g || !form) return false;
+    if (confirmBox && !confirmBox.hidden) { confirmBox.hidden = true; form.hidden = false; }
+    setRole("organizer");
+    setClaim(g);
+    var nameEl = document.getElementById("f-name");
+    if (nameEl) { nameEl.value = g.name; setErr("f-name", "e-name", ""); }
+    prefillCity(g);
+    prefillCategory(g);
+    var section = document.getElementById("list-group");
+    if (scroll && section) section.scrollIntoView({ behavior: "smooth", block: "start" });
+    var focusEl = nameEl;
+    if (focusEl) {
+      window.setTimeout(function () { focusEl.focus({ preventScroll: true }); }, scroll ? 450 : 350);
+    }
+    track("listing_claim_start", { group_slug: claimState.slug, group_name: claimState.name });
+    return true;
+  }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest ? e.target.closest(".claim-link") : null;
+    if (!a) return;
+    if (document.body.classList.contains("single-group-mode")) return;
+    e.preventDefault();
+    startClaim(a.getAttribute("data-claim"), true);
+  });
+  function applyLinkParams() {
+    if (!form || document.body.classList.contains("single-group-mode")) return;
+    var params;
+    try { params = new URLSearchParams(location.search); } catch (err) { return; }
+    var claim = params.get("claim");
+    var wantIntent = (params.get("intent") || "").toLowerCase();
+    if (claim && startClaim(claim, false)) {
+      if (location.hash !== "#list-group") {
+        var sec = document.getElementById("list-group");
+        if (sec) window.setTimeout(function () { sec.scrollIntoView({ block: "start" }); }, 60);
+      }
+      return;
+    }
+    if (wantIntent && INTENT_META[wantIntent]) {
+      setRole("organizer");
+      setIntent(wantIntent);
+      if (wantIntent === "tools") track("tools_cta_land", { source: "link" });
+    }
+  }
+  /* Runs after this whole script has set up the form (deferred scripts run before DOMContentLoaded). */
+  window.setTimeout(applyLinkParams, 0);
 
   /* Scroll buttons (demo CTA) */
   document.addEventListener("click", function (e) {
@@ -598,7 +711,7 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
       if (!isMember) {
         payload = {
           access_key: WEB3FORMS_KEY,
-          subject: meta.tag + " Pamoni organizer: " + name + " (" + city + ")",
+          subject: (claimState.slug ? "[Update/Claim] " : "") + meta.tag + " Pamoni organizer: " + name + " (" + city + ")",
           from_name: "Pamoni Website",
           Role: "Organizer",
           "Applying for": meta.label,
@@ -613,6 +726,10 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
           Email: orgEmail || "Not given",
           "Social page": social || "Not given"
         };
+        if (claimState.slug) {
+          payload["Request"] = "Update or claim listing";
+          payload["Listing"] = claimState.name;
+        }
         if (curIntent === "tools" || curIntent === "both") {
           payload["Current group size"] = curSize || "Not given";
         }
@@ -732,6 +849,7 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
       var keepRole = role();
       var keepIntent = intent();
       form.reset();
+      setClaim(null);
       setIntent(keepIntent);
       setRole(keepRole);
       ["f-city", "m-city"].forEach(function (id) { var el = document.getElementById(id); if (el) el.dispatchEvent(new Event("change")); });
