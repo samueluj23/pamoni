@@ -30,7 +30,7 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     return "https://wa.me/" + d;
   }
 
-  var waIcon = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.8-.8L3 21l1.9-4.9A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/></svg>';
+  var waIcon = '<svg class="icon-wa icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.876 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.693.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413"/></svg>';
 
   var cardSeq = 0;
   var cardData = {};
@@ -111,10 +111,10 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
       box.classList.remove("is-open");
       return;
     }
-    var check = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    var check = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
     panel.innerHTML = '<p class="contents-title">What\'s in ' + esc(plan.name) + (g.example ? ' <span class="contents-flag">Example items</span>' : '') + '</p>' +
       '<ul class="contents-list">' + plan.items.map(function (it) { return '<li>' + check + '<span>' + esc(it) + '</span></li>'; }).join("") + '</ul>' +
-      '<div class="contents-foot"><button class="contents-hide" type="button" data-hide-items>Hide items<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button></div>';
+      '<div class="contents-foot"><button class="contents-hide" type="button" data-hide-items>Hide items<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg></button></div>';
     box.classList.add("is-open");
     syncPlanViewLabels(card);
   }
@@ -157,7 +157,7 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     if (openBtn) openBtn.focus({ preventScroll: true });
   });
 
-  var shield = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>';
+  var shield = '<svg class="verified-seal" viewBox="0 0 24 24" aria-hidden="true"><path class="seal-shape" d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path class="seal-check" d="m9 12 2 2 4-4"/></svg>';
 
   function statusInfo(g) {
     var label = g.status || (g.open === false ? "Closed" : "Open");
@@ -178,14 +178,14 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     var anyItems = planList.some(function (p) { return Array.isArray(p.items) && p.items.length; });
     var plans = planList.map(function (p, i) {
       var hasItems = Array.isArray(p.items) && p.items.length;
-      return '<button class="plan" type="button" aria-pressed="false" ' + (hasItems ? 'aria-expanded="false" aria-controls="contents-' + id + '" ' : '') + 'data-plan="' + i + '"><span class="plan-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="plan-name">' + esc(p.name) + '</div>' +
+      return '<button class="plan" type="button" aria-pressed="false" ' + (hasItems ? 'aria-expanded="false" aria-controls="contents-' + id + '" ' : '') + 'data-plan="' + i + '"><span class="plan-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><div class="plan-name">' + esc(p.name) + '</div>' +
         '<div class="plan-price">' + esc(p.monthly) + '<span>/mo</span></div>' +
         '<div class="plan-total">' + esc(p.total) + '</div>' +
-        (hasItems ? '<span class="plan-view">View items<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>' : '') +
+        (hasItems ? '<span class="plan-view">View items<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>' : '') +
         '</button>';
     }).join("");
 
-    var shareBtn = '<button class="share-btn" type="button" data-share="' + id + '" aria-live="polite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg><span>Share</span></button>';
+    var shareBtn = '<button class="share-btn" type="button" data-share="' + id + '" aria-live="polite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v13"/><path d="m16 6-4-4-4 4"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/></svg><span>Share</span></button>';
     var cta;
     if (isExample) {
       cta = '<button class="cta-btn is-demo" type="button" data-scroll="#list-group">List your group</button>';
@@ -227,7 +227,7 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
         photosHTML(g, id) +
         '<div class="details"><p class="detail-copy"><span class="detail-title">Terms</span> ' + esc(g.terms) + '</p></div>' +
         '<div class="action-row">' + cta + shareBtn + '</div>' +
-        '<p class="listing-foot">Independent organizer. Payments go directly to the group.</p>' +
+        '<p class="listing-foot">Payments go directly to the group.</p>' +
         claimHTML(g, isExample) +
       '</div></article>';
   }
@@ -445,7 +445,7 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
       var title = (state.q.trim() || state.cat !== "All") ? "No groups match these filters" : (state.city !== "All" ? "No groups in " + esc(state.city) + " yet" : "No groups listed yet");
       html = '<div class="empty"><h3>' + title + '</h3>' +
         '<p>Be the first to list here.</p>' +
-        '<a class="btn btn-pine" href="#list-group">List a group</a></div>';
+        '<a class="btn btn-pine" href="#list-group">List your group</a></div>';
     }
     if (exampleShown) {
       html += '<div class="example-block">' + cardHTML(example, { lazy: true }) +
@@ -721,7 +721,7 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
 
   var MODE_COPY = {
     update: {
-      help: "Tell us what changed (prices, items, dates, photos, or pause listing). Nothing changes until we confirm with you.",
+      help: "Tell us what changed, like prices, items, dates or photos, or ask us to pause your listing. Nothing changes until we confirm with you.",
       label: "What would you like to update?",
       btn: "Send update request"
     },
@@ -746,7 +746,7 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     document.getElementById("claim-help").textContent = MODE_COPY[mode].help;
     document.getElementById("claim-changes-label").textContent = MODE_COPY[mode].label;
     var ta = document.getElementById("claim-changes");
-    ta.placeholder = mode === "update" ? "Price change, package items, dates, photos, or pause listing" : "Anything we should know, like your role in the group";
+    ta.placeholder = mode === "update" ? "For example, a new price, updated items or a new photo" : "Anything we should know, like your role in the group";
     var btn = document.getElementById("claim-submit");
     if (!btn.disabled) btn.textContent = MODE_COPY[mode].btn;
     if (mode === "claim") setErr("claim-changes", "e-claim-changes", "");
@@ -1156,7 +1156,7 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
       }).map(function (st) { return '<option value="' + esc(st) + '">' + esc(st) + "</option>"; }).join("");
       if (keep && loc.extra.indexOf(keep) === -1 && keep !== primary) sel.value = keep;
       list.innerHTML = loc.extra.map(function (st) {
-        return '<li class="state-chip"><span>' + esc(st) + '</span><button type="button" class="state-chip-x" data-remove-state="' + esc(st) + '" aria-label="Remove ' + esc(st) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></li>';
+        return '<li class="state-chip"><span>' + esc(st) + '</span><button type="button" class="state-chip-x" data-remove-state="' + esc(st) + '" aria-label="Remove ' + esc(st) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></li>';
       }).join("");
       list.hidden = !loc.extra.length;
     };

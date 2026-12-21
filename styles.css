@@ -846,3 +846,54 @@ body.sheet-open{overflow:hidden}
 .single-group{padding-top:16px}
 @media (min-width:712px){.single-group{padding-top:32px}}
 .listing-name:focus{outline:none}
+
+/* ---------- Icon and visual polish: Lucide strokes, WhatsApp mark, Verified seal, badges, card lift ---------- */
+.footer-x .icon{fill:currentColor;stroke:none}
+
+/* Official WhatsApp mark (filled) */
+.icon-wa{fill:currentColor!important;stroke:none!important}
+.cta-btn .icon-wa{width:19px;height:19px}
+.dc-wa .icon-wa{width:19px;height:19px;color:#128C4B}
+
+/* Solid Verified seal */
+.verified-seal{flex:none;overflow:visible}
+.verified-seal .seal-shape{fill:#14664A;stroke:none}
+.verified-seal .seal-check{fill:none;stroke:#FFFFFF;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.checked .verified-seal{width:15px;height:15px}
+.dc-checked .verified-seal{width:16px;height:16px}
+.verified-badge .verified-seal{width:17px;height:17px}
+.single-group-note .verified-seal{width:17px;height:17px;margin-top:2px}
+.checked,.dc-checked,.verified-badge{color:#14664A;font-weight:600}
+.checked{gap:5px}
+.verified-badge{font-weight:600}
+
+/* Badge hierarchy */
+.tag{background:#FEF6E0;color:#8A5A00;border:1px solid #F2DDA2;font-weight:600;padding:4px 9px}
+.listing-detail .cat-pill{background:none;border:0;padding:0;border-radius:0;color:var(--slate);font-family:var(--body);font-weight:500;font-size:.8125rem}
+.status.st-open{color:#166B3A}
+.status.st-open::before{background:#166B3A;box-shadow:0 0 0 3px rgba(22,107,58,.14)}
+.status{gap:8px}
+
+/* Prices that lead the eye */
+.dc-price,.plan-price,.hp-price{color:var(--pine);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.dc-price{font-size:1.0625rem}
+.dc-price .dc-unit,.plan-price span,.hp-price span{letter-spacing:0}
+
+/* Card elevation */
+.hp,.dir-card,.listing.listing-detail{box-shadow:0 1px 2px rgba(11,59,46,.04),0 12px 28px -14px rgba(11,59,46,.14)}
+.dir-card{transition:border-color .15s ease,box-shadow .18s ease,transform .18s ease}
+@media (hover:hover) and (min-width:820px){
+  .dir-card:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(11,59,46,.05),0 18px 36px -16px rgba(11,59,46,.2)}
+}
+
+/* How it works step icons in soft sage squares */
+.steps li .step-icon{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;background:#EEF4F0;border:1px solid rgba(11,59,46,.08);color:var(--pine);margin:0}
+.steps li .step-icon svg{width:20px;height:20px}
+.steps li .step-icon .icon-wa{width:21px;height:21px}
+
+/* Selected package */
+.plan[aria-pressed="true"],.listing-detail .plan[aria-pressed="true"]{border-color:var(--pine);background:#F2F7F4;box-shadow:0 0 0 1px var(--pine),0 4px 12px -6px rgba(11,59,46,.18)}
+.plan-check,.listing-detail .plan-check{background:#14664A}
+
+.plan-check svg,.contents-hide svg,.plan-view svg,.contents-list svg,.share-btn svg,.state-chip-x svg,.sheet-done-icon svg{stroke-width:1.75}
+.plan-check svg{stroke:#FFFFFF;stroke-width:2.5}

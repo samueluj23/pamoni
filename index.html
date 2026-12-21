@@ -35,9 +35,9 @@
 <link rel="apple-touch-icon" href="assets/favicon-180.png">
 <link rel="preload" href="assets/jakarta-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=20261221d">
-<script src="data/groups.js?v=20261221d" defer></script>
-<script src="app.js?v=20261221d" defer></script>
+<link rel="stylesheet" href="styles.css?v=20261221e">
+<script src="data/groups.js?v=20261221e" defer></script>
+<script src="app.js?v=20261221e" defer></script>
 </head>
 <body id="top">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -60,8 +60,8 @@
     </nav>
     <a class="header-all-groups" href="./#groups">All groups</a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
-      <svg class="icon icon-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-      <svg class="icon icon-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      <svg class="icon icon-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg>
+      <svg class="icon icon-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
     </button>
   </div>
 </header>
@@ -71,7 +71,7 @@
     <div class="single-group-inner">
       <div class="single-group-card" id="single-group-card"></div>
       <div class="single-group-foot">
-        <p class="single-group-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg><span>Verified by Pamoni before listing. Payments go directly to the organizer, never to Pamoni.</span></p>
+        <p class="single-group-note"><svg class="verified-seal" viewBox="0 0 24 24" aria-hidden="true"><path class="seal-shape" d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path class="seal-check" d="m9 12 2 2 4-4"/></svg><span>Verified by Pamoni before listing. Payments go directly to the organizer, never to Pamoni.</span></p>
         <div class="single-group-links">
           <a href="./#groups">Browse all groups on Pamoni</a>
           <a href="./#list-group" data-intent="founding">List your group free</a>
@@ -110,7 +110,7 @@
               </div>
               <div class="hp-side">
                 <span class="hp-price">From &#8358;12,000<span>/mo</span></span>
-                <span class="checked"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>Verified</span>
+                <span class="checked"><svg class="verified-seal" viewBox="0 0 24 24" aria-hidden="true"><path class="seal-shape" d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path class="seal-check" d="m9 12 2 2 4-4"/></svg>Verified</span>
               </div>
             </a>
             <a class="hp-row" href="#list-group" data-intent="founding" style="text-decoration:none;color:inherit;">
@@ -143,7 +143,7 @@
         </div>
         <label class="search">
           <span class="sr-only">Search groups</span>
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
           <input type="search" id="group-search" placeholder="Search groups" autocomplete="off">
         </label>
         <div class="filter-row filter-cats">
@@ -164,7 +164,7 @@
     <div class="container">
       <div class="section-head center">
         <p class="eyebrow">How it works</p>
-        <h2 id="how-title">How Pamoni works</h2>
+        <h2 id="how-title">Simple steps, no app needed</h2>
       </div>
       <div class="tabs" role="tablist" aria-label="How Pamoni works">
         <button class="tab" role="tab" id="tab-members" aria-controls="panel-members" aria-selected="true" type="button">For members</button>
@@ -172,16 +172,16 @@
       </div>
       <div class="tab-panel" role="tabpanel" id="panel-members" aria-labelledby="tab-members">
         <ol class="steps">
-          <li><div class="step-head"><span class="step-num">Step 01</span><span class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span></div><h3>Find a group</h3><p>Filter groups by city and category to see what is open near you.</p></li>
-          <li><div class="step-head"><span class="step-num">Step 02</span><span class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg></span></div><h3>Compare plans</h3><p>Check monthly amounts, totals, dates, item lists and rules before you commit.</p></li>
-          <li><div class="step-head"><span class="step-num">Step 03</span><span class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.8-.8L3 21l1.9-4.9A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/></svg></span></div><h3>Join on WhatsApp</h3><p>Message the organizer directly to ask questions, confirm details and join.</p></li>
+          <li><div class="step-head"><span class="step-num">Step 01</span><span class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span></div><h3>Find a group</h3><p>Browse open groups near you and pick the one that suits you.</p></li>
+          <li><div class="step-head"><span class="step-num">Step 02</span><span class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/></svg></span></div><h3>Compare plans</h3><p>See monthly amounts, totals, dates, item lists and rules before you commit.</p></li>
+          <li><div class="step-head"><span class="step-num">Step 03</span><span class="step-icon"><svg class="icon-wa" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.876 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.693.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413"/></svg></span></div><h3>Join on WhatsApp</h3><p>Message the organizer directly to ask questions, confirm details and join.</p></li>
         </ol>
       </div>
       <div class="tab-panel" role="tabpanel" id="panel-organizers" aria-labelledby="tab-organizers" hidden>
         <ol class="steps">
-          <li><div class="step-head"><span class="step-num">Step 01</span><span class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></span></div><h3>Send your group details</h3><p>Share your plans, dates, city and WhatsApp contact.</p></li>
-          <li><div class="step-head"><span class="step-num">Step 02</span><span class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg></span></div><h3>Approve your preview</h3><p>Check your listing and ask for edits before anything goes public.</p></li>
-          <li><div class="step-head"><span class="step-num">Step 03</span><span class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.8-.8L3 21l1.9-4.9A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/></svg></span></div><h3>Receive inquiries</h3><p>Interested members message you on WhatsApp. You decide who joins.</p></li>
+          <li><div class="step-head"><span class="step-num">Step 01</span><span class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg></span></div><h3>Send your group details</h3><p>Share your plans, dates, city and WhatsApp contact.</p></li>
+          <li><div class="step-head"><span class="step-num">Step 02</span><span class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></span></div><h3>Approve your preview</h3><p>Check your listing and ask for edits before anything goes public.</p></li>
+          <li><div class="step-head"><span class="step-num">Step 03</span><span class="step-icon"><svg class="icon-wa" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.876 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.693.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413"/></svg></span></div><h3>Get member messages</h3><p>Interested members message you on WhatsApp. You decide who joins.</p></li>
         </ol>
       </div>
     </div>
@@ -200,16 +200,16 @@
       </div>
       <div class="trust-grid" data-active="list">
         <div class="trust-col" id="trust-panel-list" role="tabpanel" aria-labelledby="trust-tab-list">
-          <h3 class="trust-col-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>Before we list</h3>
+          <h3 class="trust-col-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>Before we list</h3>
           <ul class="trust-list">
             <li><strong>Active history.</strong> Business page, social profile, and WhatsApp contact.</li>
             <li><strong>Past deliveries.</strong> Photos or records from earlier cycles.</li>
             <li><strong>Upfront terms.</strong> Prices, dates, items, and rules shown before you join.</li>
-            <li><strong>Organizer approval.</strong> Every listing is approved before going public.</li>
+            <li><strong>Organizer sign-off.</strong> Each organizer approves their preview before it goes public.</li>
           </ul>
         </div>
         <div class="trust-col" id="trust-panel-pay" role="tabpanel" aria-labelledby="trust-tab-pay">
-          <h3 class="trust-col-title"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Before you pay</h3>
+          <h3 class="trust-col-title"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Before you pay</h3>
           <ul class="trust-list">
             <li><strong>Match the account name.</strong> Confirm the bank account matches the organizer.</li>
             <li><strong>Confirm the rules.</strong> Check payment dates, pickup, and refund terms on WhatsApp.</li>
@@ -233,7 +233,7 @@
           <h3 class="offer-price">Free <span>for founding organizers</span></h3>
           <ul class="check-list">
             <li>Public city listing</li>
-            <li>Founding badge on your card</li>
+            <li>Founding Group badge on your listing</li>
             <li>Monthly plans and item lists</li>
             <li>Past delivery photos</li>
             <li>Direct WhatsApp button</li>
@@ -262,12 +262,12 @@
   <section class="section band-white" id="list-group" aria-labelledby="list-title">
     <div class="container form-grid">
       <div class="form-intro">
-        <h2 id="list-title">Get started</h2>
-        <p class="section-lead">List your group or join the member waitlist.</p>
+        <h2 id="list-title">List your group or join the waitlist</h2>
+        <p class="section-lead">Free for founding organizers. Looking to join? Tell us your city and we will let you know when groups open there.</p>
         <ul class="plain-list">
-          <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>Free listing for founding organizers</li>
-          <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>You approve your preview first</li>
-          <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>Members pay you directly</li>
+          <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Free listing for founding organizers</li>
+          <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>You approve your preview first</li>
+          <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Members pay you directly</li>
         </ul>
       </div>
 
@@ -409,7 +409,7 @@
             </div>
             <div class="field-row">
               <div class="field">
-                <label for="f-phone">Contact WhatsApp number</label>
+                <label for="f-phone">WhatsApp number</label>
                 <input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0800 000 0000" required>
                 <p class="error" id="e-phone" hidden></p>
               </div>
@@ -486,8 +486,8 @@
 
         <div class="confirm" id="confirm" hidden tabindex="-1" aria-live="polite">
           <div class="confirm-head">
-            <svg class="icon icon-ok" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>
-            <svg class="icon icon-err" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16.5h.01"/></svg>
+            <svg class="icon icon-ok" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+            <svg class="icon icon-err" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
             <h3 id="confirm-title">Your application is ready</h3>
           </div>
           <p class="confirm-copy" id="confirm-copy">Copy it, then send it to @usepamoni on X in a direct message.</p>
@@ -508,7 +508,7 @@
     <div class="container faq-grid">
       <div class="section-head">
         <p class="eyebrow">FAQ</p>
-        <h2 id="faq-title">Questions, answered</h2>
+        <h2 id="faq-title">Common questions</h2>
         <p class="section-lead">More questions? Message <a href="https://x.com/usepamoni" target="_blank" rel="noopener">@usepamoni</a> on X.</p>
       </div>
       <div class="faq-body">
@@ -520,23 +520,23 @@
         <div class="tab-panel" role="tabpanel" id="faqpanel-members" aria-labelledby="faqtab-members">
           <div class="accordion">
             <div class="acc-item">
-              <h3><button class="acc-btn" type="button" aria-expanded="false" aria-controls="mf-1" id="mf-b1"><span>What types of groups can I find on Pamoni?</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>
+              <h3><button class="acc-btn" type="button" aria-expanded="false" aria-controls="mf-1" id="mf-b1"><span>What types of groups can I find on Pamoni?</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h3>
               <div class="acc-panel" id="mf-1" role="region" aria-labelledby="mf-b1" hidden><p>Food savings pools, bulk buying, group thrift and goal savings. Food savings pools are the first category opening, across cities in Nigeria.</p></div>
             </div>
             <div class="acc-item">
-              <h3><button class="acc-btn" type="button" aria-expanded="false" aria-controls="mf-2" id="mf-b2"><span>How does Pamoni verify organizers before listing them?</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>
-              <div class="acc-panel" id="mf-2" role="region" aria-labelledby="mf-b2" hidden><p>We review each organizer's active social or WhatsApp history, past delivery proof where available, and their terms. Organizers review and approve their listing before it goes live. See <a href="#trust">Trust and safety</a> for details.</p></div>
+              <h3><button class="acc-btn" type="button" aria-expanded="false" aria-controls="mf-2" id="mf-b2"><span>How does Pamoni verify organizers before listing them?</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h3>
+              <div class="acc-panel" id="mf-2" role="region" aria-labelledby="mf-b2" hidden><p>We look at each organizer's active social or WhatsApp history, past delivery proof where available, and their terms. Each organizer approves their preview before it goes live. See <a href="#trust">Trust and safety</a> for details.</p></div>
             </div>
             <div class="acc-item">
-              <h3><button class="acc-btn" type="button" aria-expanded="false" aria-controls="mf-3" id="mf-b3"><span>Do I need an account or app to use Pamoni?</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>
+              <h3><button class="acc-btn" type="button" aria-expanded="false" aria-controls="mf-3" id="mf-b3"><span>Do I need an account or app to use Pamoni?</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h3>
               <div class="acc-panel" id="mf-3" role="region" aria-labelledby="mf-b3" hidden><p>No. Browse in your browser for free, compare plans and rules, and message the organizer on WhatsApp.</p></div>
             </div>
             <div class="acc-item">
-              <h3><button class="acc-btn" type="button" aria-expanded="false" aria-controls="mf-4" id="mf-b4"><span>What happens if I miss a payment or want to leave a group?</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>
+              <h3><button class="acc-btn" type="button" aria-expanded="false" aria-controls="mf-4" id="mf-b4"><span>What happens if I miss a payment or want to leave a group?</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h3>
               <div class="acc-panel" id="mf-4" role="region" aria-labelledby="mf-b4" hidden><p>Every group sets its own schedule, refund and missed-payment rules. Read the Terms section on each listing and confirm with the organizer before paying.</p></div>
             </div>
             <div class="acc-item">
-              <h3><button class="acc-btn" type="button" aria-expanded="false" aria-controls="mf-5" id="mf-b5"><span>What if I spot a problem with a listed group?</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>
+              <h3><button class="acc-btn" type="button" aria-expanded="false" aria-controls="mf-5" id="mf-b5"><span>What if I spot a problem with a listed group?</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h3>
               <div class="acc-panel" id="mf-5" role="region" aria-labelledby="mf-b5" hidden><p>Message <a href="https://x.com/usepamoni" target="_blank" rel="noopener">@usepamoni</a> on X with the group name and details. We review reported listings and remove any where an organizer breaks trust.</p></div>
             </div>
           </div>
@@ -545,27 +545,27 @@
         <div class="tab-panel" role="tabpanel" id="faqpanel-organizers" aria-labelledby="faqtab-organizers" hidden>
           <div class="accordion">
             <div class="acc-item">
-              <h3><button class="acc-btn" type="button" aria-expanded="false" aria-controls="of-0" id="of-b0"><span>How do I become a founding organizer?</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>
-              <div class="acc-panel" id="of-0" role="region" aria-labelledby="of-b0" hidden><p>Submit your group using the <a href="#list-group" data-intent="founding">form above</a> or message <a href="https://x.com/usepamoni" target="_blank" rel="noopener">@usepamoni</a> on X. Once reviewed and you approve your preview, your group goes live with a Founding badge and free listing for the cycle.</p></div>
+              <h3><button class="acc-btn" type="button" aria-expanded="false" aria-controls="of-0" id="of-b0"><span>How do I become a founding organizer?</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h3>
+              <div class="acc-panel" id="of-0" role="region" aria-labelledby="of-b0" hidden><p>Send your group details through the <a href="#list-group" data-intent="founding">form above</a>, or message <a href="https://x.com/usepamoni" target="_blank" rel="noopener">@usepamoni</a> on X. After we review them and you approve your preview, your group goes live with a Founding Group badge. Listing is free for founding organizers.</p></div>
             </div>
             <div class="acc-item">
-              <h3><button class="acc-btn" type="button" aria-expanded="false" aria-controls="of-1" id="of-b1"><span>How do I get my group listed, and how long does it take?</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>
-              <div class="acc-panel" id="of-1" role="region" aria-labelledby="of-b1" hidden><p>Submit your plans, city and WhatsApp contact using the <a href="#list-group" data-intent="founding">form above</a>. We prepare a preview for your approval before anything goes public.</p></div>
+              <h3><button class="acc-btn" type="button" aria-expanded="false" aria-controls="of-1" id="of-b1"><span>How do I get my group listed?</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h3>
+              <div class="acc-panel" id="of-1" role="region" aria-labelledby="of-b1" hidden><p>Send your plans, city and WhatsApp contact through the <a href="#list-group" data-intent="founding">form above</a>. We prepare a preview for your approval before anything goes public.</p></div>
             </div>
             <div class="acc-item">
-              <h3><button class="acc-btn" type="button" aria-expanded="false" aria-controls="of-2" id="of-b2"><span>Does Pamoni hold my group's money or take a cut?</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>
+              <h3><button class="acc-btn" type="button" aria-expanded="false" aria-controls="of-2" id="of-b2"><span>Does Pamoni hold my group's money or take a cut?</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h3>
               <div class="acc-panel" id="of-2" role="region" aria-labelledby="of-b2" hidden><p>No. Members pay your group directly, and you keep full control of your members and funds.</p></div>
             </div>
             <div class="acc-item">
-              <h3><button class="acc-btn" type="button" aria-expanded="false" aria-controls="of-3" id="of-b3"><span>Do I need a website or logo to list?</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>
+              <h3><button class="acc-btn" type="button" aria-expanded="false" aria-controls="of-3" id="of-b3"><span>Do I need a website or logo to list?</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h3>
               <div class="acc-panel" id="of-3" role="region" aria-labelledby="of-b3" hidden><p>No. If you have a logo or past delivery photos, we include them. If not, your listing shows your group's initials instead.</p></div>
             </div>
             <div class="acc-item">
-              <h3><button class="acc-btn" type="button" aria-expanded="false" aria-controls="of-4" id="of-b4"><span>Can I update packages, mark my group full, or remove my listing?</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>
+              <h3><button class="acc-btn" type="button" aria-expanded="false" aria-controls="of-4" id="of-b4"><span>Can I update packages, mark my group full, or remove my listing?</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h3>
               <div class="acc-panel" id="of-4" role="region" aria-labelledby="of-b4" hidden><p>Yes. Message <a href="https://x.com/usepamoni" target="_blank" rel="noopener">@usepamoni</a> anytime to update prices, switch your status to Waitlist or Closed, or take your listing down.</p></div>
             </div>
             <div class="acc-item">
-              <h3><button class="acc-btn" type="button" aria-expanded="false" aria-controls="of-5" id="of-b5"><span>How much does listing cost?</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>
+              <h3><button class="acc-btn" type="button" aria-expanded="false" aria-controls="of-5" id="of-b5"><span>How much does listing cost?</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h3>
               <div class="acc-panel" id="of-5" role="region" aria-labelledby="of-b5" hidden><p>Standard listings are free for founding organizers. Optional tools such as top-of-city placement, payment tracking, receipts and reminders will be offered later as a separate paid option.</p></div>
             </div>
           </div>
@@ -603,7 +603,7 @@
   <div class="sheet-backdrop" data-sheet-close></div>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="claim-sheet-title" aria-describedby="claim-sheet-sub" tabindex="-1">
     <div class="sheet-grip" aria-hidden="true"></div>
-    <button class="sheet-close" type="button" data-sheet-close aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <button class="sheet-close" type="button" data-sheet-close aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     <div class="sheet-scroll">
       <div class="sheet-head">
         <h2 id="claim-sheet-title">Update or claim</h2>
@@ -615,13 +615,13 @@
           <label class="sheet-seg-opt"><input type="radio" name="claim-type" value="update" checked><span>Update details</span></label>
           <label class="sheet-seg-opt"><input type="radio" name="claim-type" value="claim"><span>Claim this listing</span></label>
         </div>
-        <p class="sheet-help" id="claim-help">Tell us what changed (prices, items, dates, photos, or pause listing). Nothing changes until we confirm with you.</p>
+        <p class="sheet-help" id="claim-help">Tell us what changed, like prices, items, dates or photos, or ask us to pause your listing. Nothing changes until we confirm with you.</p>
 
         <input class="hp-field" type="text" name="botcheck" id="claim-honey" tabindex="-1" autocomplete="off" aria-hidden="true">
 
         <div class="field">
           <label for="claim-changes" id="claim-changes-label">What would you like to update?</label>
-          <textarea id="claim-changes" name="changes" rows="3" maxlength="1000" placeholder="Price change, package items, dates, photos, or pause listing" aria-describedby="e-claim-changes"></textarea>
+          <textarea id="claim-changes" name="changes" rows="3" maxlength="1000" placeholder="For example, a new price, updated items or a new photo" aria-describedby="e-claim-changes"></textarea>
           <p class="error" id="e-claim-changes" hidden></p>
         </div>
         <div class="field">
@@ -649,7 +649,7 @@
 
       <div class="sheet-done" id="claim-done" hidden tabindex="-1" aria-live="polite">
         <div class="sheet-done-head">
-          <span class="sheet-done-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+          <span class="sheet-done-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>
           <h3 id="claim-done-title">Update request received</h3>
         </div>
         <p class="sheet-done-copy" id="claim-done-copy"></p>
@@ -672,13 +672,13 @@
 </div>
 
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lb-caption" hidden>
-  <button class="lb-close" type="button" id="lb-close" aria-label="Close photo"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <button class="lb-nav lb-prev" type="button" id="lb-prev" aria-label="Previous photo"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+  <button class="lb-close" type="button" id="lb-close" aria-label="Close photo"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+  <button class="lb-nav lb-prev" type="button" id="lb-prev" aria-label="Previous photo"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
   <figure class="lb-figure">
     <img id="lb-img" alt="">
     <figcaption id="lb-caption"></figcaption>
   </figure>
-  <button class="lb-nav lb-next" type="button" id="lb-next" aria-label="Next photo"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  <button class="lb-nav lb-next" type="button" id="lb-next" aria-label="Next photo"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
 </div>
 </body>
 </html>
