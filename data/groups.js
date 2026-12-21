@@ -42,7 +42,7 @@
   Put image files in assets/groups/. Use small JPG or WebP files (under about 300 KB each).
   Location fields used by the directory filter (built only from live groups):
     country: "Nigeria", state: "Cross River", coverage: "Single state", states: ["Cross River"]
-    coverage is "Single state", "Multiple states" (list every state in states) or "Nationwide / Online".
+    coverage is "Single state", "Multiple states" (list every state in states) or "Nationwide".
     Outside Nigeria use country, city (city or region) and coverage.
 */
 window.PAMONI_CATEGORIES = ["Food savings", "Bulk buying", "Group thrift", "Goal savings"];

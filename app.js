@@ -245,8 +245,8 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
   }
 
   /* Directory: location filter built only from live groups */
-  var COVERAGE_TYPES = ["Single state", "Multiple states", "Nationwide / Online"];
-  var NATIONWIDE = "Nationwide / Online";
+  var COVERAGE_TYPES = ["Single state", "Multiple states", "Nationwide"];
+  var NATIONWIDE = "Nationwide";
   function isCoverageType(v) { return COVERAGE_TYPES.indexOf(String(v || "")) !== -1; }
   function isNationwide(g) { return !!g && g.coverage === NATIONWIDE; }
   function groupStates(g) {
