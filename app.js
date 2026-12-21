@@ -208,7 +208,7 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
       '<div class="listing-body">' +
         '<div class="listing-top"><span class="listing-tags"><span class="tag">' + esc(g.tag || "Founding Group") + '</span>' +
         (g.category ? '<span class="cat-pill">' + esc(g.category) + '</span>' : '') +
-        '<a class="verified-link verified-badge" href="#trust">' + shield + '<span>Checked by Pamoni</span></a></span>' +
+        '<a class="verified-link verified-badge" href="#trust">' + shield + '<span>Verified by Pamoni</span></a></span>' +
         '<span class="status ' + st.cls + '">' + esc(st.label) + '</span></div>' +
         '<div class="listing-id">' + avatarHTML(g) + '<div class="listing-id-text">' +
         '<h3 class="listing-name">' + esc(g.name) + '</h3>' +
@@ -360,7 +360,7 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
       var any = showLoc || showCat || showSearch;
       lead.textContent = any
         ? (showLoc || showCat ? "Founding groups are onboarding now. Filter by location or category." : "Founding groups are onboarding now. Search by group name or city.")
-        : "Checked groups currently open for members.";
+        : "Verified groups currently open for members.";
     }
   }
 
@@ -406,7 +406,7 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     if (plans.length) stats.push('<div class="dc-stat"><span class="dc-stat-label">Packages</span><span class="dc-stat-value">' + plans.length + '</span></div>');
     if (g.cycle) stats.push('<div class="dc-stat"><span class="dc-stat-label">Cycle</span><span class="dc-stat-value">' + esc(g.cycle) + '</span></div>');
     var meta = [];
-    if (!g.example) meta.push('<span class="dc-checked">' + shield + '<span>Checked by Pamoni</span></span>');
+    if (!g.example) meta.push('<span class="dc-checked">' + shield + '<span>Verified by Pamoni</span></span>');
     if (g.category) meta.push('<span class="dc-cat">' + esc(g.category) + '</span>');
     var wa = g.whatsapp && !g.example
       ? '<a class="dc-wa" data-wa="' + id + '" href="' + esc(waLink(g.whatsapp) + "?text=" + encodeURIComponent(waMessage(g, null))) + '" target="_blank" rel="noopener" aria-label="Message ' + esc(g.name) + ' on WhatsApp">' + waIcon + '<span>WhatsApp</span></a>'
@@ -1501,7 +1501,7 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     track("group_share", shareParams);
     var url = !g.example && groupSlug(g) ? groupUrl(g) : (location.origin && location.origin !== "null" ? location.origin + location.pathname + "#groups" : "https://samueluj23.github.io/pamoni/#groups");
     var title = g.example ? "Pamoni" : (g.name || "Pamoni");
-    var text = g.example ? "Find checked savings and bulk-buying groups by city on Pamoni." : g.name + " on Pamoni. See plans and terms upfront.";
+    var text = g.example ? "Find verified savings and bulk-buying groups by city on Pamoni." : g.name + " on Pamoni. See plans and terms upfront.";
     var label = btn.querySelector("span");
     function feedback(msg) {
       if (!label) return;

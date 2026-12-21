@@ -25,7 +25,7 @@
     ],
     packagesNote: "Each package includes essential foodstuffs. Contact the organizer on WhatsApp for the full list.",
     terms: "Foodstuff only, no cash payouts.",
-    verification: "Checked by Pamoni.",
+    verification: "Verified by Pamoni.",
     whatsapp: "08000000000",
     whatsappDisplay: "0800 000 0000",
 
@@ -84,7 +84,7 @@ window.LIVE_GROUPS = [
     defaultPlan: 0,
     packagesNote: "Each package contains essential foodstuffs. Tap any package to compare items, or message MIMI on WhatsApp for full details.",
     terms: "Free registration, foodstuff only, no cash payouts",
-    verification: "Checked by Pamoni.",
+    verification: "Verified by Pamoni.",
     whatsapp: "07064721718",
     whatsappDisplay: "0706 472 1718",
     whatsappText: "Hi MIMI Foodstuff Savings Club, I found your group on Pamoni and would like to join.",
