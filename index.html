@@ -462,6 +462,7 @@
             <button class="btn btn-outline" type="button" id="again-btn" hidden>Submit another</button>
           </div>
           <button class="link-btn" type="button" id="edit-btn">Edit details</button>
+          <a class="confirm-back" id="confirm-back" href="#top">Back to top</a>
         </div>
       </div>
     </div>
@@ -561,6 +562,78 @@
   </div>
   <div class="container footer-bottom"><p>&copy; 2026 Pamoni</p></div>
 </footer>
+
+<div class="sheet-root" id="claim-sheet" hidden>
+  <div class="sheet-backdrop" data-sheet-close></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="claim-sheet-title" aria-describedby="claim-sheet-sub" tabindex="-1">
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <button class="sheet-close" type="button" data-sheet-close aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="sheet-scroll">
+      <div class="sheet-head">
+        <h2 id="claim-sheet-title">Update or claim</h2>
+        <p class="sheet-sub" id="claim-sheet-sub"></p>
+      </div>
+
+      <form id="claim-form" novalidate>
+        <div class="sheet-seg" role="radiogroup" aria-label="Request type">
+          <label class="sheet-seg-opt"><input type="radio" name="claim-type" value="update" checked><span>Update details</span></label>
+          <label class="sheet-seg-opt"><input type="radio" name="claim-type" value="claim"><span>Claim this listing</span></label>
+        </div>
+        <p class="sheet-help" id="claim-help">Tell us what changed (prices, items, dates, photos, or pause listing). Nothing changes until we confirm with you.</p>
+
+        <input class="hp-field" type="text" name="botcheck" id="claim-honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+        <div class="field">
+          <label for="claim-changes" id="claim-changes-label">What would you like to update?</label>
+          <textarea id="claim-changes" name="changes" rows="3" maxlength="1000" placeholder="Price change, package items, dates, photos, or pause listing" aria-describedby="e-claim-changes"></textarea>
+          <p class="error" id="e-claim-changes" hidden></p>
+        </div>
+        <div class="field">
+          <label for="claim-phone">Your WhatsApp number</label>
+          <input id="claim-phone" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="0800 000 0000" aria-describedby="claim-phone-help e-claim-phone">
+          <p class="field-help" id="claim-phone-help">We use this to verify you run this group.</p>
+          <p class="error" id="e-claim-phone" hidden></p>
+        </div>
+        <div class="field-row sheet-row">
+          <div class="field">
+            <label for="claim-email">Email address <span class="opt">(optional)</span></label>
+            <input id="claim-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" aria-describedby="e-claim-email">
+            <p class="error" id="e-claim-email" hidden></p>
+          </div>
+          <div class="field">
+            <label for="claim-contact">Your name or social handle <span class="opt">(optional)</span></label>
+            <input id="claim-contact" name="contact_name" type="text" autocomplete="name" placeholder="Name, X or Instagram handle">
+          </div>
+        </div>
+
+        <p class="sheet-error" id="claim-send-error" role="alert" hidden>We could not send your request. Check your connection and try again, or message <a href="https://x.com/usepamoni" target="_blank" rel="noopener">@usepamoni</a> on X.</p>
+
+
+      </form>
+
+      <div class="sheet-done" id="claim-done" hidden tabindex="-1" aria-live="polite">
+        <div class="sheet-done-head">
+          <span class="sheet-done-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+          <h3 id="claim-done-title">Update request received</h3>
+        </div>
+        <p class="sheet-done-copy" id="claim-done-copy"></p>
+        <dl class="sheet-summary" id="claim-summary"></dl>
+
+      </div>
+    </div>
+    <div class="sheet-foot" id="claim-foot-form">
+        <div class="sheet-actions">
+          <button class="btn btn-gold" type="submit" id="claim-submit" form="claim-form">Send update request</button>
+          <button class="btn btn-outline" type="button" data-sheet-close>Cancel</button>
+        </div>
+    </div>
+    <div class="sheet-foot" id="claim-foot-done" hidden>
+        <div class="sheet-actions">
+          <button class="btn btn-pine" type="button" id="claim-done-btn" data-sheet-close>Done</button>
+        </div>
+    </div>
+  </div>
+</div>
 
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lb-caption" hidden>
   <button class="lb-close" type="button" id="lb-close" aria-label="Close photo"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>

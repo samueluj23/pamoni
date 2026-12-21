@@ -112,9 +112,49 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     }
     var check = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
     panel.innerHTML = '<p class="contents-title">What\'s in ' + esc(plan.name) + (g.example ? ' <span class="contents-flag">Example items</span>' : '') + '</p>' +
-      '<ul class="contents-list">' + plan.items.map(function (it) { return '<li>' + check + '<span>' + esc(it) + '</span></li>'; }).join("") + '</ul>';
+      '<ul class="contents-list">' + plan.items.map(function (it) { return '<li>' + check + '<span>' + esc(it) + '</span></li>'; }).join("") + '</ul>' +
+      '<div class="contents-foot"><button class="contents-hide" type="button" data-hide-items>Hide items<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button></div>';
     box.classList.add("is-open");
+    syncPlanViewLabels(card);
   }
+
+  function syncPlanViewLabels(card) {
+    card.querySelectorAll(".plan[data-plan]").forEach(function (b) {
+      var v = b.querySelector(".plan-view");
+      if (!v) return;
+      var open = b.getAttribute("aria-expanded") === "true";
+      v.firstChild.nodeValue = open ? "Hide items" : "View items";
+    });
+  }
+
+  function collapseContents(card) {
+    var g = cardData[card.getAttribute("data-card-id")];
+    card.querySelectorAll(".plan[data-plan]").forEach(function (b) {
+      b.setAttribute("aria-pressed", "false");
+      if (b.hasAttribute("aria-expanded")) b.setAttribute("aria-expanded", "false");
+    });
+    if (g) renderContents(card, g, null);
+    syncPlanViewLabels(card);
+    var hint = card.querySelector(".plans-hint");
+    if (hint) hint.textContent = "Tap any plan to view items";
+    var wa = card.querySelector("[data-wa]");
+    if (g && wa && g.whatsapp) wa.href = waLink(g.whatsapp) + "?text=" + encodeURIComponent(waMessage(g, null));
+    var plansEl = card.querySelector(".plans");
+    if (plansEl) {
+      var r = plansEl.getBoundingClientRect();
+      if (r.top < 0) plansEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  document.addEventListener("click", function (e) {
+    var hide = e.target.closest ? e.target.closest("[data-hide-items]") : null;
+    if (!hide) return;
+    var card = hide.closest(".listing");
+    if (!card) return;
+    var openBtn = card.querySelector('.plan[data-plan][aria-expanded="true"]');
+    collapseContents(card);
+    if (openBtn) openBtn.focus({ preventScroll: true });
+  });
 
   var shield = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>';
 
@@ -195,9 +235,13 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     if (isExample) return "";
     var slug = groupSlug(g);
     if (!slug) return "";
-    var single = document.body.classList.contains("single-group-mode");
-    var href = single ? "./" + (/\/index\.html?$/i.test(location.pathname) ? "index.html" : "") + "?claim=" + encodeURIComponent(slug) + "#list-group" : "#list-group";
-    return '<p class="claim-row"><a class="claim-link" href="' + esc(href) + '" data-claim="' + esc(slug) + '">Update or claim listing</a></p>';
+    var href = "?claim=" + encodeURIComponent(slug);
+    try {
+      var q = new URLSearchParams(location.search);
+      q.set("claim", slug);
+      href = location.pathname + "?" + q.toString();
+    } catch (err) {}
+    return '<p class="claim-row"><a class="claim-link" href="' + esc(href) + '" data-claim="' + esc(slug) + '" aria-haspopup="dialog">Update or claim listing</a></p>';
   }
 
   /* Directory */
@@ -361,92 +405,241 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     window.scrollTo(0, 0);
   })();
 
-  /* Update or claim a listing, and organizer tools links (?claim=slug, ?intent=tools) */
+  /* Update or claim a listing sheet, and organizer tools links (?claim=slug, ?intent=tools) */
   var claimState = { slug: "", name: "" };
+  function setClaim() { claimState.slug = ""; claimState.name = ""; }
   function findGroupBySlug(slug) {
     slug = String(slug || "").trim().toLowerCase();
     for (var i = 0; i < groups.length; i++) { if (groupSlug(groups[i]) === slug) return groups[i]; }
     return null;
   }
-  function claimNote() {
-    var note = document.getElementById("claim-note");
-    if (!note && form) {
-      note = document.createElement("p");
-      note.id = "claim-note";
-      note.className = "claim-note";
-      note.hidden = true;
-      var orgFields = document.getElementById("organizer-fields");
-      form.insertBefore(note, orgFields || form.firstChild);
+
+  var sheetRoot = document.getElementById("claim-sheet");
+  var sheetEl = sheetRoot ? sheetRoot.querySelector(".sheet") : null;
+  var claimForm = document.getElementById("claim-form");
+  var sheetState = { group: null, opener: null, mode: "update", scrollY: 0, sent: false };
+
+  var MODE_COPY = {
+    update: {
+      help: "Tell us what changed (prices, items, dates, photos, or pause listing). Nothing changes until we confirm with you.",
+      label: "What would you like to update?",
+      btn: "Send update request"
+    },
+    claim: {
+      help: "Enter the WhatsApp number or social handle tied to this group so we can confirm you run it.",
+      label: "Note (optional)",
+      btn: "Request to claim"
     }
-    return note;
+  };
+
+  function groupLine(g) {
+    var city = g && g.city ? String(g.city) : "";
+    return String(g && g.name || "") + (city ? " (" + city + ")" : "");
   }
-  function setClaim(g) {
-    claimState.slug = g ? groupSlug(g) : "";
-    claimState.name = g ? String(g.name || "") : "";
-    var note = claimNote();
-    if (!note) return;
-    if (g) {
-      note.innerHTML = "<strong>Update or claim listing</strong> for " + esc(g.name) + ". Tell us what to change, or confirm you run this group.";
-      note.hidden = false;
-    } else {
-      note.hidden = true;
-    }
+
+  function setClaimMode(mode) {
+    mode = mode === "claim" ? "claim" : "update";
+    sheetState.mode = mode;
+    if (!claimForm) return;
+    var radio = claimForm.querySelector('input[name="claim-type"][value="' + mode + '"]');
+    if (radio) radio.checked = true;
+    document.getElementById("claim-help").textContent = MODE_COPY[mode].help;
+    document.getElementById("claim-changes-label").textContent = MODE_COPY[mode].label;
+    var ta = document.getElementById("claim-changes");
+    ta.placeholder = mode === "update" ? "Price change, package items, dates, photos, or pause listing" : "Anything we should know, like your role in the group";
+    var btn = document.getElementById("claim-submit");
+    if (!btn.disabled) btn.textContent = MODE_COPY[mode].btn;
+    if (mode === "claim") setErr("claim-changes", "e-claim-changes", "");
   }
-  function prefillCity(g) {
-    var sel = document.getElementById("f-city");
-    if (!sel || !g || !g.city || sel.value) return;
-    var opts = Array.prototype.slice.call(sel.options);
-    for (var i = 0; i < opts.length; i++) {
-      if (opts[i].textContent.trim() === g.city) { sel.value = opts[i].value; return; }
-    }
+
+  function resetClaimSheet() {
+    if (!claimForm) return;
+    claimForm.reset();
+    ["claim-changes", "claim-phone", "claim-email"].forEach(function (id, i) {
+      setErr(id, ["e-claim-changes", "e-claim-phone", "e-claim-email"][i], "");
+    });
+    document.getElementById("claim-send-error").hidden = true;
+    var btn = document.getElementById("claim-submit");
+    btn.disabled = false;
+    setClaimMode("update");
+    claimForm.hidden = false;
+    document.getElementById("claim-done").hidden = true;
+    document.getElementById("claim-foot-form").hidden = false;
+    document.getElementById("claim-foot-done").hidden = true;
+    sheetState.sent = false;
   }
-  function prefillCategory(g) {
-    var sel = document.getElementById("f-cat");
-    if (!sel || !g || !g.category) return;
-    var opts = Array.prototype.slice.call(sel.options);
-    for (var i = 0; i < opts.length; i++) {
-      if (opts[i].textContent.trim() === g.category) { sel.value = opts[i].value; return; }
-    }
+
+  function lockScroll() {
+    sheetState.scrollY = window.scrollY || window.pageYOffset || 0;
+    document.body.classList.add("sheet-open");
   }
-  function startClaim(slug, scroll) {
+  function unlockScroll() {
+    document.body.classList.remove("sheet-open");
+  }
+
+  function openClaimSheet(slug, opener) {
     var g = findGroupBySlug(slug);
-    if (!g || !form) return false;
-    if (confirmBox && !confirmBox.hidden) { confirmBox.hidden = true; form.hidden = false; }
-    setRole("organizer");
-    setClaim(g);
-    var nameEl = document.getElementById("f-name");
-    if (nameEl) { nameEl.value = g.name; setErr("f-name", "e-name", ""); }
-    prefillCity(g);
-    prefillCategory(g);
-    var section = document.getElementById("list-group");
-    if (scroll && section) section.scrollIntoView({ behavior: "smooth", block: "start" });
-    var focusEl = nameEl;
-    if (focusEl) {
-      window.setTimeout(function () { focusEl.focus({ preventScroll: true }); }, scroll ? 450 : 350);
-    }
-    track("listing_claim_start", { group_slug: claimState.slug, group_name: claimState.name });
+    if (!g || !sheetRoot) return false;
+    resetClaimSheet();
+    sheetState.group = g;
+    sheetState.opener = opener || null;
+    document.getElementById("claim-sheet-sub").textContent = groupLine(g);
+    sheetRoot.hidden = false;
+    lockScroll();
+    var first = document.getElementById("claim-changes");
+    window.setTimeout(function () {
+      var touch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+      (touch ? sheetEl : first).focus({ preventScroll: true });
+    }, 30);
+    track("listing_claim_start", { group_slug: groupSlug(g), group_name: String(g.name || "") });
     return true;
   }
+
+  function closeClaimSheet() {
+    if (!sheetRoot || sheetRoot.hidden) return;
+    sheetRoot.hidden = true;
+    unlockScroll();
+    window.scrollTo(0, sheetState.scrollY);
+    var opener = sheetState.opener;
+    if (opener && document.contains(opener)) opener.focus({ preventScroll: true });
+    resetClaimSheet();
+  }
+
+  if (sheetRoot) {
+    sheetRoot.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest("[data-sheet-close]")) closeClaimSheet();
+    });
+    claimForm.addEventListener("change", function (e) {
+      if (e.target && e.target.name === "claim-type") setClaimMode(e.target.value);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (sheetRoot.hidden) return;
+      if (e.key === "Escape") { e.preventDefault(); closeClaimSheet(); return; }
+      if (e.key !== "Tab") return;
+      var f = Array.prototype.slice.call(sheetEl.querySelectorAll('button, input, textarea, select, a[href]'))
+        .filter(function (el) { return !el.disabled && el.tabIndex !== -1 && el.offsetParent !== null; });
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === sheetEl)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+
+    claimForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var g = sheetState.group;
+      if (!g) return;
+      var mode = sheetState.mode;
+      var changes = val("claim-changes"), phone = val("claim-phone"), email = val("claim-email"), contact = val("claim-contact");
+      var firstBad = null;
+      function check(inputId, errId, msg, ok) { setErr(inputId, errId, ok ? "" : msg); if (!ok && !firstBad) firstBad = document.getElementById(inputId); }
+      if (mode === "update") check("claim-changes", "e-claim-changes", "Tell us what you would like to update.", changes.length > 1);
+      else setErr("claim-changes", "e-claim-changes", "");
+      check("claim-phone", "e-claim-phone", "Enter a valid WhatsApp number, like 0803 000 0000.", validNGPhone(phone));
+      if (email) check("claim-email", "e-claim-email", "Enter a valid email address.", /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+      else setErr("claim-email", "e-claim-email", "");
+      if (firstBad) { firstBad.focus({ preventScroll: true }); firstBad.scrollIntoView({ block: "center" }); return; }
+
+      var gName = String(g.name || "");
+      var slug = groupSlug(g);
+      var payload = {
+        access_key: WEB3FORMS_KEY,
+        subject: (mode === "claim" ? "[Claim] " : "[Update] ") + gName,
+        from_name: "Pamoni Website",
+        request_type: mode,
+        group_name: gName,
+        group_slug: slug,
+        changes: changes || "Not given",
+        whatsapp: phone,
+        email: email || "Not given",
+        contact_name: contact || "Not given",
+        botcheck: val("claim-honey").length > 0
+      };
+      if (email) payload.replyto = email;
+      payload["Submitted at"] = new Date().toLocaleString("en-NG", { timeZone: "Africa/Lagos", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) + " WAT";
+      var isBot = val("claim-honey").length > 0;
+      var btn = document.getElementById("claim-submit");
+      var errBox = document.getElementById("claim-send-error");
+      errBox.hidden = true;
+      btn.disabled = true;
+      btn.textContent = "Sending...";
+
+      function finish(ok) {
+        btn.disabled = false;
+        btn.textContent = MODE_COPY[mode].btn;
+        if (!ok) { errBox.hidden = false; return; }
+        if (!isBot) track("listing_update_request", { group_slug: slug, group_name: gName, request_type: mode });
+        showClaimDone(mode, g, { changes: changes, phone: phone, email: email, contact: contact });
+      }
+      if (isBot) { finish(true); return; }
+      var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 15000) : null;
+      fetch(FORM_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(payload),
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (data) { return res.ok && data && data.success !== false; });
+      }).then(function (ok) { clearTimeout(timer); finish(ok); }, function () { clearTimeout(timer); finish(false); });
+    });
+  }
+
+  function showClaimDone(mode, g, d) {
+    var gName = String(g.name || "");
+    document.getElementById("claim-done-title").textContent = mode === "claim" ? "Claim request received" : "Update request received";
+    document.getElementById("claim-done-copy").textContent = mode === "claim"
+      ? "We will message you on WhatsApp or email to verify you run " + gName + " and link future updates to you."
+      : "We will message you on WhatsApp or email to confirm you run " + gName + ", then publish your update.";
+    var rows = [
+      ["Request", mode === "claim" ? "Claim this listing" : "Update details"],
+      ["Group", groupLine(g)]
+    ];
+    if (d.changes) rows.push([mode === "claim" ? "Note" : "Changes", d.changes]);
+    rows.push(["WhatsApp", d.phone]);
+    if (d.email) rows.push(["Email", d.email]);
+    if (d.contact) rows.push(["Name or handle", d.contact]);
+    document.getElementById("claim-summary").innerHTML = rows.map(function (r) {
+      return "<dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>";
+    }).join("");
+    claimForm.hidden = true;
+    document.getElementById("claim-foot-form").hidden = true;
+    document.getElementById("claim-foot-done").hidden = false;
+    var done = document.getElementById("claim-done");
+    done.hidden = false;
+    sheetRoot.querySelector(".sheet-scroll").scrollTop = 0;
+    done.focus({ preventScroll: true });
+    sheetState.sent = true;
+  }
+
   document.addEventListener("click", function (e) {
     var a = e.target.closest ? e.target.closest(".claim-link") : null;
     if (!a) return;
-    if (document.body.classList.contains("single-group-mode")) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
     e.preventDefault();
-    startClaim(a.getAttribute("data-claim"), true);
+    openClaimSheet(a.getAttribute("data-claim"), a);
   });
+
+  function stripClaimParam() {
+    try {
+      var q = new URLSearchParams(location.search);
+      if (!q.has("claim") || !window.history || !history.replaceState) return;
+      q.delete("claim");
+      var qs = q.toString();
+      history.replaceState(history.state, "", location.pathname + (qs ? "?" + qs : "") + (location.hash === "#list-group" ? "" : location.hash));
+    } catch (err) {}
+  }
+
   function applyLinkParams() {
-    if (!form || document.body.classList.contains("single-group-mode")) return;
+    if (!form) return;
     var params;
     try { params = new URLSearchParams(location.search); } catch (err) { return; }
     var claim = params.get("claim");
     var wantIntent = (params.get("intent") || "").toLowerCase();
-    if (claim && startClaim(claim, false)) {
-      if (location.hash !== "#list-group") {
-        var sec = document.getElementById("list-group");
-        if (sec) window.setTimeout(function () { sec.scrollIntoView({ block: "start" }); }, 60);
-      }
-      return;
+    if (claim) {
+      var link = document.querySelector('.claim-link[data-claim="' + String(claim).trim().toLowerCase().replace(/"/g, "") + '"]');
+      if (openClaimSheet(claim, link)) { stripClaimParam(); return; }
     }
+    if (document.body.classList.contains("single-group-mode")) return;
     if (wantIntent && INTENT_META[wantIntent]) {
       setRole("organizer");
       setIntent(wantIntent);
@@ -816,6 +1009,8 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     document.getElementById("copy-btn").hidden = ok;
     document.getElementById("again-btn").hidden = !ok;
     document.getElementById("edit-btn").hidden = ok;
+    var backTop = document.getElementById("confirm-back");
+    if (backTop) backTop.hidden = !ok;
     var xBtn = document.getElementById("x-link");
     if (xBtn) xBtn.textContent = ok ? "Follow @usepamoni on X" : "Message @usepamoni on X";
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
@@ -951,6 +1146,7 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     card.querySelectorAll(".plan[data-plan]").forEach(function (b) {
       if (b.hasAttribute("aria-expanded")) b.setAttribute("aria-expanded", String(b.getAttribute("aria-pressed") === "true"));
     });
+    syncPlanViewLabels(card);
   });
 
   /* Lightbox */
