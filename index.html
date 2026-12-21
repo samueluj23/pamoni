@@ -131,12 +131,12 @@
       <div class="section-head">
         <p class="eyebrow">Directory</p>
         <h2 id="groups-title">Savings and bulk&#8209;buying groups by city</h2>
-        <p class="section-lead">Founding groups are onboarding now. Filter by city or category.</p>
+        <p class="section-lead">Founding groups are onboarding now. Filter by location or category.</p>
       </div>
 
       <div class="filters">
         <div class="filter-row">
-          <span class="filter-label" id="city-label">City</span>
+          <span class="filter-label" id="city-label">Location</span>
           <div class="chips-wrap">
             <div class="chips" id="city-filters" role="group" aria-labelledby="city-label"></div>
           </div>
@@ -320,41 +320,72 @@
               <input id="f-name" name="groupName" type="text" autocomplete="organization" placeholder="Group name" required>
               <p class="error" id="e-name" hidden></p>
             </div>
-            <div class="field-row">
+            <div class="field">
+              <label for="f-cat">Category</label>
+              <select id="f-cat" name="category">
+                <option>Food savings</option>
+                <option>Bulk buying</option>
+                <option>Group thrift</option>
+                <option>Goal savings</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="field-row loc-row">
               <div class="field">
-                <label for="f-cat">Category</label>
-                <select id="f-cat" name="category">
-                  <option>Food savings</option>
-                  <option>Bulk buying</option>
-                  <option>Group thrift</option>
-                  <option>Goal savings</option>
-                  <option>Other</option>
-                </select>
+                <label for="f-country">Country</label>
+                <select id="f-country" name="country" data-loc-countries></select>
               </div>
-              <div class="field">
-                <label for="f-city">City</label>
-                <select id="f-city" name="city" required>
-                  <option value="" disabled selected>Select your city</option>
-                  <option>Lagos</option>
-                  <option>Abuja</option>
-                  <option>Port Harcourt</option>
-                  <option>Calabar</option>
-                  <option>Uyo</option>
-                  <option>Ibadan</option>
-                  <option>Enugu</option>
-                  <option value="Other city">Other city</option>
+              <div class="field" id="f-state-wrap">
+                <label for="f-state">Primary state</label>
+                <select id="f-state" name="primaryState" data-loc-states required>
+                  <option value="" disabled selected>Select state</option>
                 </select>
-                <p class="error" id="e-city" hidden></p>
+                <p class="error" id="e-state" hidden></p>
+              </div>
+              <div class="field loc-reveal" id="f-region-wrap" hidden>
+                <label for="f-region">City or region</label>
+                <input id="f-region" name="region" type="text" autocomplete="address-level2" placeholder="e.g. Accra, Nairobi">
+                <p class="error" id="e-region" hidden></p>
               </div>
             </div>
-            <div class="field other-city" id="f-other-wrap" hidden>
-              <label for="f-other">Your city</label>
-              <input id="f-other" name="otherCity" type="text" autocomplete="address-level2" placeholder="Enter your city">
-              <p class="error" id="e-other" hidden></p>
+            <div class="field loc-reveal" id="f-country-name-wrap" hidden>
+              <label for="f-country-name">Country name</label>
+              <input id="f-country-name" name="countryName" type="text" autocomplete="country-name" placeholder="Enter your country">
+              <p class="error" id="e-country-name" hidden></p>
+            </div>
+            <fieldset class="choice-field" id="f-coverage-wrap">
+              <legend class="choice-legend">Coverage</legend>
+              <div class="coverage-grid">
+                <label class="choice-opt">
+                  <input type="radio" name="coverage" value="Single state" checked>
+                  <span>Single state</span>
+                </label>
+                <label class="choice-opt">
+                  <input type="radio" name="coverage" value="Multiple states">
+                  <span>Multiple states</span>
+                </label>
+                <label class="choice-opt">
+                  <input type="radio" name="coverage" value="Nationwide / Online">
+                  <span>Nationwide / Online</span>
+                </label>
+              </div>
+            </fieldset>
+            <div class="field loc-reveal" id="f-extra-wrap" hidden>
+              <label for="f-extra">Additional states</label>
+              <select id="f-extra" data-loc-states>
+                <option value="" selected>Add another state...</option>
+              </select>
+              <ul class="state-chips" id="f-extra-chips" aria-label="Additional states added" aria-live="polite" hidden></ul>
+              <p class="field-hint" id="f-extra-hint" hidden></p>
+              <p class="error" id="e-extra" hidden></p>
+            </div>
+            <div class="field loc-reveal" id="f-extra-regions-wrap" hidden>
+              <label for="f-extra-regions">Additional cities or regions <span class="opt">(optional)</span></label>
+              <input id="f-extra-regions" name="additionalRegions" type="text" placeholder="e.g. Kumasi, Takoradi">
             </div>
             <div class="field">
               <label for="f-areas">Delivery areas <span class="opt">(optional)</span></label>
-              <input id="f-areas" name="areas" type="text" placeholder="Lekki, Ikeja, or statewide">
+              <input id="f-areas" name="areas" type="text" placeholder="e.g. Ajah, Lekki, Calabar South">
             </div>
             <div class="field">
               <label for="f-plans">Plans and amounts <span class="opt cycle-opt" hidden>(optional)</span></label>
@@ -400,37 +431,42 @@
               <input id="m-name" name="memberName" type="text" autocomplete="name">
               <p class="error" id="e-mname" hidden></p>
             </div>
-            <div class="field-row">
+            <div class="field">
+              <label for="m-cat">Category</label>
+              <select id="m-cat" name="memberCategory">
+                <option value="" selected>Any category</option>
+                <option>Food savings</option>
+                <option>Bulk buying</option>
+                <option>Group thrift</option>
+                <option>Goal savings</option>
+              </select>
+            </div>
+            <div class="field-row loc-row">
               <div class="field">
-                <label for="m-city">City</label>
-                <select id="m-city" name="memberCity">
-                  <option value="" disabled selected>Select your city</option>
-                  <option>Lagos</option>
-                  <option>Abuja</option>
-                  <option>Port Harcourt</option>
-                  <option>Calabar</option>
-                  <option>Uyo</option>
-                  <option>Ibadan</option>
-                  <option>Enugu</option>
-                  <option value="Other city">Other city</option>
-                </select>
-                <p class="error" id="e-mcity" hidden></p>
+                <label for="m-country">Country</label>
+                <select id="m-country" name="memberCountry" data-loc-countries></select>
               </div>
-              <div class="field">
-                <label for="m-cat">Category</label>
-                <select id="m-cat" name="memberCategory">
-                  <option value="" selected>Any category</option>
-                  <option>Food savings</option>
-                  <option>Bulk buying</option>
-                  <option>Group thrift</option>
-                  <option>Goal savings</option>
+              <div class="field" id="m-state-wrap">
+                <label for="m-state">State</label>
+                <select id="m-state" name="memberState" data-loc-states>
+                  <option value="" disabled selected>Select state</option>
                 </select>
+                <p class="error" id="e-mstate" hidden></p>
+              </div>
+              <div class="field loc-reveal" id="m-region-wrap" hidden>
+                <label for="m-region">City or region</label>
+                <input id="m-region" name="memberRegion" type="text" autocomplete="address-level2" placeholder="e.g. Accra, Nairobi">
+                <p class="error" id="e-mregion" hidden></p>
               </div>
             </div>
-            <div class="field other-city" id="m-other-wrap" hidden>
-              <label for="m-other">Your city</label>
-              <input id="m-other" name="memberOtherCity" type="text" autocomplete="address-level2" placeholder="Enter your city">
-              <p class="error" id="e-mother" hidden></p>
+            <div class="field loc-reveal" id="m-country-name-wrap" hidden>
+              <label for="m-country-name">Country name</label>
+              <input id="m-country-name" name="memberCountryName" type="text" autocomplete="country-name" placeholder="Enter your country">
+              <p class="error" id="e-mcountry-name" hidden></p>
+            </div>
+            <div class="field" id="m-area-wrap">
+              <label for="m-area">City or area <span class="opt">(optional)</span></label>
+              <input id="m-area" name="memberArea" type="text" autocomplete="address-level2" placeholder="e.g. Ajah, Calabar South, Wuse">
             </div>
             <div class="field">
               <label for="m-contact">WhatsApp number</label>

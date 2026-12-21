@@ -16,7 +16,6 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
   var LOGO = "assets/pamoni-pfp-1-together-p.svg";
   var groups = Array.isArray(window.LIVE_GROUPS) ? window.LIVE_GROUPS : [];
   var example = window.EXAMPLE_GROUP || null;
-  var cities = window.PAMONI_CITIES || [];
   var categories = window.PAMONI_CATEGORIES || ["Food savings", "Bulk buying", "Group thrift", "Goal savings"];
 
   function esc(v) {
@@ -197,8 +196,9 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
 
     var st = statusInfo(g);
     var loc = g.location || g.city || "";
-    if (g.coverage && g.coverage !== g.city && loc.indexOf(g.coverage) === -1) {
-      loc += ". Delivers to " + g.coverage;
+    var coverageText = g.deliveryCoverage || (isCoverageType(g.coverage) ? multiStateText(g) : g.coverage);
+    if (coverageText && coverageText !== g.city && loc.indexOf(coverageText) === -1) {
+      loc += ". Delivers to " + coverageText;
     }
 
     return '<article data-card-id="' + id + '" class="listing' + (isExample ? " is-example" : "") + '">' +
@@ -244,6 +244,48 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     return '<p class="claim-row"><a class="claim-link" href="' + esc(href) + '" data-claim="' + esc(slug) + '" aria-haspopup="dialog">Update or claim listing</a></p>';
   }
 
+  /* Directory: location filter built only from live groups */
+  var COVERAGE_TYPES = ["Single state", "Multiple states", "Nationwide / Online"];
+  var NATIONWIDE = "Nationwide / Online";
+  function isCoverageType(v) { return COVERAGE_TYPES.indexOf(String(v || "")) !== -1; }
+  function isNationwide(g) { return !!g && g.coverage === NATIONWIDE; }
+  function groupStates(g) {
+    var list = Array.isArray(g.states) ? g.states.filter(Boolean).map(String) : [];
+    if (g.state && list.indexOf(String(g.state)) === -1) list.unshift(String(g.state));
+    return list;
+  }
+  function multiStateText(g) {
+    if (g.coverage !== "Multiple states") return "";
+    var st = groupStates(g);
+    return st.length > 1 ? st.join(", ") : "";
+  }
+  function groupCountry(g) { return g.country ? String(g.country) : "Nigeria"; }
+  function groupLocations(g) {
+    if (groupCountry(g) !== "Nigeria") {
+      var c = g.city || g.region || "";
+      return c ? [String(c)] : [groupCountry(g)];
+    }
+    var st = groupStates(g);
+    if (st.length) return st;
+    return g.city ? [String(g.city)] : [];
+  }
+  function locationOptions() {
+    var seen = {}, out = [], hasNationwide = false;
+    groups.forEach(function (g) {
+      if (isNationwide(g)) hasNationwide = true;
+      groupLocations(g).forEach(function (l) { if (!seen[l]) { seen[l] = true; out.push(l); } });
+    });
+    out.sort(function (a, b) { return a.localeCompare(b); });
+    if (hasNationwide) out.push(NATIONWIDE);
+    return out;
+  }
+  function locationMatches(g, loc) {
+    if (loc === "All") return true;
+    if (isNationwide(g)) return true;
+    if (loc === NATIONWIDE) return false;
+    return groupLocations(g).indexOf(loc) !== -1;
+  }
+
   /* Directory */
   var state = { city: "All", cat: "All", q: "" };
   var catEl = document.getElementById("cat-filters");
@@ -253,9 +295,11 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
 
   function renderChips() {
     if (!chipsEl) return;
-    var all = ["All"].concat(cities);
+    var opts = locationOptions();
+    if (state.city !== "All" && opts.indexOf(state.city) === -1) state.city = "All";
+    var all = ["All"].concat(opts);
     chipsEl.innerHTML = all.map(function (c) {
-      var label = c === "All" ? "All cities" : c;
+      var label = c === "All" ? "All locations" : c;
       return '<button class="chip" type="button" data-city="' + esc(c) + '" aria-pressed="' + (state.city === c) + '">' + esc(label) + '</button>';
     }).join("");
   }
@@ -270,11 +314,11 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
   }
 
   function matches(g) {
-    var cityOk = state.city === "All" || g.city === state.city;
+    var cityOk = locationMatches(g, state.city);
     var catOk = state.cat === "All" || g.category === state.cat;
     var q = state.q.trim().toLowerCase();
     if (!q) return cityOk && catOk;
-    var hay = [g.name, g.city, g.location, g.coverage, g.category].join(" ").toLowerCase();
+    var hay = [g.name, g.city, g.location, g.deliveryCoverage, g.state, groupStates(g).join(" "), g.country, g.coverage, g.category].join(" ").toLowerCase();
     return cityOk && catOk && hay.indexOf(q) !== -1;
   }
 
@@ -795,10 +839,115 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     });
   }
 
-  function cityValue(selId, otherId) {
-    var c = val(selId);
-    return c === "Other city" ? val(otherId) : c;
+  /* Location fields: country, Nigerian state or city/region */
+  var COUNTRIES = ["Nigeria", "Ghana", "Kenya", "South Africa", "Uganda", "Rwanda", "United Kingdom", "United States", "Canada", "Other country"];
+  var NG_STATES = ["Abia", "Adamawa", "Akwa Ibom", "Anambra", "Bauchi", "Bayelsa", "Benue", "Borno", "Cross River", "Delta", "Ebonyi", "Edo", "Ekiti", "Enugu", "FCT (Abuja)", "Gombe", "Imo", "Jigawa", "Kaduna", "Kano", "Katsina", "Kebbi", "Kogi", "Kwara", "Lagos", "Nasarawa", "Niger", "Ogun", "Ondo", "Osun", "Oyo", "Plateau", "Rivers", "Sokoto", "Taraba", "Yobe", "Zamfara"];
+  (function fillLocationSelects() {
+    Array.prototype.forEach.call(document.querySelectorAll("select[data-loc-countries]"), function (sel) {
+      sel.innerHTML = COUNTRIES.map(function (c) { return '<option value="' + esc(c) + '"' + (c === "Nigeria" ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("");
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("select[data-loc-states]"), function (sel) {
+      var first = sel.options.length ? sel.options[0].outerHTML : "";
+      sel.innerHTML = first + NG_STATES.map(function (st) { return '<option value="' + esc(st) + '">' + esc(st) + "</option>"; }).join("");
+    });
+  })();
+
+  function show(id, on) { var el = document.getElementById(id); if (el) el.hidden = !on; }
+  function setRequired(id, on) { var el = document.getElementById(id); if (el) el.required = !!on; }
+
+  function makeLocation(prefix, isOrganizer) {
+    var loc = { p: prefix, extra: [], organizer: !!isOrganizer };
+    loc.country = function () { return val(prefix + "-country") || "Nigeria"; };
+    loc.isNG = function () { return loc.country() === "Nigeria"; };
+    loc.isOther = function () { return loc.country() === "Other country"; };
+    loc.countryName = function () { return loc.isOther() ? val(prefix + "-country-name") : loc.country(); };
+    loc.place = function () { return loc.isNG() ? val(prefix + "-state") : val(prefix + "-region"); };
+    loc.coverage = function () {
+      if (!isOrganizer) return "";
+      var r = document.querySelector('input[name="coverage"]:checked');
+      return r ? r.value : "Single state";
+    };
+    loc.sync = function () {
+      var ng = loc.isNG();
+      show(prefix + "-state-wrap", ng);
+      show(prefix + "-region-wrap", !ng);
+      show(prefix + "-country-name-wrap", loc.isOther());
+      setRequired(prefix + "-state", ng);
+      setRequired(prefix + "-region", !ng);
+      setRequired(prefix + "-country-name", loc.isOther());
+      if (ng) show(prefix + "-area-wrap", true); else show(prefix + "-area-wrap", false);
+      if (!ng) setErr(prefix + "-state", isOrganizer ? "e-state" : "e-mstate", "");
+      else setErr(prefix + "-region", isOrganizer ? "e-region" : "e-mregion", "");
+      if (!loc.isOther()) setErr(prefix + "-country-name", isOrganizer ? "e-country-name" : "e-mcountry-name", "");
+      if (isOrganizer) loc.syncCoverage();
+    };
+    loc.syncCoverage = function () {
+      var multi = loc.coverage() === "Multiple states";
+      var ng = loc.isNG();
+      show("f-extra-wrap", multi && ng);
+      show("f-extra-regions-wrap", multi && !ng);
+      if (!multi || !ng) setErr("f-extra", "e-extra", "");
+      if (multi && ng) loc.renderExtra();
+    };
+    loc.renderExtra = function () {
+      var sel = document.getElementById("f-extra"), list = document.getElementById("f-extra-chips");
+      if (!sel || !list) return;
+      var primary = val("f-state");
+      loc.extra = loc.extra.filter(function (st) { return st !== primary; });
+      var keep = sel.value;
+      sel.innerHTML = '<option value="" selected>Add another state...</option>' + NG_STATES.filter(function (st) {
+        return st !== primary && loc.extra.indexOf(st) === -1;
+      }).map(function (st) { return '<option value="' + esc(st) + '">' + esc(st) + "</option>"; }).join("");
+      if (keep && loc.extra.indexOf(keep) === -1 && keep !== primary) sel.value = keep;
+      list.innerHTML = loc.extra.map(function (st) {
+        return '<li class="state-chip"><span>' + esc(st) + '</span><button type="button" class="state-chip-x" data-remove-state="' + esc(st) + '" aria-label="Remove ' + esc(st) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></li>';
+      }).join("");
+      list.hidden = !loc.extra.length;
+    };
+    loc.addExtra = function (st) {
+      if (!st || NG_STATES.indexOf(st) === -1) return;
+      if (st === val("f-state") || loc.extra.indexOf(st) !== -1) return;
+      loc.extra.push(st);
+      loc.extra.sort(function (a, b) { return NG_STATES.indexOf(a) - NG_STATES.indexOf(b); });
+      setErr("f-extra", "e-extra", "");
+      loc.renderExtra();
+    };
+    loc.reset = function () { loc.extra = []; loc.sync(); };
+    var countryEl = document.getElementById(prefix + "-country");
+    if (countryEl) countryEl.addEventListener("change", loc.sync);
+    if (isOrganizer) {
+      Array.prototype.forEach.call(document.querySelectorAll('input[name="coverage"]'), function (r) {
+        r.addEventListener("change", loc.syncCoverage);
+      });
+      var stEl = document.getElementById("f-state");
+      if (stEl) stEl.addEventListener("change", function () { if (loc.coverage() === "Multiple states") loc.renderExtra(); });
+      var exEl = document.getElementById("f-extra");
+      if (exEl) exEl.addEventListener("change", function () { var v = exEl.value; loc.addExtra(v); exEl.value = ""; });
+      var chips = document.getElementById("f-extra-chips");
+      if (chips) chips.addEventListener("click", function (e) {
+        var b = e.target.closest ? e.target.closest("[data-remove-state]") : null;
+        if (!b) return;
+        var st = b.getAttribute("data-remove-state");
+        loc.extra = loc.extra.filter(function (x) { return x !== st; });
+        loc.renderExtra();
+        var sel = document.getElementById("f-extra");
+        if (sel) sel.focus({ preventScroll: true });
+      });
+    }
+    loc.sync();
+    return loc;
   }
+  var orgLoc = makeLocation("f", true);
+  var memLoc = makeLocation("m", false);
+
+  function validIntlPhone(v) {
+    var raw = String(v || "").trim();
+    if (!/^[+\d\s\-().]+$/.test(raw)) return false;
+    var d = raw.replace(/\D/g, "");
+    return d.length >= 7 && d.length <= 15;
+  }
+  function phoneOk(v, ng) { return ng ? validNGPhone(v) : (validNGPhone(v) || validIntlPhone(v)); }
+  function phoneMsg(ng) { return ng ? "Enter a valid WhatsApp number, like 0803 000 0000." : "Enter a valid WhatsApp number with country code, like +233 24 000 0000."; }
   function validNGPhone(v) {
     var d = String(v || "").replace(/[\s\-().]/g, "");
     if (d.charAt(0) === "+") d = d.slice(1);
@@ -812,20 +961,6 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     return parseInt(m[3], 10) + " " + months[parseInt(m[2], 10) - 1] + " " + m[1];
   }
-  function wireOtherCity(selId, wrapId, otherId) {
-    var sel = document.getElementById(selId), wrap = document.getElementById(wrapId), other = document.getElementById(otherId);
-    if (!sel || !wrap || !other) return;
-    function sync(focus) {
-      var on = sel.value === "Other city";
-      wrap.hidden = !on;
-      if (on) { other.required = true; if (focus) other.focus(); }
-      else { other.required = false; other.value = ""; }
-    }
-    sel.addEventListener("change", function () { sync(true); });
-    sync(false);
-  }
-  wireOtherCity("f-city", "f-other-wrap", "f-other");
-  wireOtherCity("m-city", "m-other-wrap", "m-other");
 
   var startEl = document.getElementById("org-start");
   if (startEl) {
@@ -853,11 +988,17 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
       var curSize = groupSize();
 
       if (role() === "organizer") {
-        var name = val("f-name"), city = cityValue("f-city", "f-other"), plans = val("f-plans"), start = val("org-start"), phone = val("f-phone"), areas = val("f-areas"), orgEmail = val("f-email");
+        var name = val("f-name"), plans = val("f-plans"), start = val("org-start"), phone = val("f-phone"), areas = val("f-areas"), orgEmail = val("f-email");
         var cycleRequired = curIntent !== "tools";
+        var oNG = orgLoc.isNG(), oCountry = orgLoc.countryName(), oPlace = orgLoc.place(), oCov = orgLoc.coverage();
+        var oExtra = oCov === "Multiple states" ? (oNG ? orgLoc.extra.slice() : []) : [];
+        var oExtraRegions = oCov === "Multiple states" && !oNG ? val("f-extra-regions") : "";
+        var city = oPlace ? oPlace + (oNG ? "" : ", " + oCountry) : oCountry;
         check("f-name", "e-name", "Enter your group or business name.", name.length > 1);
-        check("f-city", "e-city", "Select your city.", val("f-city").length > 0);
-        if (val("f-city") === "Other city") check("f-other", "e-other", "Enter your city.", val("f-other").length > 1);
+        if (orgLoc.isOther()) check("f-country-name", "e-country-name", "Enter your country.", oCountry.length > 1);
+        if (oNG) check("f-state", "e-state", "Select your primary state.", oPlace.length > 0);
+        else check("f-region", "e-region", "Enter your city or region.", oPlace.length > 1);
+        if (oCov === "Multiple states" && oNG) check("f-extra", "e-extra", "Add at least one more state, or choose Single state.", oExtra.length > 0);
         if (cycleRequired) {
           check("f-plans", "e-plans", "Add your plans and amounts.", plans.length > 1);
           check("org-start", "e-start", "Choose your start date.", start.length > 0);
@@ -865,12 +1006,16 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
           setErr("f-plans", "e-plans", "");
           setErr("org-start", "e-start", "");
         }
-        check("f-phone", "e-phone", "Enter a valid WhatsApp number, like 0803 000 0000.", validNGPhone(phone));
+        check("f-phone", "e-phone", phoneMsg(oNG), phoneOk(phone, oNG));
         if (orgEmail) check("f-email", "e-email", "Enter a valid email address.", /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(orgEmail));
         else setErr("f-email", "e-email", "");
         lines = ["Pamoni organizer submission", "", "Applying for: " + meta.label];
         if ((curIntent === "tools" || curIntent === "both") && curSize) lines.push("Current group size: " + curSize);
-        lines.push("Group: " + name, "Category: " + val("f-cat"), "City: " + city);
+        lines.push("Group: " + name, "Category: " + val("f-cat"), "Country: " + oCountry);
+        if (oPlace) lines.push((oNG ? "Primary state: " : "City or region: ") + oPlace);
+        lines.push("Coverage: " + oCov);
+        if (oExtra.length) lines.push("Additional states: " + oExtra.join(", "));
+        if (oExtraRegions) lines.push("Additional cities or regions: " + oExtraRegions);
         if (areas) lines.push("Delivery areas: " + areas);
         if (plans) lines.push("Plans: " + plans);
         if (cycleRequired || plans || start) lines.push("Payment schedule: " + val("f-sched"));
@@ -880,14 +1025,19 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
         var social = val("f-social");
         if (social) lines.push("Social or business page: " + social);
       } else {
-        var mn = val("m-name"), mc = cityValue("m-city", "m-other"), mct = val("m-contact"), mcat = val("m-cat"), mem = val("m-email");
+        var mn = val("m-name"), mct = val("m-contact"), mcat = val("m-cat"), mem = val("m-email");
+        var mNG = memLoc.isNG(), mCountry = memLoc.countryName(), mPlace = memLoc.place(), mArea = mNG ? val("m-area") : "";
+        var mc = mPlace ? mPlace + (mNG || !mCountry ? "" : ", " + mCountry) : mCountry;
         check("m-name", "e-mname", "Enter your name.", mn.length > 1);
-        check("m-city", "e-mcity", "Select your city.", val("m-city").length > 0);
-        if (val("m-city") === "Other city") check("m-other", "e-mother", "Enter your city.", val("m-other").length > 1);
-        check("m-contact", "e-mcontact", "Enter a valid WhatsApp number, like 0803 000 0000.", validNGPhone(mct));
+        if (memLoc.isOther()) check("m-country-name", "e-mcountry-name", "Enter your country.", mCountry.length > 1);
+        if (mNG) check("m-state", "e-mstate", "Select your state.", mPlace.length > 0);
+        else check("m-region", "e-mregion", "Enter your city or region.", mPlace.length > 1);
+        check("m-contact", "e-mcontact", phoneMsg(mNG), phoneOk(mct, mNG));
         if (mem) check("m-email", "e-memail", "Enter a valid email address.", /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mem));
         else setErr("m-email", "e-memail", "");
-        lines = ["Pamoni member waitlist", "", "Name: " + mn, "City: " + mc];
+        lines = ["Pamoni member waitlist", "", "Name: " + mn, "Country: " + mCountry];
+        if (mPlace) lines.push((mNG ? "State: " : "City or region: ") + mPlace);
+        if (mArea) lines.push("City or area: " + mArea);
         if (mcat) lines.push("Category: " + mcat);
         lines.push("WhatsApp: " + mct);
         if (mem) lines.push("Email: " + mem);
@@ -904,13 +1054,19 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
       if (!isMember) {
         payload = {
           access_key: WEB3FORMS_KEY,
-          subject: (claimState.slug ? "[Update/Claim] " : "") + meta.tag + " Pamoni organizer: " + name + " (" + city + ")",
+          subject: (claimState.slug ? "[Update/Claim] " : "") + meta.tag + " Pamoni organizer: " + name + " (" + city + (oCov !== "Single state" ? ", " + oCov : "") + ")",
           from_name: "Pamoni Website",
           Role: "Organizer",
           "Applying for": meta.label,
           "Group name": name,
           Category: val("f-cat"),
-          City: city,
+          Country: oCountry,
+          "Primary state": oNG ? (oPlace || "Not given") : "Not applicable",
+          "City or region": oNG ? "Not applicable" : (oPlace || "Not given"),
+          Coverage: oCov,
+          "Additional states": oExtra.length ? oExtra.join(", ") : "None",
+          "Additional cities or regions": oExtraRegions || "None",
+          Location: city,
           "Delivery areas": areas || "Not given",
           Plans: plans || "Not given",
           "Start date": start ? niceDate(start) : "Not given",
@@ -929,11 +1085,15 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
       } else {
         payload = {
           access_key: WEB3FORMS_KEY,
-          subject: "New Pamoni member waitlist: " + mc,
+          subject: "New Pamoni member waitlist: " + mc + (mArea ? ", " + mArea : ""),
           from_name: "Pamoni Website",
           Role: "Member waitlist",
           Name: mn,
-          City: mc,
+          Country: mCountry,
+          State: mNG ? (mPlace || "Not given") : "Not applicable",
+          "City or region": mNG ? "Not applicable" : (mPlace || "Not given"),
+          "City or area": mNG ? (mArea || "Not given") : "Not applicable",
+          Location: mc,
           Category: mcat || "Any category",
           WhatsApp: mct,
           Email: mem || "Not given"
@@ -1047,7 +1207,8 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
       setClaim(null);
       setIntent(keepIntent);
       setRole(keepRole);
-      ["f-city", "m-city"].forEach(function (id) { var el = document.getElementById(id); if (el) el.dispatchEvent(new Event("change")); });
+            orgLoc.reset();
+      memLoc.reset();
       confirmBox.hidden = true; form.hidden = false;
     });
   }

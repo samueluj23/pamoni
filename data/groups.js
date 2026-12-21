@@ -40,7 +40,10 @@
   }
 
   Put image files in assets/groups/. Use small JPG or WebP files (under about 300 KB each).
-  city must match one filter: Lagos, Abuja, Port Harcourt, Calabar, Uyo, Ibadan, Enugu.
+  Location fields used by the directory filter (built only from live groups):
+    country: "Nigeria", state: "Cross River", coverage: "Single state", states: ["Cross River"]
+    coverage is "Single state", "Multiple states" (list every state in states) or "Nationwide / Online".
+    Outside Nigeria use country, city (city or region) and coverage.
 */
 window.PAMONI_CATEGORIES = ["Food savings", "Bulk buying", "Group thrift", "Goal savings"];
 window.PAMONI_CITIES = ["Lagos", "Abuja", "Port Harcourt", "Calabar", "Uyo", "Ibadan", "Enugu"];
@@ -55,6 +58,10 @@ window.LIVE_GROUPS = [
     open: true,
     category: "Food savings",
     city: "Calabar",
+    country: "Nigeria",
+    state: "Cross River",
+    coverage: "Single state",
+    states: ["Cross River"],
     location: "Calabar, Cross River State",
     cycle: "Jan 1 to Nov 30, 2027",
     schedule: "11 monthly payments",
