@@ -222,6 +222,8 @@ h1{margin-top:14px;font-size:clamp(1.625rem,5vw,2.25rem);font-weight:800;letter-
 .cta .btn:focus-visible{outline-color:var(--gold)}
 .foot{padding:0 0 28px;text-align:center;font-size:.8125rem;color:var(--slate)}
 .foot a{color:var(--leaf)}
+.foot-legal{margin-top:6px;display:flex;justify-content:center;gap:20px}
+.foot-legal a{display:inline-flex;align-items:center;min-height:44px}
 
 /* Toast */
 .toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,12px);z-index:40;max-width:calc(100% - 32px);padding:11px 16px;border-radius:12px;background:var(--night);color:var(--cream);font-size:.875rem;font-weight:500;box-shadow:0 12px 32px -12px rgba(6,36,28,.5);opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease}
@@ -338,6 +340,7 @@ h1{margin-top:14px;font-size:clamp(1.625rem,5vw,2.25rem);font-weight:800;letter-
 
 <footer class="wrap foot">
   <p>Sample tracker using example data. Names, phone digits and payments here are made up. <a href="../">Go to Pamoni</a></p>
+  <p class="foot-legal"><a href="../terms/">Terms</a> <a href="../privacy/">Privacy</a></p>
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

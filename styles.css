@@ -897,3 +897,8 @@ body.sheet-open{overflow:hidden}
 
 .plan-check svg,.contents-hide svg,.plan-view svg,.contents-list svg,.share-btn svg,.state-chip-x svg,.sheet-done-icon svg{stroke-width:1.75}
 .plan-check svg{stroke:#FFFFFF;stroke-width:2.5}
+
+.footer-bottom{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px}
+.footer-legal{display:flex;gap:4px}
+.footer-legal a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;color:#DCE7E2;text-decoration:none;border-radius:8px}
+.footer-legal a:hover{color:var(--cream);background:rgba(251,247,238,.06)}
