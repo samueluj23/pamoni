@@ -745,3 +745,19 @@ body.sheet-open{overflow:hidden}
 .state-chip-x:focus-visible{outline:3px solid var(--leaf);outline-offset:1px}
 .state-chip-x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .field-hint{margin-top:6px;font-size:.8125rem;color:var(--slate)}
+
+/* ---------- Hero preview: real delivery thumbnail, live locations, tighter mobile first screen ---------- */
+.hp-avatar-photo{display:block;object-fit:cover;object-position:50% 68%;background:var(--sand);border:1px solid var(--line);flex:none}
+.hp-cities[hidden]{display:none}
+.hp-cities .hp-city{cursor:default}
+@media (max-width:640px){
+  .hero{padding-top:32px}
+  .hero .eyebrow{margin-bottom:12px}
+  .hero h1{font-size:2.125rem;line-height:1.1}
+  .hero .lead{margin-top:14px;font-size:1.0625rem;line-height:1.55}
+  .hero .hero-actions{margin-top:24px}
+  .hero-grid{gap:32px}
+}
+@media (max-width:380px){
+  .hero h1{font-size:1.9375rem}
+}

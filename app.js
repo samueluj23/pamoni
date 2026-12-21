@@ -304,9 +304,20 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     }).join("");
   }
 
+  /* Category filter built only from categories that have at least one live group */
+  function liveCategories() {
+    var present = {};
+    groups.forEach(function (g) { if (g.category) present[String(g.category)] = true; });
+    var out = categories.filter(function (c) { return present[c]; });
+    Object.keys(present).forEach(function (c) { if (out.indexOf(c) === -1) out.push(c); });
+    return out;
+  }
+
   function renderCatChips() {
     if (!catEl) return;
-    var all = ["All"].concat(categories);
+    var live = liveCategories();
+    if (state.cat !== "All" && live.indexOf(state.cat) === -1) state.cat = "All";
+    var all = ["All"].concat(live);
     catEl.innerHTML = all.map(function (c) {
       var label = c === "All" ? "All categories" : c;
       return '<button class="chip chip-cat" type="button" data-cat="' + esc(c) + '" aria-pressed="' + (state.cat === c) + '">' + esc(label) + '</button>';
@@ -416,6 +427,46 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
   if (searchEl) {
     searchEl.addEventListener("input", function () { state.q = searchEl.value; renderDirectory(); });
   }
+  /* Hero preview: live locations only, using the same labels as the directory Location filter */
+  function renderHeroLocations() {
+    var el = document.getElementById("hp-locations");
+    if (!el) return;
+    var opts = locationOptions();
+    el.innerHTML = opts.map(function (c) {
+      return '<span class="hp-city is-on">' + esc(c) + '</span>';
+    }).join("");
+    el.hidden = !opts.length;
+    var count = document.querySelector(".hp-preview");
+    if (count && groups.length) count.textContent = groups.length + (groups.length === 1 ? " group open" : " groups open");
+  }
+
+  /* Hero preview: featured group thumbnail from its first delivery photo, initials only if it has none */
+  function renderHeroThumb() {
+    var row = document.querySelector(".hp-rows .hp-row");
+    var g = groups[0];
+    if (!row || !g) return;
+    var cur = row.querySelector(".hp-avatar");
+    if (!cur) return;
+    var photos = Array.isArray(g.photos) ? g.photos.filter(function (p) { return p && p.src; }) : [];
+    var node;
+    if (photos.length) {
+      node = document.createElement("img");
+      node.className = "hp-avatar hp-avatar-photo";
+      node.src = photos[0].src;
+      node.alt = g.name + " past delivery";
+      node.width = 40; node.height = 40;
+      node.decoding = "async";
+    } else {
+      node = document.createElement("span");
+      node.className = "hp-avatar";
+      node.setAttribute("aria-hidden", "true");
+      node.textContent = initials(g.name);
+    }
+    cur.replaceWith(node);
+  }
+
+  renderHeroLocations();
+  renderHeroThumb();
   renderChips();
   renderCatChips();
   renderDirectory();
