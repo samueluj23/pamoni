@@ -147,25 +147,25 @@ window.PREVIEW_GROUPS = [
     plansTitle: "Packages",
     priceUnit: "daily",
     plans: [
-      { name: "Package 1", monthly: "\u20A6250", total: "or \u20A67,750 monthly", items: [
+      { name: "Package 1", monthly: "\u20A6250", weekly: "\u20A61,750", total: "or \u20A67,750 monthly", items: [
         "50kg Rice", "2L Groundnut oil", "5pcs of spaghetti", "Half ctn tomato paste", "2kg semo", "Maggi and salt"
       ] },
-      { name: "Package 2", monthly: "\u20A6400", total: "or \u20A612,400 monthly", items: [
+      { name: "Package 2", monthly: "\u20A6400", weekly: "\u20A62,800", total: "or \u20A612,400 monthly", items: [
         "50kg Rice", "3L Groundnut oil", "3L Palm oil", "Half ctn spaghetti", "1 ctn Indomitable", "400g Milo", "350g Milk",
         "Maggi and salt", "1 pack of drink", "Detergent", "Crayfish paint rubber", "1 ctn Tomato paste"
       ] },
-      { name: "Package 3", monthly: "\u20A6400", total: "or \u20A612,400 monthly", items: [
+      { name: "Package 3", monthly: "\u20A6400", weekly: "\u20A62,800", total: "or \u20A612,400 monthly", items: [
         "25L Groundnut oil", "1 ctn spaghetti", "1 paint rubber crayfish", "800g Milo", "750g Milk", "Half ctn tomato paste", "Maggi and salt", "1 chicken"
       ] },
-      { name: "Package 4", monthly: "\u20A6500", total: "or \u20A615,500 monthly", items: [
+      { name: "Package 4", monthly: "\u20A6500", weekly: "\u20A63,500", total: "or \u20A615,500 monthly", items: [
         "50kg Rice", "5L Groundnut oil", "3L Palm oil", "1 ctn spaghetti", "1 ctn Indomitable", "800g Milo", "750g Milk",
         "Half ctn tomato paste", "Maggi and salt", "1 paint rubber crayfish", "1 pack of drink", "1 chicken"
       ] },
-      { name: "Package 5", monthly: "\u20A6500", total: "or \u20A615,500 monthly", items: [
+      { name: "Package 5", monthly: "\u20A6500", weekly: "\u20A63,500", total: "or \u20A615,500 monthly", items: [
         "50kg Rice", "10L Groundnut oil", "1 ctn spaghetti", "1 ctn Indomitable", "800g Milo", "750g Milk", "1 ctn tomato paste",
         "Maggi and salt", "1 pack of drink", "Detergent", "1 chicken"
       ] },
-      { name: "Package 6", monthly: "\u20A6500", total: "or \u20A615,500 monthly", items: [
+      { name: "Package 6", monthly: "\u20A6500", weekly: "\u20A63,500", total: "or \u20A615,500 monthly", items: [
         "50kg Rice", "25L Groundnut oil", "1 ctn spaghetti", "1 ctn tomato paste", "1 Chicken", "Maggi and salt"
       ] },
       { name: "Provision package", monthly: "\u20A65,500", unit: "monthly", total: "January to December", items: [
@@ -183,7 +183,7 @@ window.PREVIEW_GROUPS = [
       { label: "Refunds", text: "All payments are non-refundable. Read the rules before your first payment." },
       { label: "Referral bonus", text: "There is a referral bonus for eligible members." }
     ],
-    packagesNote: "Each package shows its daily and monthly price. Tap any package to see what is inside, or message Rewagold Food Hub on WhatsApp for full details.",
+    packagesNote: "Each package shows its daily, weekly and monthly price. Tap any package to see what is inside, or message Rewagold Food Hub on WhatsApp for full details.",
     whatsapp: "08132514517",
     whatsappDisplay: "0813 251 4517",
     whatsappText: "Hi Rewagold Food Hub, I found your group on Pamoni and would like to join.",

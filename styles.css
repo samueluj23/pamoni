@@ -1175,3 +1175,10 @@ body.preview-group-mode .single-group-note{display:none}
 .how-row dt{font-family:var(--display);font-weight:700;font-size:.875rem;color:var(--night)}
 .how-row dd{margin:0;font-size:.875rem;line-height:1.5;color:var(--ink)}
 @media (min-width:640px){.how-row{grid-template-columns:150px minmax(0,1fr);gap:16px;padding:11px 16px}}
+
+/* Plans with a weekly price: on phones the weekly and monthly line gets its own full-width row, so it never crowds "View items" */
+@media (max-width:639px){
+  .listing-detail .plan.has-weekly{grid-template-areas:"name price" "view view" "total total";row-gap:3px}
+  .listing-detail .plan.has-weekly .plan-total{text-align:left}
+}
+.plan-total .alt-part{white-space:nowrap;display:inline-block}

@@ -52,6 +52,23 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     if (!u) return "";
     return u.charAt(0) === "/" ? u : " " + u;
   }
+  /* Optional "weekly" on a plan: shown under the main price, e.g. "\u20A61,750 weekly or \u20A67,750 monthly".
+     Without "weekly" the plan's "total" line is shown unchanged. */
+  function planAltText(p) {
+    var w = p && p.weekly != null ? String(p.weekly).trim() : "";
+    var t = p && p.total != null ? String(p.total).trim() : "";
+    if (!w) return esc(t);
+    var rest = t.replace(/^or\s+/i, "");
+    /* each part stays on one line; on narrow desktop cards the second part drops to its own line */
+    return '<span class="alt-part">' + esc(w) + " weekly</span>" + (rest ? " " + '<span class="alt-part">or ' + esc(rest) + "</span>" : "");
+  }
+  function planPricePhrase(g, plan) {
+    var main = plan.monthly + unitText(g, plan);
+    var w = plan && plan.weekly != null ? String(plan.weekly).trim() : "";
+    if (!w) return main;
+    var rest = String(plan.total || "").trim().replace(/^or\s+/i, "");
+    return main + ", " + w + " weekly" + (rest ? " or " + rest : "");
+  }
   function planHint(g, anyItems) {
     var w = wordsFor(g).planWord || "plan";
     return anyItems ? "Tap any " + w + " to view items" : "Tap " + (/^[aeiou]/i.test(w) ? "an " : "a ") + w + " to select it";
@@ -121,10 +138,10 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
   function waMessage(g, plan) {
     if (g.whatsappText) {
       if (!plan) return g.whatsappText;
-      return String(g.whatsappText).replace(/\s+$/, "") + " I am interested in the " + planLabel(g, plan) + " (" + plan.monthly + unitText(g, plan) + ").";
+      return String(g.whatsappText).replace(/\s+$/, "") + " I am interested in the " + planLabel(g, plan) + " (" + planPricePhrase(g, plan) + ").";
     }
     var msg = "Hello, I saw " + g.name + " on Pamoni and I'm interested in " + wordsFor(g).join + ".";
-    if (plan) msg = "Hello, I saw " + g.name + " on Pamoni and I'm interested in the " + planLabel(g, plan) + " (" + plan.monthly + unitText(g, plan) + ").";
+    if (plan) msg = "Hello, I saw " + g.name + " on Pamoni and I'm interested in the " + planLabel(g, plan) + " (" + planPricePhrase(g, plan) + ").";
     return msg;
   }
 
@@ -387,9 +404,9 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     var plans = planList.map(function (p, i) {
       var hasItems = Array.isArray(p.items) && p.items.length;
       var pid = "contents-" + id + "-" + i;
-      return '<div class="plan-item"><button class="plan" type="button" aria-pressed="false" ' + (hasItems ? 'aria-expanded="false" aria-controls="' + pid + '" ' : '') + 'data-plan="' + i + '"><span class="plan-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><div class="plan-name">' + esc(p.name) + '</div>' +
+      return '<div class="plan-item"><button class="plan' + (p.weekly ? ' has-weekly' : '') + '" type="button" aria-pressed="false" ' + (hasItems ? 'aria-expanded="false" aria-controls="' + pid + '" ' : '') + 'data-plan="' + i + '"><span class="plan-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><div class="plan-name">' + esc(p.name) + '</div>' +
         '<div class="plan-price">' + esc(p.monthly) + unitHTML(g, p) + '</div>' +
-        (p.total ? '<div class="plan-total">' + esc(p.total) + '</div>' : '') +
+        (planAltText(p) ? '<div class="plan-total">' + planAltText(p) + '</div>' : '') +
         (hasItems ? '<span class="plan-view">View items<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>' : '') +
         '</button>' +
         (hasItems ? '<div class="plan-items" id="' + pid + '" role="region" aria-label="What is in ' + esc(p.name) + '" hidden></div>' : '') +
