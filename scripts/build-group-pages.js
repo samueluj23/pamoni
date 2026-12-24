@@ -3,7 +3,7 @@
   Builds one static page per live group: /<slug>/index.html
 
   Each page carries that group's own Open Graph and Twitter Card tags, so a link
-  like https://samueluj23.github.io/pamoni/mimi/ shows the group's name, plans and
+  like https://usepamoni.com/mimi/ shows the group's name, plans and
   photo when it is pasted on WhatsApp. People who open the link are sent straight
   to the focused group page at ../?group=<slug>.
 
@@ -21,7 +21,7 @@ var path = require("path");
 var vm = require("vm");
 
 var ROOT = path.resolve(__dirname, "..");
-var SITE = "https://samueluj23.github.io/pamoni/";
+var SITE = "https://usepamoni.com/";
 var RESERVED = ["assets", "data", "scripts", "tracker-demo"];
 
 function loadGroups() {
