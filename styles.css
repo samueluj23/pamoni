@@ -1149,3 +1149,29 @@ button.verified-badge span{text-decoration:underline;text-decoration-style:dotte
 /* Preview pages for Organizers who have not approved yet */
 .listing-preview{margin:0;padding:12px 20px;background:var(--sand);border-bottom:1px solid var(--line);font-size:.8125rem;font-weight:600;color:var(--pine);line-height:1.45}
 body.preview-group-mode .single-group-note{display:none}
+
+/* Inline package items: open directly under the tapped package */
+.plans{align-items:start}
+.plan-item{display:flex;flex-direction:column;min-width:0}
+.plan-item>.plan{flex:1 0 auto}
+.plan-items[hidden]{display:none}
+.plan-items{margin-top:-1px}
+.plan-items .contents-panel{background:#F2F7F4;border:1px solid var(--pine);border-top-color:#D5E3DB;border-radius:0 0 var(--r-md) var(--r-md);padding:12px 14px 4px}
+.plan-item.is-open>.plan{border-bottom-left-radius:0;border-bottom-right-radius:0}
+.plan-items.is-row{grid-column:1/-1;margin-top:0}
+.plan-items.is-row .contents-panel{border-top-color:var(--pine);border-radius:var(--r-md)}
+.plan-items .contents-title{margin-bottom:8px}
+.plan-items .contents-list{gap:6px 16px}
+.plan-items .contents-foot{margin-top:6px;padding-top:2px;border-top:0}
+.plan-items .contents-hide{min-height:44px}
+@media (min-width:768px){.plan-items.is-row .contents-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.plan-view svg{transition:none}}
+
+/* How it works, optional per group */
+.how-works{margin:18px 0 4px}
+.how-list{margin:0;padding:0;border:1px solid var(--line);border-radius:var(--r-md);background:var(--cream);overflow:hidden}
+.how-row{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;padding:10px 14px}
+.how-row+.how-row{border-top:1px solid #EAE1CE}
+.how-row dt{font-family:var(--display);font-weight:700;font-size:.875rem;color:var(--night)}
+.how-row dd{margin:0;font-size:.875rem;line-height:1.5;color:var(--ink)}
+@media (min-width:640px){.how-row{grid-template-columns:150px minmax(0,1fr);gap:16px;padding:11px 16px}}

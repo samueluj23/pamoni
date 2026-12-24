@@ -174,6 +174,15 @@ window.PREVIEW_GROUPS = [
       ] }
     ],
     defaultPlan: 0,
+    howItWorksTitle: "How it works",
+    howItWorks: [
+      { label: "Payment deadline", text: "Pay from January to December 2027. All payments must be done by 30 November 2027, including December's." },
+      { label: "Collection", text: "Items are ready from the first week of December 2027. Pick up yourself, or ask for delivery. Delivery terms apply." },
+      { label: "Clearance fee", text: "A \u20A62,000 clearance fee applies on collection day." },
+      { label: "Price changes", text: "If food prices go up, members are told and may pay a little more. If prices go down, extra items are added to your package." },
+      { label: "Refunds", text: "All payments are non-refundable. Read the rules before your first payment." },
+      { label: "Referral bonus", text: "There is a referral bonus for eligible members." }
+    ],
     packagesNote: "Each package shows its daily and monthly price. Tap any package to see what is inside, or message Rewagold Food Hub on WhatsApp for full details.",
     whatsapp: "08132514517",
     whatsappDisplay: "0813 251 4517",

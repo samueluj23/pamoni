@@ -238,27 +238,92 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     return "https://usepamoni.com/" + slug;
   }
 
-  function contentsHTML(g, id) {
-    var list = groupPlans(g);
-    if (!list.some(function (p) { return Array.isArray(p.items) && p.items.length; })) return "";
-    return '<div class="contents" id="contents-' + id + '"><div class="contents-clip"><div class="contents-panel" aria-live="polite"></div></div></div>';
+  function howItWorksHTML(g) {
+    var list = Array.isArray(g.howItWorks) ? g.howItWorks.filter(function (x) { return x && x.text; }) : [];
+    if (!list.length) return "";
+    return '<div class="how-works"><div class="block-title">' + esc(g.howItWorksTitle || "How it works") + '</div><dl class="how-list">' +
+      list.map(function (x) { return '<div class="how-row">' + (x.label ? '<dt>' + esc(x.label) + '</dt>' : '') + '<dd>' + esc(x.text) + '</dd></div>'; }).join("") +
+      '</dl></div>';
   }
 
+  function planItemFor(card, idx) {
+    var btn = card.querySelector('.plan[data-plan="' + idx + '"]');
+    return btn ? btn.closest(".plan-item") : null;
+  }
+  function panelFor(item) {
+    if (!item) return null;
+    var btn = item.querySelector(".plan");
+    var pid = btn ? btn.getAttribute("aria-controls") : null;
+    return pid ? document.getElementById(pid) : null;
+  }
+
+  /* Items open directly under the tapped package (on phone), or under its row (on wider screens). Only one package is open at a time. */
   function renderContents(card, g, idx) {
-    var box = card.querySelector(".contents");
-    if (!box) return;
-    var panel = box.querySelector(".contents-panel");
+    card.querySelectorAll(".plan-item").forEach(function (item) {
+      item.classList.remove("is-open");
+      var panel = panelFor(item);
+      if (panel) { panel.hidden = true; panel.innerHTML = ""; if (panel.parentNode !== item) item.appendChild(panel); }
+    });
     var plan = idx == null ? null : groupPlans(g)[idx];
-    if (!plan || !Array.isArray(plan.items) || !plan.items.length) {
-      box.classList.remove("is-open");
+    if (!plan || !Array.isArray(plan.items) || !plan.items.length) return;
+    var item = planItemFor(card, idx);
+    var panel = panelFor(item);
+    if (!panel) return;
+    var check = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+    panel.innerHTML = '<div class="contents-panel">' +
+      '<p class="contents-title">What\'s in ' + esc(plan.name) + (g.example ? ' <span class="contents-flag">Example items</span>' : '') + '</p>' +
+      '<ul class="contents-list">' + plan.items.map(function (it) { return '<li>' + check + '<span>' + esc(it) + '</span></li>'; }).join("") + '</ul>' +
+      '<div class="contents-foot"><button class="contents-hide" type="button" data-hide-items>Hide items<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg></button></div>' +
+      '</div>';
+    panel.hidden = false;
+    item.classList.add("is-open");
+    placeOpenPanel(card);
+    syncPlanViewLabels(card);
+  }
+
+  function planColumns(plansEl) {
+    var cols = 1;
+    try { cols = (getComputedStyle(plansEl).gridTemplateColumns || "").split(" ").filter(Boolean).length || 1; } catch (err) {}
+    return cols;
+  }
+
+  /* Wider screens show packages in columns, so the open items sit under the whole row of the tapped package. */
+  function placeOpenPanel(card) {
+    var plansEl = card.querySelector(".plans");
+    var item = card.querySelector(".plan-item.is-open");
+    if (!plansEl || !item) return;
+    var panel = panelFor(item);
+    if (!panel) return;
+    var items = Array.prototype.slice.call(plansEl.querySelectorAll(".plan-item"));
+    var pos = items.indexOf(item);
+    var cols = planColumns(plansEl);
+    if (cols < 2) {
+      if (panel.parentNode !== item) item.appendChild(panel);
+      panel.classList.remove("is-row");
       return;
     }
-    var check = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
-    panel.innerHTML = '<p class="contents-title">What\'s in ' + esc(plan.name) + (g.example ? ' <span class="contents-flag">Example items</span>' : '') + '</p>' +
-      '<ul class="contents-list">' + plan.items.map(function (it) { return '<li>' + check + '<span>' + esc(it) + '</span></li>'; }).join("") + '</ul>' +
-      '<div class="contents-foot"><button class="contents-hide" type="button" data-hide-items>Hide items<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg></button></div>';
-    box.classList.add("is-open");
-    syncPlanViewLabels(card);
+    var rowEnd = Math.min(items.length - 1, pos - (pos % cols) + cols - 1);
+    var anchor = items[rowEnd];
+    if (anchor.nextSibling !== panel) plansEl.insertBefore(panel, anchor.nextSibling);
+    panel.classList.add("is-row");
+  }
+
+  function revealPanel(card, idx) {
+    var item = planItemFor(card, idx);
+    var panel = panelFor(item);
+    if (!panel || panel.hidden) return;
+    var header = document.querySelector(".site-header");
+    var top = (header ? header.getBoundingClientRect().height : 0) + 12;
+    var bottom = window.innerHeight - 12;
+    var pr = panel.getBoundingClientRect();
+    var br = item.getBoundingClientRect();
+    var delta = 0;
+    if (pr.bottom > bottom) delta = pr.bottom - bottom;
+    if (br.top - delta < top) delta = Math.max(0, br.top - top);
+    if (delta < 2) return;
+    var reduce = false;
+    try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (err) {}
+    try { window.scrollBy({ top: delta, left: 0, behavior: reduce ? "auto" : "smooth" }); } catch (err) { window.scrollBy(0, delta); }
   }
 
   function syncPlanViewLabels(card) {
@@ -321,11 +386,14 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     var anyItems = planList.some(function (p) { return Array.isArray(p.items) && p.items.length; });
     var plans = planList.map(function (p, i) {
       var hasItems = Array.isArray(p.items) && p.items.length;
-      return '<button class="plan" type="button" aria-pressed="false" ' + (hasItems ? 'aria-expanded="false" aria-controls="contents-' + id + '" ' : '') + 'data-plan="' + i + '"><span class="plan-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><div class="plan-name">' + esc(p.name) + '</div>' +
+      var pid = "contents-" + id + "-" + i;
+      return '<div class="plan-item"><button class="plan" type="button" aria-pressed="false" ' + (hasItems ? 'aria-expanded="false" aria-controls="' + pid + '" ' : '') + 'data-plan="' + i + '"><span class="plan-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><div class="plan-name">' + esc(p.name) + '</div>' +
         '<div class="plan-price">' + esc(p.monthly) + unitHTML(g, p) + '</div>' +
         (p.total ? '<div class="plan-total">' + esc(p.total) + '</div>' : '') +
         (hasItems ? '<span class="plan-view">View items<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>' : '') +
-        '</button>';
+        '</button>' +
+        (hasItems ? '<div class="plan-items" id="' + pid + '" role="region" aria-label="What is in ' + esc(p.name) + '" hidden></div>' : '') +
+        '</div>';
     }).join("");
 
     var shareBtn = '<button class="share-btn" type="button" data-share="' + id + '" aria-live="polite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v13"/><path d="m16 6-4-4-4 4"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/></svg><span>Share</span></button>';
@@ -361,8 +429,8 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
         factsHTML(g) +
         (planList.length ? '<div class="block-title plans-title">' + esc(wordsFor(g).plansTitle) + ' <span class="plans-hint">' + planHint(g, anyItems) + '</span></div>' : '') +
         (planList.length ? '<div class="plans" role="group" aria-label="' + esc(wordsFor(g).plansLabel) + '">' + plans + '</div>' : '') +
-        contentsHTML(g, id) +
         (g.packagesNote ? '<p class="packages-note">' + esc(g.packagesNote) + '</p>' : '') +
+        howItWorksHTML(g) +
         photosHTML(g, id) +
         (g.terms && String(g.terms).trim() ? '<div class="details"><p class="detail-copy"><span class="detail-title">Terms</span> ' + esc(g.terms) + '</p></div>' : '') +
         reviewsHTML(g, id, isExample) +
@@ -1889,11 +1957,20 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
       var anyItems = g && groupPlans(g).some(function (p) { return Array.isArray(p.items) && p.items.length; });
       hint.textContent = sel ? "Selected: " + sel.name : planHint(g, anyItems);
     }
-    if (g) renderContents(card, g, wasOn ? null : Number(btn.getAttribute("data-plan")));
     card.querySelectorAll(".plan[data-plan]").forEach(function (b) {
       if (b.hasAttribute("aria-expanded")) b.setAttribute("aria-expanded", String(b.getAttribute("aria-pressed") === "true"));
     });
+    if (g) renderContents(card, g, wasOn ? null : Number(btn.getAttribute("data-plan")));
     syncPlanViewLabels(card);
+    if (!wasOn && btn.getAttribute("aria-expanded") === "true") revealPanel(card, Number(btn.getAttribute("data-plan")));
+  });
+
+  var plansResizeTimer = null;
+  window.addEventListener("resize", function () {
+    clearTimeout(plansResizeTimer);
+    plansResizeTimer = setTimeout(function () {
+      document.querySelectorAll(".listing[data-card-id]").forEach(function (card) { placeOpenPanel(card); });
+    }, 120);
   });
 
   /* Lightbox */
