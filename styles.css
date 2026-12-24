@@ -1506,7 +1506,7 @@ p.tracker-demo-links a::after{content:"";position:absolute;left:-4px;right:-4px;
 
 /* Organizer Tools: why it is free while we launch */
 .offer-dark .offer-price{margin-bottom:10px}
-.offer-launch{margin:0 0 22px;font-size:.9375rem;line-height:1.55;color:rgba(251,247,238,.86)}
+.offer-launch{margin:0 0 22px;font-size:.9375rem;line-height:1.55;color:rgba(251,247,238,.86);text-wrap:balance}
 .offer-dark .offer-price{text-wrap:balance}
 
 /* Organizer Tools: founding spots left */
@@ -1516,12 +1516,15 @@ p.tracker-demo-links a::after{content:"";position:absolute;left:-4px;right:-4px;
 .spots-fill{display:block;height:100%;border-radius:999px;background:#F8CF63}
 .spots[hidden]{display:none}
 
-/* Organizer Tools: coming soon (not live yet, so no ticks or markers) */
-.offer-dark .check-list{margin-bottom:18px}
-.coming-soon{margin:0 0 16px}
-.coming-soon-label{margin:0 0 6px;font-family:var(--display);font-weight:600;font-size:.8125rem;line-height:1.4;color:#B9D3C9}
-.coming-soon-list{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-.coming-soon-list li{font-size:.875rem;line-height:1.45;color:#B9D3C9}
-.coming-soon-note{margin:6px 0 0;font-size:.8125rem;line-height:1.45;color:#B9D3C9;text-wrap:balance}
-.coming-soon-note[hidden]{display:none}
-@media (max-width:374px){.coming-soon-list li{font-size:.8125rem;letter-spacing:-.01em}}
+/* Organizer Tools: included now, then Coming soon (same rows, softer clock icon because not live yet) */
+.offer-dark .spots{margin:-6px 0 24px}
+.offer-dark .offer-launch{margin-bottom:24px}
+.offer-dark .check-list{margin-bottom:0}
+.coming-soon{margin:24px 0 0;padding-top:24px;border-top:1px solid rgba(251,247,238,.14)}
+.coming-soon-label{margin:0 0 14px;font-family:var(--display);font-weight:700;font-size:.875rem;line-height:1.4;color:#B9D3C9}
+.coming-soon-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.coming-soon-list li{position:relative;padding-left:30px;font-size:.9375rem;color:#B9D3C9}
+.coming-soon-list li::before{content:"";position:absolute;left:0;top:3px;width:20px;height:20px;border-radius:50%;background:rgba(251,247,238,.06) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B9D3C9' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpolyline points='12 6 12 12 16 14'/%3E%3C/svg%3E") center/13px no-repeat}
+.offer-dark .offer-note{margin-top:24px;padding-top:20px;text-wrap:balance}
+@media (max-width:374px){.offer-dark{padding-left:16px;padding-right:16px}}
+@media (min-width:768px) and (max-width:899px){.offer-dark{padding-left:22px;padding-right:22px}}

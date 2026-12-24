@@ -1301,8 +1301,6 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
       if (h) h.textContent = "₦5,000 a month";
       if (l) l.textContent = "Payment list, receipts and page updates for your group.";
       card.hidden = true;
-      var soonNote = document.getElementById("tools-coming-note");
-      if (soonNote) soonNote.hidden = true;
       return;
     }
     document.getElementById("tools-spots-text").textContent = left + " of " + TOTAL + " founding spots left";
