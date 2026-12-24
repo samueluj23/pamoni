@@ -344,6 +344,7 @@ function priceShell(opts) {
     '<script src="' + root + 'analytics.js?v=' + v + '"><\/script>',
     '<meta charset="UTF-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
+    '<meta name="color-scheme" content="light">',
     "<title>" + esc(opts.title) + "</title>",
     '<meta name="description" content="' + esc(opts.desc) + '">',
     '<meta name="theme-color" content="#0B3B2E">',

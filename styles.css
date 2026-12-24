@@ -2,6 +2,7 @@
 @font-face{font-family:'Inter';font-style:normal;font-weight:400 600;font-display:swap;src:url('assets/inter-var.woff2') format('woff2')}
 
 :root{
+  color-scheme:light;
   --pine:#0B3B2E; --night:#06241C; --leaf:#14664A; --gold:#F2B632; --gold-hover:#E5A923;
   --cream:#FBF7EE; --sand:#F1EADB; --ink:#1B211E; --slate:#5E6761;
   --white:#FFFFFF; --line:rgba(11,59,46,.09); --line-strong:rgba(11,59,46,.16);
@@ -309,11 +310,10 @@ button,input,textarea{font:inherit;color:inherit}
 @media (min-width:768px){.footer-inner{grid-template-columns:1.2fr 1fr;align-items:start}}
 .site-footer .brand-name{color:var(--cream)}
 .footer-disclaimer{margin-top:16px;font-size:.875rem;max-width:46ch;color:#AFC4BB}
-.footer-nav{display:flex;flex-wrap:wrap;gap:4px 8px}
+.footer-nav{display:flex;flex-wrap:wrap;gap:0 28px}
 @media (min-width:768px){.footer-nav{justify-content:flex-end}}
-.footer-nav a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;color:#DCE7E2;text-decoration:none;font-size:.9375rem;border-radius:8px}
+.footer-nav a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;color:#DCE7E2;text-decoration:none;font-size:.9375rem;border-radius:8px}
 .footer-nav a:hover{color:var(--cream);background:rgba(251,247,238,.06)}
-.footer-x .icon{width:16px;height:16px;fill:currentColor;stroke:none}
 .footer-bottom{margin-top:32px;padding-top:20px;border-top:1px solid rgba(251,247,238,.1);font-size:.8125rem;color:#9FB5AC}
 .site-footer :focus-visible{outline-color:var(--gold)}
 
@@ -849,9 +849,6 @@ body.sheet-open{overflow:hidden}
 @media (min-width:712px){.single-group{padding-top:32px}}
 .listing-name:focus{outline:none}
 
-/* ---------- Icon and visual polish: Lucide strokes, WhatsApp mark, Verified seal, badges, card lift ---------- */
-.footer-x .icon{fill:currentColor;stroke:none}
-
 /* Official WhatsApp mark (filled) */
 .icon-wa{fill:currentColor!important;stroke:none!important}
 .cta-btn .icon-wa{width:19px;height:19px}
@@ -1318,7 +1315,12 @@ html:has(body.wa-bar-on){scroll-padding-bottom:calc(84px + env(safe-area-inset-b
 .legal-toc a{display:inline-flex;align-items:center;min-height:44px;padding-top:0;padding-bottom:0}
 .confirm-back{min-height:44px}
 
-.footer-nav a{min-width:44px;justify-content:center}
+/* Footer text links: no side padding, so the text lines up with the logo and the other footer text.
+   Short links (FAQ, Terms) still get a 44 px wide tap area from an invisible centred overlay. */
+.footer-nav a:not(.footer-social-link){position:relative;justify-content:flex-start}
+.footer-nav a:not(.footer-social-link)::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:max(100%,44px);transform:translateX(-50%)}
+/* Keep the email about 22 px from the Instagram icon now that the email link has no side padding. */
+.footer-contact>a[href^="mailto:"]{margin-left:10px}
 .crumbs a{min-width:44px;justify-content:center}
 
 /* ---------- Group pages: "More on Pamoni" list ---------- */
@@ -1539,4 +1541,6 @@ p.tracker-demo-links a::after{content:"";position:absolute;left:-4px;right:-4px;
 @media (max-width:767px){.footer-social{margin-left:-12px}}
 @media (prefers-reduced-motion:reduce){.footer-nav .footer-social-link{transition:none}}
 .footer-contact{display:inline-flex;align-items:center;gap:0}
+/* On phones the icons and email always get their own row under the footer links. */
+@media (max-width:767px){.footer-contact{flex-basis:100%}}
 @media (min-width:768px){.footer-contact{gap:4px}}

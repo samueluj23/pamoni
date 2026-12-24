@@ -1299,7 +1299,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
       var h = document.getElementById("tools-heading");
       var l = document.getElementById("tools-line");
       if (h) h.textContent = "₦5,000 a month";
-      if (l) l.textContent = "Payment list, receipts and page updates for your group.";
+      if (l) l.textContent = "Payment Tracker, receipts and page updates for your group.";
       card.hidden = true;
       return;
     }
