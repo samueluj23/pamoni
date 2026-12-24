@@ -14,6 +14,9 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
   }
 
   var LOGO = "assets/pamoni-pfp-1-together-p.svg";
+  /* Pamoni contact details, in one place so other features can reuse them */
+  var PAMONI_WHATSAPP = "2348036230712";
+  var PAMONI_EMAIL = "hello@usepamoni.com";
   var groups = Array.isArray(window.LIVE_GROUPS) ? window.LIVE_GROUPS : [];
   var example = window.EXAMPLE_GROUP || null;
   var categories = window.PAMONI_CATEGORIES || ["Food savings", "Bulk buying", "Group thrift", "Goal savings"];
@@ -866,10 +869,14 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     sheetState.group = g;
     sheetState.opener = opener || null;
     document.getElementById("claim-sheet-sub").textContent = groupLine(g);
+    var waPhotos = document.getElementById("claim-photo-wa");
     var mail = document.getElementById("claim-photo-mail");
+    var gn = String(g.name || "my group");
+    if (waPhotos) {
+      waPhotos.href = waLink(PAMONI_WHATSAPP) + "?text=" + encodeURIComponent("Hi Pamoni, here are new photos for " + gn + ". ");
+    }
     if (mail) {
-      var gn = String(g.name || "my group");
-      mail.href = "mailto:hello@usepamoni.com?subject=" + encodeURIComponent("New photos for " + gn) +
+      mail.href = "mailto:" + PAMONI_EMAIL + "?subject=" + encodeURIComponent("New photos for " + gn) +
         "&body=" + encodeURIComponent("Hi Pamoni, here are new photos for " + gn + ".\n\n(Attach the photos to this email before sending.)");
     }
     sheetEl.style.transform = "";
