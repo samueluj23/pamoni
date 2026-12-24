@@ -206,6 +206,60 @@ window.LIVE_GROUPS = [
     photos: [
       { src: "assets/groups/rewagold-sharing-1.jpg", alt: "Past sharing with rows of packed foodstuff parcels on yellow kegs in a compound" }
     ]
+  },
+  {
+    name: "Vee Foodstuffs",
+    slug: "vee-foodstuffs",
+    ogDescription: "Lagos foodstuff savings group. VEE 2027 Foodstuffs Contributions at \u20A64,000 weekly, with the full item list and nationwide delivery.",
+    tag: "Founding Group",
+    status: "Open",
+    open: true,
+    category: "Foodstuff savings",
+    city: "Lagos",
+    country: "Nigeria",
+    state: "Lagos",
+    coverage: "Nationwide",
+    location: "Lagos State",
+    facts: [
+      { label: "Starts", value: "3 January 2027" },
+      { label: "Last payment", value: "28 November 2027" },
+      { label: "Food delivery", value: "First week of December 2027" },
+      { label: "Payment", value: "\u20A64,000 weekly, Monday or Sunday" },
+      { label: "Delivery", value: "Nationwide" },
+      { label: "Plan", value: "VEE 2027 Foodstuffs Contributions" }
+    ],
+    dates: [
+      { label: "Starts", value: "3 Jan 2027" },
+      { label: "Last payment", value: "28 Nov 2027" },
+      { label: "Food delivery", value: "First week of Dec 2027" }
+    ],
+    updated: "2026-12-24",
+    plansTitle: "Package",
+    priceUnit: "weekly",
+    plans: [
+      { name: "Foodstuffs package", monthly: "\u20A64,000", items: [
+        "1 bag of rice", "1 carton of spaghetti", "5 litres groundnut oil", "1 carton of Indomie", "1 carton of tomato paste",
+        "Chicken flavour Maggi", "1 crate of eggs", "Milo and milk refill 400g", "Custard 400g", "Semo 5kg",
+        "Soft drinks", "Crayfish", "Live chicken", "Salt", "Sugar", "Red oil"
+      ] }
+    ],
+    defaultPlan: 0,
+    packagesNote: "Motto: Little Contributions, Greater Blessings. Tap the package to see what members get, or message Vee Foodstuffs on WhatsApp for full details.",
+    howItWorksTitle: "How it works",
+    howItWorks: [
+      { label: "Payment", text: "Pay \u20A64,000 weekly, on Monday or Sunday. Payment is by transfer only." },
+      { label: "Dates", text: "Contributions run from 3 January 2027 to 28 November 2027. Members get their foodstuffs in the first week of December 2027." },
+      { label: "Delivery", text: "Nationwide delivery." },
+      { label: "Refunds", text: "After payment starts, the money is non-refundable. There is no cash back, only foodstuffs." }
+    ],
+    whatsapp: "08137664214",
+    whatsappDisplay: "0813 766 4214",
+    whatsappText: "Hi Vee Foodstuffs, I found your group on Pamoni and would like to join.",
+    reviews: [],
+    photosTitle: "Flyer",
+    photos: [
+      { src: "assets/groups/vee-flyer.jpg", alt: "VEE 2027 Foodstuffs Contributions flyer with the \u20A64,000 weekly package and the list of items members get" }
+    ]
   }
 ];
 
@@ -261,47 +315,5 @@ window.PREVIEW_GROUPS = [
       { src: "assets/groups/honeypot-flyer.jpg", alt: "Honeypot Kitchen Yearly Food Contribution 2026/2027 flyer with the eight packages and their monthly prices" }
     ]
   },
-  {
-    name: "Vee Foodstuffs",
-    slug: "vee-foodstuffs",
-    preview: true,
-    ogDescription: "Preview page for Vee Foodstuffs, Lagos State. VEE 2027 Foodstuffs Contributions at \u20A64,000 weekly, with the full item list and nationwide delivery.",
-    tag: "Preview",
-    category: "Foodstuff savings",
-    city: "Lagos",
-    country: "Nigeria",
-    state: "Lagos",
-    coverage: "Nationwide",
-    location: "Lagos State",
-    facts: [
-      { label: "Plan", value: "VEE 2027 Foodstuffs Contributions" },
-      { label: "Payment", value: "Weekly, on Monday or Sunday" },
-      { label: "Delivery", value: "Nationwide" }
-    ],
-    plansTitle: "Package",
-    priceUnit: "weekly",
-    plans: [
-      { name: "Foodstuffs package", monthly: "\u20A64,000", items: [
-        "1 bag of rice", "1 carton of spaghetti", "5 litres groundnut oil", "1 carton of Indomie", "1 carton of tomato paste",
-        "Chicken flavour Maggi", "1 crate of eggs", "Milo and milk refill 400g", "Custard 400g", "Semo 5kg",
-        "Soft drinks", "Crayfish", "Live chicken", "Salt", "Sugar", "Red oil"
-      ] }
-    ],
-    defaultPlan: 0,
-    packagesNote: "Motto: Little Contributions, Greater Blessings. Tap the package to see what members get, or message Vee Foodstuffs on WhatsApp for full details.",
-    howItWorksTitle: "How it works",
-    howItWorks: [
-      { label: "Payment", text: "Pay \u20A64,000 weekly, on Monday or Sunday. Payment is by transfer only." },
-      { label: "Delivery", text: "Nationwide delivery." },
-      { label: "Refunds", text: "After payment starts, the money is non-refundable. There is no cash back, only foodstuffs." }
-    ],
-    whatsapp: "08137664214",
-    whatsappDisplay: "0813 766 4214",
-    whatsappText: "Hi Vee Foodstuffs, I found your group on Pamoni and would like to join.",
-    reviews: [],
-    photosTitle: "Flyer",
-    photos: [
-      { src: "assets/groups/vee-flyer.jpg", alt: "VEE 2027 Foodstuffs Contributions flyer with the \u20A64,000 weekly package and the list of items members get" }
-    ]
-  }
+
 ];

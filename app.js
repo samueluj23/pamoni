@@ -710,6 +710,8 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     if (low && low.monthly) stats.push('<div class="dc-stat"><span class="dc-stat-label">From</span><span class="dc-stat-value dc-price">' + esc(low.monthly) + (unitText(g, low).charAt(0) === "/" ? '<span class="dc-unit">' + esc(unitText(g, low)) + '</span>' : (unitText(g, low) ? '<span class="dc-unit"> ' + esc(unitText(g, low).trim()) + '</span>' : '')) + '</span></div>');
     if (plans.length) stats.push('<div class="dc-stat"><span class="dc-stat-label">' + esc(w.plansLabel) + '</span><span class="dc-stat-value">' + plans.length + '</span></div>');
     if (g.cycle) stats.push('<div class="dc-stat"><span class="dc-stat-label">' + esc((Array.isArray(g.facts) && g.facts[0] && g.facts[0].label) || w.facts[0][0]) + '</span><span class="dc-stat-value">' + esc(g.cycle) + '</span></div>');
+    var dates = Array.isArray(g.dates) ? g.dates.filter(function (d) { return d && d.label && d.value; }) : [];
+    var datesHTML = dates.length ? '<dl class="dc-dates">' + dates.map(function (d) { return '<div><dt>' + esc(d.label) + '</dt><dd>' + esc(d.value) + '</dd></div>'; }).join("") + '</dl>' : '';
     var meta = [];
     if (!g.example) meta.push('<button type="button" class="dc-checked verify-open" data-verify-open aria-haspopup="dialog" aria-label="Verified by Pamoni. See what Verified means">' + shield + '<span>Verified by Pamoni</span></button>');
     var done = Number(g.deliveriesDone);
@@ -732,6 +734,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
       '</div>' +
       (meta.length ? '<p class="dc-meta">' + meta.join("") + '</p>' : '') +
       (stats.length ? '<div class="dc-stats">' + stats.join("") + '</div>' : '') +
+      datesHTML +
       dirPhotosHTML(g, id) +
       '<div class="dc-actions">' +
         '<a class="dc-view" href="' + esc(groupHref(g)) + '">' + esc(wordsFor(g).viewLabel) + '<span class="sr-only"> for ' + esc(g.name) + '</span></a>' +
