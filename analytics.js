@@ -65,7 +65,15 @@
       t.setAttribute("role", "status");
       t.setAttribute("aria-live", "polite");
       t.textContent = msg;
-      t.style.cssText = "position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top, 0px));transform:translateX(-50%) translateY(8px);z-index:2147483000;max-width:calc(100vw - 32px);box-sizing:border-box;padding:10px 16px;border-radius:12px;background:#0B3B2E;color:#FBF7EE;font:500 14px/1.4 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;text-align:center;box-shadow:0 6px 20px rgba(11,59,46,.22);opacity:0;transition:opacity .2s ease,transform .2s ease;pointer-events:none";
+      /* Phones: top centre. Wider screens (over 860px, where the header shows its menu): bottom centre,
+         so the toast never covers the header or the Trust link. */
+      if (!document.getElementById("pamoni-owner-toast-style")) {
+        var st = document.createElement("style");
+        st.id = "pamoni-owner-toast-style";
+        st.textContent = "#pamoni-owner-toast{top:calc(16px + env(safe-area-inset-top, 0px))}@media (min-width:861px){#pamoni-owner-toast{top:auto;bottom:24px}}";
+        (document.head || document.documentElement).appendChild(st);
+      }
+      t.style.cssText = "position:fixed;left:50%;transform:translateX(-50%) translateY(8px);z-index:2147483000;max-width:calc(100vw - 32px);box-sizing:border-box;padding:10px 16px;border-radius:12px;background:#0B3B2E;color:#FBF7EE;font:500 14px/1.4 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;text-align:center;box-shadow:0 6px 20px rgba(11,59,46,.22);opacity:0;transition:opacity .2s ease,transform .2s ease;pointer-events:none";
       document.body.appendChild(t);
       requestAnimationFrame(function () { t.style.opacity = "1"; t.style.transform = "translateX(-50%) translateY(0)"; });
       setTimeout(function () {
