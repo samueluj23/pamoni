@@ -253,7 +253,7 @@ function groupPage(home, g, slug) {
   html = html.replace(/<h1 id="hero-title">([\s\S]*?)<\/h1>/, '<p class="hero-title-copy" id="hero-title">$1</p>');
 
   html = html.replace('<section class="single-group" id="single-group" aria-label="Group listing" hidden>', '<section class="single-group" id="single-group" aria-label="Group listing">');
-  var crumbHTML = '<nav class="crumbs group-crumbs" aria-label="Breadcrumb"><a href="../">Pamoni</a><span class="crumb-item"><span class="crumb-sep" aria-hidden="true"></span><a href="../#groups">Find sellers and groups</a></span><span class="crumb-item"><span class="crumb-sep" aria-hidden="true"></span><span aria-current="page">' + esc(g.name) + '</span></span></nav>';
+  var crumbHTML = '<nav class="crumbs group-crumbs" aria-label="Breadcrumb"><a href="../">Pamoni<span class="crumb-sep" aria-hidden="true"></span></a><a href="../#groups">Find sellers and groups<span class="crumb-sep" aria-hidden="true"></span></a><span class="crumb-item"><span aria-current="page">' + esc(g.name) + '</span></span></nav>';
   html = html.replace('<div class="single-group-inner">', '<div class="single-group-inner">\n      ' + crumbHTML);
   html = html.replace('<div class="single-group-card" id="single-group-card"></div>', '<div class="single-group-card" id="single-group-card">' + staticListing(g) + '</div>');
   var LUCIDE = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
