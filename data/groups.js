@@ -10,7 +10,7 @@
     tag: "Founding Group",
     status: "Open",            // Open, Filling fast, Waitlist or Closed
     open: true,
-    category: "Food savings",  // Food savings, Bulk buying, Group thrift or Goal savings
+    category: "Foodstuff savings",  // Foodstuff savings, Meat and cow sharing, Bulk buying, Market runners, Food marts and wholesalers, or Christmas and Easter hampers
     city: "Calabar",
     location: "Calabar, Cross River State",
     coverage: "Cross River State",
@@ -28,6 +28,16 @@
     verification: "Verified by Pamoni.",
     whatsapp: "08000000000",
     whatsappDisplay: "0800 000 0000",
+
+    // Optional, for categories that are not savings groups (market runners, food marts, hampers).
+    // "services" works like "plans". Use "price" instead of "monthly" and add "unit" when the price is not monthly.
+    // services: [
+    //   { name: "Market run", price: "\u20A62,000", unit: "per trip", items: ["What is included"] }
+    // ],
+    // deliveryAreas: "Ikeja, Ojodu and Berger",
+    // facts: [ { label: "Order days", value: "Mondays and Thursdays" }, { label: "Delivery areas", value: "Ikeja and Ojodu" } ],
+    // facts replaces the row of details (Cycle, Schedule and so on). Leave out any detail a group does not have and it is hidden.
+    // plansTitle, priceUnit, plansLabel, viewLabel and photosTitle change the headings if the category wording does not fit.
 
     // Optional. Group logo (not a personal photo). Leave out to show initials automatically.
     logo: "assets/groups/group-name-logo.jpg",
@@ -54,7 +64,7 @@
     coverage is "Single state", "Multiple states" (list every state in states) or "Nationwide".
     Outside Nigeria use country, city (city or region) and coverage.
 */
-window.PAMONI_CATEGORIES = ["Food savings", "Bulk buying", "Group thrift", "Goal savings"];
+window.PAMONI_CATEGORIES = ["Foodstuff savings", "Meat and cow sharing", "Bulk buying", "Market runners", "Food marts and wholesalers", "Christmas and Easter hampers"];
 window.PAMONI_CITIES = ["Lagos", "Abuja", "Port Harcourt", "Calabar", "Uyo", "Ibadan", "Enugu"];
 
 window.LIVE_GROUPS = [
@@ -65,7 +75,7 @@ window.LIVE_GROUPS = [
     tag: "Founding Group",
     status: "Open",
     open: true,
-    category: "Food savings",
+    category: "Foodstuff savings",
     city: "Calabar",
     country: "Nigeria",
     state: "Cross River",

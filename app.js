@@ -19,7 +19,59 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
   var PAMONI_EMAIL = "hello@usepamoni.com";
   var groups = Array.isArray(window.LIVE_GROUPS) ? window.LIVE_GROUPS : [];
   var example = window.EXAMPLE_GROUP || null;
-  var categories = window.PAMONI_CATEGORIES || ["Food savings", "Bulk buying", "Group thrift", "Goal savings"];
+  var categories = window.PAMONI_CATEGORIES || ["Foodstuff savings", "Meat and cow sharing", "Bulk buying", "Market runners", "Food marts and wholesalers", "Christmas and Easter hampers"];
+  /* Older category names map to the current ones */
+  var CAT_ALIASES = { "Food savings": "Foodstuff savings" };
+  function catOf(g) { var c = String((g && g.category) || "").trim(); return CAT_ALIASES[c] || c; }
+  /* Page wording per category, so pages for market runners, food marts and hamper Organizers do not read like a savings group.
+     A group can override any of these with its own field: facts, plansTitle, priceUnit, plansLabel, viewLabel, photosTitle, planWord. */
+  var CAT_WORDS = {
+    "Foodstuff savings": { facts: [["Cycle", "cycle"], ["Schedule", "schedule"], ["Distribution", "distribution"], ["Entry fee", "entry"]], plansTitle: "Monthly packages", priceUnit: "/mo", plansLabel: "Packages", viewLabel: "View packages", photosTitle: "Past delivery proof", planWord: "package", join: "joining" },
+    "Meat and cow sharing": { facts: [["Sharing", "cycle"], ["Payment", "schedule"], ["Delivery or pickup", "distribution"], ["Entry fee", "entry"]], plansTitle: "Sharing options", priceUnit: "", plansLabel: "Options", viewLabel: "View options", photosTitle: "Past sharing proof", planWord: "option", join: "joining" },
+    "Bulk buying": { facts: [["Order window", "cycle"], ["Payment", "schedule"], ["Delivery or pickup", "distribution"], ["Entry fee", "entry"]], plansTitle: "Bulk options", priceUnit: "", plansLabel: "Options", viewLabel: "View options", photosTitle: "Past order proof", planWord: "option", join: "joining" },
+    "Market runners": { facts: [["Order days", "cycle"], ["Delivery", "schedule"], ["Delivery areas", "distribution"], ["Service fee", "entry"]], plansTitle: "Services and prices", priceUnit: "", plansLabel: "Services", viewLabel: "View services", photosTitle: "Past market runs", planWord: "service", join: "using your service" },
+    "Food marts and wholesalers": { facts: [["Open", "cycle"], ["Orders", "schedule"], ["Delivery areas", "distribution"], ["Minimum order", "entry"]], plansTitle: "Products and prices", priceUnit: "", plansLabel: "Products", viewLabel: "View products", photosTitle: "Recent orders and stock", photosTitlePlain: true, planWord: "product", join: "ordering from you" },
+    "Christmas and Easter hampers": { facts: [["Order by", "cycle"], ["Delivery", "schedule"], ["Delivery or pickup", "distribution"], ["Deposit", "entry"]], plansTitle: "Hampers", priceUnit: "", plansLabel: "Hampers", viewLabel: "View hampers", photosTitle: "Past hampers", planWord: "hamper", join: "ordering a hamper" }
+  };
+  function wordsFor(g) {
+    var base = CAT_WORDS[catOf(g)] || CAT_WORDS["Foodstuff savings"];
+    var out = {};
+    Object.keys(base).forEach(function (k) { out[k] = base[k]; });
+    ["plansTitle", "priceUnit", "plansLabel", "viewLabel", "photosTitle", "planWord"].forEach(function (k) { if (g && g[k] != null) out[k] = String(g[k]); });
+    return out;
+  }
+  function unitHTML(g, p) {
+    var u = p && p.unit != null ? String(p.unit) : wordsFor(g).priceUnit;
+    if (!u) return "";
+    return u.charAt(0) === "/" ? '<span>' + esc(u) + '</span>' : ' <span class="price-unit">' + esc(u) + '</span>';
+  }
+  function unitText(g, p) {
+    var u = p && p.unit != null ? String(p.unit) : wordsFor(g).priceUnit;
+    if (!u) return "";
+    return u.charAt(0) === "/" ? u : " " + u;
+  }
+  function planHint(g, anyItems) {
+    var w = wordsFor(g).planWord || "plan";
+    return anyItems ? "Tap any " + w + " to view items" : "Tap " + (/^[aeiou]/i.test(w) ? "an " : "a ") + w + " to select it";
+  }
+  function factsHTML(g) {
+    var items = [];
+    if (Array.isArray(g.facts) && g.facts.length) {
+      g.facts.forEach(function (f) { if (f && f.label && f.value != null && String(f.value).trim()) items.push([String(f.label), String(f.value)]); });
+    } else {
+      var extra = { deliveryAreas: g.deliveryAreas };
+      wordsFor(g).facts.forEach(function (pair) {
+        var v = g[pair[1]];
+        if (pair[1] === "distribution" && !v && extra.deliveryAreas) v = extra.deliveryAreas;
+        if (v != null && String(v).trim()) items.push([pair[0], String(v)]);
+      });
+      if (g.deliveryAreas && !items.some(function (it) { return it[1] === String(g.deliveryAreas); })) items.push(["Delivery areas", String(g.deliveryAreas)]);
+    }
+    if (!items.length) return "";
+    return '<div class="info-strip" data-facts="' + items.length + '">' + items.map(function (it) {
+      return '<div class="info-item"><div class="info-label">' + esc(it[0]) + '</div><div class="info-value">' + esc(it[1]) + '</div></div>';
+    }).join("") + '</div>';
+  }
 
   function esc(v) {
     return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
@@ -59,10 +111,10 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
   function waMessage(g, plan) {
     if (g.whatsappText) {
       if (!plan) return g.whatsappText;
-      return String(g.whatsappText).replace(/\s+$/, "") + " I am interested in the " + plan.name + " package (" + plan.monthly + "/mo).";
+      return String(g.whatsappText).replace(/\s+$/, "") + " I am interested in the " + plan.name + " " + wordsFor(g).planWord + " (" + plan.monthly + unitText(g, plan) + ").";
     }
-    var msg = "Hello, I saw " + g.name + " on Pamoni and I'm interested in joining.";
-    if (plan) msg = "Hello, I saw " + g.name + " on Pamoni and I'm interested in the " + plan.name + " plan (" + plan.monthly + "/mo).";
+    var msg = "Hello, I saw " + g.name + " on Pamoni and I'm interested in " + wordsFor(g).join + ".";
+    if (plan) msg = "Hello, I saw " + g.name + " on Pamoni and I'm interested in the " + plan.name + " " + wordsFor(g).planWord + " (" + plan.monthly + unitText(g, plan) + ").";
     return msg;
   }
 
@@ -146,14 +198,14 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
   function photosHTML(g, id) {
     var photos = Array.isArray(g.photos) ? g.photos.filter(function (p) { return p && p.src; }) : [];
     if (!photos.length) return "";
-    return '<div class="photos"><div class="block-title">Past delivery proof</div><div class="photo-strip">' +
+    return '<div class="photos"><div class="block-title">' + esc(wordsFor(g).photosTitle) + '</div><div class="photo-strip">' +
       photos.map(function (p, i) {
         return '<button class="photo-thumb" type="button" data-card="' + id + '" data-photo="' + i + '" aria-label="View photo ' + (i + 1) + ' of ' + photos.length + (p.caption ? ": " + esc(p.caption) : "") + '">' +
           '<img src="' + esc(p.src) + '" alt="' + esc(p.alt || p.caption || g.name + " past delivery") + '" width="160" height="100" loading="lazy" decoding="async"></button>';
       }).join("") + '</div></div>';
   }
 
-  function groupPlans(g) { return g.plans || g.packages || []; }
+  function groupPlans(g) { return (g.plans || g.packages || g.services || []).filter(function (p) { return p && typeof p === "object"; }).map(function (p) { return p.monthly || !p.price ? p : Object.assign({}, p, { monthly: p.price }); }); }
 
   function groupSlug(g) {
     if (g && g.slug) return String(g.slug).trim().toLowerCase();
@@ -217,7 +269,7 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     if (g) renderContents(card, g, null);
     syncPlanViewLabels(card);
     var hint = card.querySelector(".plans-hint");
-    if (hint) hint.textContent = "Tap any plan to view items";
+    if (hint && g) hint.textContent = planHint(g, groupPlans(g).some(function (p) { return Array.isArray(p.items) && p.items.length; }));
     var wa = card.querySelector("[data-wa]");
     if (g && wa && g.whatsapp) wa.href = waLink(g.whatsapp) + "?text=" + encodeURIComponent(waMessage(g, null));
     var plansEl = card.querySelector(".plans");
@@ -259,8 +311,8 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     var plans = planList.map(function (p, i) {
       var hasItems = Array.isArray(p.items) && p.items.length;
       return '<button class="plan" type="button" aria-pressed="false" ' + (hasItems ? 'aria-expanded="false" aria-controls="contents-' + id + '" ' : '') + 'data-plan="' + i + '"><span class="plan-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><div class="plan-name">' + esc(p.name) + '</div>' +
-        '<div class="plan-price">' + esc(p.monthly) + '<span>/mo</span></div>' +
-        '<div class="plan-total">' + esc(p.total) + '</div>' +
+        '<div class="plan-price">' + esc(p.monthly) + unitHTML(g, p) + '</div>' +
+        (p.total ? '<div class="plan-total">' + esc(p.total) + '</div>' : '') +
         (hasItems ? '<span class="plan-view">View items<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>' : '') +
         '</button>';
     }).join("");
@@ -287,25 +339,20 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
       (isExample ? '<p class="listing-sample">Sample listing</p>' : '') +
       '<div class="listing-body">' +
         '<div class="listing-top"><span class="listing-tags"><span class="tag">' + esc(g.tag || "Founding Group") + '</span>' +
-        (g.category ? '<span class="cat-pill">' + esc(g.category) + '</span>' : '') +
+        (catOf(g) ? '<span class="cat-pill">' + esc(catOf(g)) + '</span>' : '') +
         '<a class="verified-link verified-badge" href="#trust">' + shield + '<span>Verified by Pamoni</span></a></span>' +
         '<span class="status ' + st.cls + '">' + esc(st.label) + '</span></div>' +
         '<div class="listing-id">' + avatarHTML(g) + '<div class="listing-id-text">' +
         '<h3 class="listing-name">' + esc(g.name) + '</h3>' +
         '<p class="listing-loc">' + esc(loc) + '</p>' +
         '</div></div>' +
-        '<div class="info-strip">' +
-          '<div class="info-item"><div class="info-label">Cycle</div><div class="info-value">' + esc(g.cycle) + '</div></div>' +
-          '<div class="info-item"><div class="info-label">Schedule</div><div class="info-value">' + esc(g.schedule) + '</div></div>' +
-          '<div class="info-item"><div class="info-label">Distribution</div><div class="info-value">' + esc(g.distribution) + '</div></div>' +
-          '<div class="info-item"><div class="info-label">Entry fee</div><div class="info-value">' + esc(g.entry) + '</div></div>' +
-        '</div>' +
-        '<div class="block-title plans-title">Monthly packages <span class="plans-hint">' + (anyItems ? "Tap any plan to view items" : "Tap a plan to select it") + '</span></div>' +
-        '<div class="plans" role="group" aria-label="Packages">' + plans + '</div>' +
+        factsHTML(g) +
+        (planList.length ? '<div class="block-title plans-title">' + esc(wordsFor(g).plansTitle) + ' <span class="plans-hint">' + planHint(g, anyItems) + '</span></div>' : '') +
+        (planList.length ? '<div class="plans" role="group" aria-label="' + esc(wordsFor(g).plansLabel) + '">' + plans + '</div>' : '') +
         contentsHTML(g, id) +
         (g.packagesNote ? '<p class="packages-note">' + esc(g.packagesNote) + '</p>' : '') +
         photosHTML(g, id) +
-        '<div class="details"><p class="detail-copy"><span class="detail-title">Terms</span> ' + esc(g.terms) + '</p></div>' +
+        (g.terms && String(g.terms).trim() ? '<div class="details"><p class="detail-copy"><span class="detail-title">Terms</span> ' + esc(g.terms) + '</p></div>' : '') +
         reviewsHTML(g, id, isExample) +
         '<div class="action-row">' + cta + shareBtn + '</div>' +
         '<p class="listing-foot">Payments go directly to the group.</p>' +
@@ -389,7 +436,7 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
   /* Category filter built only from categories that have at least one live group */
   function liveCategories() {
     var present = {};
-    groups.forEach(function (g) { if (g.category) present[String(g.category)] = true; });
+    groups.forEach(function (g) { if (catOf(g)) present[catOf(g)] = true; });
     var out = categories.filter(function (c) { return present[c]; });
     Object.keys(present).forEach(function (c) { if (out.indexOf(c) === -1) out.push(c); });
     return out;
@@ -408,10 +455,10 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
 
   function matches(g) {
     var cityOk = locationMatches(g, state.city);
-    var catOk = state.cat === "All" || g.category === state.cat;
+    var catOk = state.cat === "All" || catOf(g) === state.cat;
     var q = state.q.trim().toLowerCase();
     if (!q) return cityOk && catOk;
-    var hay = [g.name, g.city, g.location, g.deliveryCoverage, g.state, groupStates(g).join(" "), g.country, g.coverage, g.category].join(" ").toLowerCase();
+    var hay = [g.name, g.city, g.location, g.deliveryCoverage, g.state, groupStates(g).join(" "), g.country, g.coverage, catOf(g), g.deliveryAreas].join(" ").toLowerCase();
     return cityOk && catOk && hay.indexOf(q) !== -1;
   }
 
@@ -483,14 +530,15 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     var low = lowestPlan(g);
     var loc = g.location || g.city || "";
     var stats = [];
-    if (low && low.monthly) stats.push('<div class="dc-stat"><span class="dc-stat-label">From</span><span class="dc-stat-value dc-price">' + esc(low.monthly) + '<span class="dc-unit">/mo</span></span></div>');
-    if (plans.length) stats.push('<div class="dc-stat"><span class="dc-stat-label">Packages</span><span class="dc-stat-value">' + plans.length + '</span></div>');
-    if (g.cycle) stats.push('<div class="dc-stat"><span class="dc-stat-label">Cycle</span><span class="dc-stat-value">' + esc(g.cycle) + '</span></div>');
+    var w = wordsFor(g);
+    if (low && low.monthly) stats.push('<div class="dc-stat"><span class="dc-stat-label">From</span><span class="dc-stat-value dc-price">' + esc(low.monthly) + (unitText(g, low).charAt(0) === "/" ? '<span class="dc-unit">' + esc(unitText(g, low)) + '</span>' : (unitText(g, low) ? '<span class="dc-unit"> ' + esc(unitText(g, low).trim()) + '</span>' : '')) + '</span></div>');
+    if (plans.length) stats.push('<div class="dc-stat"><span class="dc-stat-label">' + esc(w.plansLabel) + '</span><span class="dc-stat-value">' + plans.length + '</span></div>');
+    if (g.cycle) stats.push('<div class="dc-stat"><span class="dc-stat-label">' + esc((Array.isArray(g.facts) && g.facts[0] && g.facts[0].label) || w.facts[0][0]) + '</span><span class="dc-stat-value">' + esc(g.cycle) + '</span></div>');
     var meta = [];
     if (!g.example) meta.push('<span class="dc-checked">' + shield + '<span>Verified by Pamoni</span></span>');
     var done = Number(g.deliveriesDone);
     if (!g.example && done >= 1) meta.push('<span class="dc-deliveries">' + done + (done === 1 ? " delivery done" : " deliveries done") + "</span>");
-    if (g.category) meta.push('<span class="dc-cat">' + esc(g.category) + '</span>');
+    if (catOf(g)) meta.push('<span class="dc-cat">' + esc(catOf(g)) + '</span>');
     var wa = g.whatsapp && !g.example
       ? '<a class="dc-wa" data-wa="' + id + '" href="' + esc(waLink(g.whatsapp) + "?text=" + encodeURIComponent(waMessage(g, null))) + '" target="_blank" rel="noopener" aria-label="Message ' + esc(g.name) + ' on WhatsApp">' + waIcon + '<span>WhatsApp</span></a>'
       : "";
@@ -506,7 +554,7 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
       (stats.length ? '<div class="dc-stats">' + stats.join("") + '</div>' : '') +
       dirPhotosHTML(g, id) +
       '<div class="dc-actions">' +
-        '<a class="dc-view" href="' + esc(groupHref(g)) + '" data-open-group="' + esc(slug) + '">View packages<span class="sr-only"> for ' + esc(g.name) + '</span></a>' +
+        '<a class="dc-view" href="' + esc(groupHref(g)) + '" data-open-group="' + esc(slug) + '">' + esc(wordsFor(g).viewLabel) + '<span class="sr-only"> for ' + esc(g.name) + '</span></a>' +
         wa +
       '</div>' +
     '</article>';
@@ -525,10 +573,20 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     } else {
       var where = (state.city === "All" ? "" : " in " + esc(state.city)) + (state.cat === "All" ? "" : " for " + esc(state.cat.toLowerCase()));
       var filtered = isFiltered();
-      var title = (state.q.trim() || state.cat !== "All") ? "No groups match these filters" : (state.city !== "All" ? "No groups in " + esc(state.city) + " yet" : "No groups listed yet");
+      var catOnly = state.cat !== "All" && state.city === "All" && !state.q.trim();
+      var catWords = {
+        "Foodstuff savings": "foodstuff savings groups",
+        "Meat and cow sharing": "meat and cow sharing groups",
+        "Bulk buying": "bulk buying groups",
+        "Market runners": "market runners",
+        "Food marts and wholesalers": "food marts or wholesalers",
+        "Christmas and Easter hampers": "Christmas and Easter hamper Organizers"
+      };
+      var title = catOnly ? "No " + esc(catWords[state.cat] || state.cat.toLowerCase()) + " listed yet"
+        : (state.q.trim() || state.cat !== "All") ? "No groups match these filters" : (state.city !== "All" ? "No groups in " + esc(state.city) + " yet" : "No groups listed yet");
       html = '<div class="empty"><h3>' + title + '</h3>' +
-        '<p>Be the first to list here.</p>' +
-        '<a class="btn btn-pine" href="#list-group">List your group</a></div>';
+        '<p>' + (catOnly ? "Run one? Get listed free and let new customers find you." : "Be the first to list here.") + '</p>' +
+        '<a class="btn btn-pine" href="#list-group" data-intent="founding" data-empty-cat="' + esc(state.cat) + '">List your group free</a></div>';
     }
     if (exampleShown) {
       html += '<div class="example-block">' + cardHTML(example, { lazy: true }) +
@@ -1326,6 +1384,12 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     var targetIntent = link.getAttribute("data-intent") || "founding";
     setRole("organizer");
     setIntent(targetIntent);
+    var emptyCat = link.getAttribute("data-empty-cat");
+    var catSel = document.getElementById("f-cat");
+    if (emptyCat && emptyCat !== "All" && catSel) {
+      var opt = Array.prototype.filter.call(catSel.options, function (o) { return o.value === emptyCat || o.text === emptyCat; })[0];
+      if (opt) catSel.value = opt.value || opt.text;
+    }
     if (confirmBox && !confirmBox.hidden) { confirmBox.hidden = true; form.hidden = false; }
   });
   if (switchMember) {
@@ -1493,6 +1557,7 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
         var oExtraRegions = oCov === "Multiple states" && !oNG ? val("f-extra-regions") : "";
         var city = oPlace ? oPlace + (oNG ? "" : ", " + oCountry) : oCountry;
         check("f-name", "e-name", "Enter your group or business name.", name.length > 1);
+        check("f-cat", "e-cat", "Choose the category that fits what you do.", val("f-cat").length > 0);
         if (orgLoc.isOther()) check("f-country-name", "e-country-name", "Enter your country.", oCountry.length > 1);
         if (oNG) check("f-state", "e-state", "Select your primary state.", oPlace.length > 0);
         else check("f-region", "e-region", "Enter your city or region.", oPlace.length > 1);
@@ -1799,7 +1864,7 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     if (hint) {
       var sel = !wasOn && g && groupPlans(g).length ? groupPlans(g)[Number(btn.getAttribute("data-plan"))] : null;
       var anyItems = g && groupPlans(g).some(function (p) { return Array.isArray(p.items) && p.items.length; });
-      hint.textContent = sel ? "Selected: " + sel.name : (anyItems ? "Tap any plan to view items" : "Tap a plan to select it");
+      hint.textContent = sel ? "Selected: " + sel.name : planHint(g, anyItems);
     }
     if (g) renderContents(card, g, wasOn ? null : Number(btn.getAttribute("data-plan")));
     card.querySelectorAll(".plan[data-plan]").forEach(function (b) {
