@@ -1577,3 +1577,10 @@ p.tracker-demo-links a::after{content:"";position:absolute;left:-4px;right:-4px;
 
 /* Narrow phones: the Live on Pamoni location links wrap onto two tidy lines instead of cutting a chip off */
 @media (max-width:379px){.hp-cities{flex-wrap:wrap;overflow:visible;row-gap:12px}}
+
+/* Narrow phones: in the Live on Pamoni mini cards the price and Verified, and the tag and place, wrap onto a new line instead of running past the card edge */
+@media (max-width:364px){
+  .hp-row-live .hp-side{flex-wrap:wrap;column-gap:8px;row-gap:0}
+  .hp-row-live .hp-side button.checked{margin-left:auto}
+  .hp-meta{flex-wrap:wrap;row-gap:6px}
+}
