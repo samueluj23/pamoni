@@ -498,7 +498,11 @@
     var oldShare = document.getElementById("pt-status-share");
     if (oldShare) oldShare.parentNode.removeChild(oldShare);
     var g = currentGroup();
-    if (!g) { setNoIndex(false); document.body.classList.remove("pt-organizer-mode"); return; }
+    if (!g) {
+      var pv = param("group").toLowerCase();
+      var isPreview = Array.isArray(window.PREVIEW_GROUPS) && window.PREVIEW_GROUPS.some(function (x) { return x && slugOf(x) === pv; }) && document.body.classList.contains("single-group-mode");
+      setNoIndex(isPreview); document.body.classList.remove("pt-organizer-mode"); return;
+    }
     var slug = slugOf(g);
     state.slug = slug;
     var listing = holder.querySelector(".listing");
