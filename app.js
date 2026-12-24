@@ -1,5 +1,5 @@
 var FORM_ENDPOINT = "https://api.web3forms.com/submit";
-var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
+var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
 (function () {
   "use strict";
 
@@ -2007,7 +2007,7 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
 /* Find me a group (members) and What Verified means sheets */
 (function () {
   var FORM_URL = "https://api.web3forms.com/submit";
-  var KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
+  var KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
   var PAMONI_WA = "2348036230712";
   function trackEvent(name, params) { if (typeof window.gtag === "function") { window.gtag("event", name, params || {}); } }
   function escHtml(v) {
