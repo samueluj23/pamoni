@@ -191,4 +191,91 @@ window.LIVE_GROUPS = [
   node scripts/build-group-pages.js
 */
 window.PREVIEW_GROUPS = [
+  {
+    name: "Honeypot Kitchen",
+    slug: "honeypot-kitchen",
+    preview: true,
+    ogDescription: "Preview page for Honeypot Kitchen, Apo Resettlement, Abuja. Yearly Food Contribution 2026/2027 with 8 packages from \u20A69,300 monthly.",
+    tag: "Preview",
+    category: "Foodstuff savings",
+    city: "Abuja",
+    country: "Nigeria",
+    state: "FCT",
+    coverage: "Single state",
+    states: ["FCT"],
+    location: "Apo Resettlement, Abuja",
+    facts: [
+      { label: "Plan", value: "Yearly Food Contribution 2026/2027" },
+      { label: "Payment", value: "Weekly, monthly or yearly" }
+    ],
+    plansTitle: "Packages",
+    priceUnit: "monthly",
+    plans: [
+      { name: "\u20A6300 package", monthly: "\u20A69,300" },
+      { name: "\u20A6500 package", monthly: "\u20A615,500" },
+      { name: "\u20A6550 package", monthly: "\u20A617,050" },
+      { name: "\u20A61,000 package", monthly: "\u20A631,000" },
+      { name: "\u20A62,000 package", monthly: "\u20A662,000" },
+      { name: "\u20A63,000 package", monthly: "\u20A693,000" },
+      { name: "\u20A64,000 package", monthly: "\u20A6124,000" },
+      { name: "\u20A65,000 package", monthly: "\u20A6155,000" }
+    ],
+    packagesNote: "Prices shown are monthly. The flyer shows rice 50kg, palm oil, vegetable oil, Indomie, spaghetti, tomato paste, Semovita, salt, beans, yam, plantain and chicken. Message Honeypot Kitchen on WhatsApp to ask what each package includes.",
+    howItWorksTitle: "How it works",
+    howItWorks: [
+      { label: "Payment", text: "Pay weekly, monthly or yearly." },
+      { label: "Collection", text: "Members receive their assigned food package at the end of the contribution cycle." }
+    ],
+    whatsapp: "08171498803",
+    whatsappDisplay: "0817 149 8803",
+    whatsappText: "Hi Honeypot Kitchen, I found your group on Pamoni and would like to join.",
+    reviews: [],
+    photosTitle: "Flyer",
+    photos: [
+      { src: "assets/groups/honeypot-flyer.jpg", alt: "Honeypot Kitchen Yearly Food Contribution 2026/2027 flyer with the eight packages and their monthly prices" }
+    ]
+  },
+  {
+    name: "Vee Foodstuffs",
+    slug: "vee-foodstuffs",
+    preview: true,
+    ogDescription: "Preview page for Vee Foodstuffs, Lagos State. VEE 2027 Foodstuffs Contributions at \u20A64,000 weekly, with the full item list and nationwide delivery.",
+    tag: "Preview",
+    category: "Foodstuff savings",
+    city: "Lagos",
+    country: "Nigeria",
+    state: "Lagos",
+    coverage: "Nationwide",
+    location: "Lagos State",
+    facts: [
+      { label: "Plan", value: "VEE 2027 Foodstuffs Contributions" },
+      { label: "Payment", value: "Weekly, on Monday or Sunday" },
+      { label: "Delivery", value: "Nationwide" }
+    ],
+    plansTitle: "Package",
+    priceUnit: "weekly",
+    plans: [
+      { name: "Foodstuffs package", monthly: "\u20A64,000", items: [
+        "1 bag of rice", "1 carton of spaghetti", "5 litres groundnut oil", "1 carton of Indomie", "1 carton of tomato paste",
+        "Chicken flavour Maggi", "1 crate of eggs", "Milo and milk refill 400g", "Custard 400g", "Semo 5kg",
+        "Soft drinks", "Crayfish", "Live chicken", "Salt", "Sugar", "Red oil"
+      ] }
+    ],
+    defaultPlan: 0,
+    packagesNote: "Motto: Little Contributions, Greater Blessings. Tap the package to see what members get, or message Vee Foodstuffs on WhatsApp for full details.",
+    howItWorksTitle: "How it works",
+    howItWorks: [
+      { label: "Payment", text: "Pay \u20A64,000 weekly, on Monday or Sunday. Payment is by transfer only." },
+      { label: "Delivery", text: "Nationwide delivery." },
+      { label: "Refunds", text: "After payment starts, the money is non-refundable. There is no cash back, only foodstuffs." }
+    ],
+    whatsapp: "08137664214",
+    whatsappDisplay: "0813 766 4214",
+    whatsappText: "Hi Vee Foodstuffs, I found your group on Pamoni and would like to join.",
+    reviews: [],
+    photosTitle: "Flyer",
+    photos: [
+      { src: "assets/groups/vee-flyer.jpg", alt: "VEE 2027 Foodstuffs Contributions flyer with the \u20A64,000 weekly package and the list of items members get" }
+    ]
+  }
 ];
