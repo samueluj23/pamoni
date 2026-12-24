@@ -91,7 +91,7 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
 
   /* Clean per-group link, e.g. https://usepamoni.com/mimi/ (built by scripts/build-group-pages.js) */
   function groupUrl(g) {
-    var slug = encodeURIComponent(groupSlug(g)) + "/";
+    var slug = encodeURIComponent(groupSlug(g));
     if (location.protocol !== "file:" && location.origin && location.origin !== "null") return location.origin + siteBasePath() + slug;
     return "https://usepamoni.com/" + slug;
   }
@@ -1501,7 +1501,7 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     track("group_share", shareParams);
     var url = !g.example && groupSlug(g) ? groupUrl(g) : (location.origin && location.origin !== "null" ? location.origin + location.pathname + "#groups" : "https://usepamoni.com/#groups");
     var title = g.example ? "Pamoni" : (g.name || "Pamoni");
-    var text = g.example ? "Find verified savings and bulk-buying groups by city on Pamoni." : g.name + " on Pamoni. See plans and terms upfront.";
+    var text = g.example ? "Find verified savings and bulk-buying groups by city on Pamoni." : g.name + " is Verified on Pamoni. See packages, prices and past deliveries here.";
     var label = btn.querySelector("span");
     function feedback(msg) {
       if (!label) return;

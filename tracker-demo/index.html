@@ -565,7 +565,7 @@ h1{margin-top:14px;font-size:clamp(1.625rem,5vw,2.25rem);font-weight:800;letter-
 
   function pageBase() {
     var p = location.pathname.replace(/index\.html?$/i, "");
-    if (p.charAt(p.length - 1) !== "/") p += "/";
+    if (p.length > 1 && p.charAt(p.length - 1) === "/") p = p.slice(0, -1);
     var o = location.protocol !== "file:" && location.origin && location.origin !== "null" ? location.origin : "https://usepamoni.com";
     return o + p;
   }

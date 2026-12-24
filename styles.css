@@ -1016,3 +1016,15 @@ body.sheet-open{overflow:hidden}
 .pt-copybox-title{font-family:var(--display);font-weight:700;color:var(--night);margin-bottom:10px}
 .pt-copybox textarea{width:100%;padding:10px 12px;border:1px solid var(--line-strong);border-radius:10px;background:var(--cream);font:inherit;font-size:.9375rem;resize:none}
 .pt-copybox .pt-btn{width:100%;margin-top:10px}
+
+/* Group page actions: Join full width, then Share link and Share to Status side by side */
+.action-row.has-status{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.action-row.has-status .cta-btn{grid-column:1 / -1;width:100%}
+.action-row.has-status .share-btn,.action-row.has-status .pt-status-btn{width:100%;justify-content:center;min-height:46px}
+.pt-status-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border:1px solid var(--line-strong);border-radius:10px;background:var(--white);color:var(--pine);font-size:.875rem;font-weight:600;cursor:pointer}
+.pt-status-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.pt-status-btn:hover{border-color:var(--leaf)}
+.action-row.has-status .pt-status-btn[aria-expanded="true"]{border-color:var(--leaf);background:var(--sand)}
+.pt-status-share{margin-top:10px}
+.pt-status-share:not(:has(.pt-status-panel:not([hidden]))){margin-top:0}
+.pt-status-title{font-size:1rem}

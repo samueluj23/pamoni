@@ -28,7 +28,7 @@
   function origin() {
     return location.protocol !== "file:" && location.origin && location.origin !== "null" ? location.origin : "https://usepamoni.com";
   }
-  function groupLink(slug) { return origin() + basePath() + encodeURIComponent(slug) + "/"; }
+  function groupLink(slug) { return origin() + basePath() + encodeURIComponent(slug); }
   function memberLink(slug, id) { return origin() + basePath() + "?group=" + encodeURIComponent(slug) + "&m=" + encodeURIComponent(id); }
   function waNumber(num) {
     var d = String(num || "").replace(/\D/g, "");
@@ -344,16 +344,16 @@
   /* ---------- Share to Status ---------- */
   function statusText(g, slug) {
     var low = lowestMonthly(g);
-    var lines = [g.name + (g.city ? ", " + g.city : "")];
-    lines.push("Verified by Pamoni" + (low ? ". Packages from " + naira(low) + " a month" : "") + ".");
-    lines.push("See packages, prices and past deliveries: " + groupLink(slug));
+    var lines = [g.name + (g.city ? " in " + g.city : "") + " is now Verified on Pamoni."];
+    if (low) lines.push("Packages start from " + naira(low) + " a month.");
+    lines.push("See packages, prices and past deliveries here: " + groupLink(slug));
     return lines.join("\n");
   }
   function statusShareHTML(g, slug) {
     return '<div class="pt-status-share" id="pt-status-share">' +
-      '<button class="pt-btn pt-btn-outline pt-btn-sm" type="button" data-pt-status="open" aria-expanded="false" aria-controls="pt-status-panel">' + I.image + "<span>Share to Status</span></button>" +
+      '<button class="pt-status-btn" type="button" data-pt-status="open" aria-expanded="false" aria-controls="pt-status-panel">' + I.image + "<span>Share to Status</span></button>" +
       '<div class="pt-status-panel" id="pt-status-panel" hidden>' +
-        '<p class="pt-status-title">Post your Verified page on WhatsApp Status</p>' +
+        '<p class="pt-status-title">Share on WhatsApp Status</p>' +
         '<div class="pt-status-body"><img class="pt-status-img" id="pt-status-img" alt="Status picture for ' + esc(g.name) + '" width="1080" height="1350" hidden>' +
         '<div class="pt-status-side"><pre class="pt-preview" id="pt-status-text">' + esc(statusText(g, slug)) + "</pre>" +
         '<div class="pt-actions pt-actions-stack">' +
@@ -361,7 +361,7 @@
           '<button class="pt-btn pt-btn-outline" type="button" data-pt-status="text">' + I.copy + "<span>Copy text and link</span></button>" +
           '<a class="pt-btn pt-btn-outline" id="pt-status-download" download="' + esc(slug) + '-pamoni-status.jpg" hidden>' + I.download + "<span>Save picture</span></a>" +
         "</div></div></div>" +
-        '<p class="pt-hint">Share the picture to your Status, then add the copied link as a caption or sticker so people can open your page.</p>' +
+        '<p class="pt-hint">Post the picture on your Status. Then copy the text and add the link, so people can tap through to your page.</p>' +
       "</div></div>";
   }
 
@@ -403,7 +403,7 @@
     var fontsReady = document.fonts && document.fonts.load ? Promise.all([
       document.fonts.load("800 72px 'Plus Jakarta Sans'"), document.fonts.load("600 40px 'Inter'"), document.fonts.load("700 36px 'Plus Jakarta Sans'")
     ]).catch(function () {}) : Promise.resolve();
-    return Promise.all([fontsReady, photoSrc ? loadImage(photoSrc) : Promise.resolve(null), loadImage(basePath() + "assets/pamoni-pfp-1-together-p.png")]).then(function (res) {
+    return Promise.all([fontsReady, photoSrc ? loadImage(photoSrc) : Promise.resolve(null), loadImage(basePath() + "assets/pamoni-pfp-1-together-p.svg")]).then(function (res) {
       var photo = res[1], logo = res[2];
       ctx.fillStyle = "#FBF7EE"; ctx.fillRect(0, 0, W, H);
       var photoH = 760;
@@ -413,17 +413,12 @@
       } else {
         ctx.fillStyle = "#0B3B2E"; ctx.fillRect(0, 0, W, photoH);
       }
-      // Brand chip over the photo
-      ctx.fillStyle = "#FBF7EE"; roundRect(ctx, 56, 56, 250, 84, 42); ctx.fill();
-      if (logo) { ctx.save(); roundRect(ctx, 70, 66, 64, 64, 14); ctx.clip(); ctx.drawImage(logo, 70, 66, 64, 64); ctx.restore(); }
-      ctx.fillStyle = "#06241C"; ctx.font = "800 44px 'Plus Jakarta Sans', sans-serif"; ctx.textBaseline = "middle";
-      ctx.fillText("Pamoni", 150, 100);
 
-      var footTop = H - 130;
+      var footTop = H - 150;
       ctx.textBaseline = "alphabetic";
       ctx.font = "800 72px 'Plus Jakarta Sans', sans-serif";
       var nameLines = wrapText(ctx, g.name, W - 112).slice(0, 2);
-      var place = [g.location || g.city, g.category].filter(Boolean).join(", ");
+      var place = g.location || g.city || "";
       var low = lowestMonthly(g);
       // Stack the text block so it always ends above the link bar
       var blockH = nameLines.length * 84 + (place ? 64 : 0) + 92 + (low ? 56 : 0);
@@ -453,14 +448,25 @@
         ctx.fillText(plansOf(g).length + " packages from " + naira(low) + " a month", 56, y);
       }
 
-      // Link bar at the bottom
-      ctx.fillStyle = "#0B3B2E"; ctx.fillRect(0, footTop, W, 130);
-      ctx.fillStyle = "#F8CF63"; ctx.font = "700 44px 'Plus Jakarta Sans', sans-serif";
+      // Bottom bar: Pamoni brand on the left, page link on the right
+      var barH = 150;
+      footTop = H - barH;
+      ctx.fillStyle = "#0B3B2E"; ctx.fillRect(0, footTop, W, barH);
+      var mark = 92, markX = 56, markY = footTop + (barH - mark) / 2;
+      if (logo) {
+        ctx.save(); roundRect(ctx, markX, markY, mark, mark, 22); ctx.clip();
+        ctx.drawImage(logo, markX, markY, mark, mark); ctx.restore();
+        ctx.strokeStyle = "rgba(251,247,238,.22)"; ctx.lineWidth = 2;
+        roundRect(ctx, markX + 1, markY + 1, mark - 2, mark - 2, 21); ctx.stroke();
+      }
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#FBF7EE"; ctx.font = "800 52px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText("Pamoni", markX + mark + 24, footTop + barH / 2 + 2);
       var link = groupLink(slug).replace(/^https?:\/\//, "");
-      ctx.fillText(link, 56, H - 52);
-      ctx.fillStyle = "#FBF7EE"; ctx.font = "600 34px 'Inter', sans-serif";
-      var tap = "See packages and prices";
-      ctx.fillText(tap, W - 56 - ctx.measureText(tap).width, H - 54);
+      ctx.fillStyle = "#F8CF63"; ctx.font = "700 44px 'Plus Jakarta Sans', sans-serif";
+      var linkW = ctx.measureText(link).width;
+      ctx.fillText(link, W - 56 - linkW, footTop + barH / 2 + 2);
+      ctx.textBaseline = "alphabetic";
       return canvas;
     });
   }
@@ -497,7 +503,8 @@
     state.slug = slug;
     var listing = holder.querySelector(".listing");
 
-    // Join this group: the existing WhatsApp button on the group page
+    // Join this group: the existing WhatsApp button on the group page.
+    // Layout: Join full width, then Share link and Share to Status side by side.
     if (listing && g.whatsapp && g.open !== false) {
       var cta = listing.querySelector(".action-row .cta-btn[data-wa]");
       if (cta) {
@@ -506,7 +513,19 @@
         cta.setAttribute("aria-label", "Join this group on WhatsApp");
       }
       var row = listing.querySelector(".action-row");
-      if (row && row.parentNode) row.parentNode.insertBefore(wrap(statusShareHTML(g, slug)), row.nextSibling);
+      if (row && row.parentNode) {
+        row.classList.add("has-status");
+        var shareBtn = row.querySelector(".share-btn[data-share]");
+        if (shareBtn) {
+          var sl = shareBtn.querySelector("span");
+          if (sl) sl.textContent = "Share link";
+          shareBtn.setAttribute("aria-label", "Share link to this page");
+        }
+        var block = wrap(statusShareHTML(g, slug));
+        var statusBtn = block.querySelector(".pt-status-btn");
+        if (statusBtn) row.appendChild(statusBtn);
+        row.parentNode.insertBefore(block, row.nextSibling);
+      }
     }
 
     var t = trackerFor(slug);
