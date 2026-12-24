@@ -1098,7 +1098,7 @@ body.sheet-open{overflow:hidden}
 .empty-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 
 .hp-row-live{grid-template-columns:minmax(0,1fr) auto}
-.hp-row-link{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;min-width:0;cursor:pointer}
+.hp-row-link{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;min-width:0;cursor:pointer;text-decoration:none;color:inherit}
 .hp-row-link:focus-visible{outline:3px solid var(--leaf);outline-offset:4px;border-radius:8px}
 @media (max-width:420px){.hp-row-link{grid-template-columns:36px minmax(0,1fr)}}
 .hp-side button.checked{margin:-4px 0}
@@ -1182,3 +1182,35 @@ body.preview-group-mode .single-group-note{display:none}
   .listing-detail .plan.has-weekly .plan-total{text-align:left}
 }
 .plan-total .alt-part{white-space:nowrap;display:inline-block}
+
+/* ---------- IS-29: photos near the top, compact rules, sticky WhatsApp bar ---------- */
+.listing-detail .info-strip + .photos{margin:-2px 0 18px}
+.listing-detail .photos .photo-thumb{width:132px}
+@media (max-width:420px){.listing-detail .photos .photo-thumb{width:112px}}
+.how-more[hidden]{display:none}
+.how-more .how-row:first-child{border-top:1px solid #EAE1CE}
+.how-toggle-row{border-top:1px solid #EAE1CE;padding:0 6px}
+.how-toggle{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;padding:8px 10px;border:0;background:transparent;color:var(--leaf);font-family:var(--display);font-weight:700;font-size:.875rem;cursor:pointer;border-radius:8px}
+.how-toggle:hover{color:var(--pine);background:rgba(11,59,46,.04)}
+.how-toggle svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s ease}
+.how-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+.how-toggle:focus-visible{outline:3px solid var(--leaf);outline-offset:-3px}
+
+/* Bigger tap areas for the claim link and the Verified badge, same look */
+.claim-link{position:relative}
+.claim-link::after{content:"";position:absolute;left:-10px;right:-10px;top:50%;height:44px;transform:translateY(-50%)}
+button.verified-badge::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:44px;transform:translateY(-50%)}
+
+/* Sticky WhatsApp bar, phones only */
+.wa-bar{position:fixed;left:0;right:0;bottom:0;z-index:45;background:var(--cream);border-top:1px solid var(--line-strong);box-shadow:0 -8px 24px -16px rgba(6,36,28,.35);padding:10px 16px calc(10px + env(safe-area-inset-bottom, 0px));transform:translateY(105%);transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+.wa-bar[hidden]{display:none}
+.wa-bar.is-shown{transform:translateY(0)}
+.wa-bar-inner{max-width:680px;margin:0 auto}
+.wa-bar .wa-bar-btn{display:flex;width:100%;min-height:48px;height:48px;padding:0 18px}
+.wa-bar .wa-bar-btn:focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
+body.wa-bar-on{padding-bottom:calc(76px + env(safe-area-inset-bottom, 0px))}
+@media (min-width:768px){.wa-bar{display:none!important}body.wa-bar-on{padding-bottom:0}}
+@media (prefers-reduced-motion:reduce){.wa-bar{transition:none}.how-toggle svg{transition:none}}
+html:has(body.wa-bar-on){scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom, 0px))}
+.dc-name a{position:relative}
+.dc-name a::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}

@@ -255,12 +255,26 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     return "https://usepamoni.com/" + slug;
   }
 
-  function howItWorksHTML(g) {
+  /* How it works: the rows people decide on (collection, fees, refunds) always show.
+     The rest sit behind a "See all rules" toggle. All text is kept. */
+  var HOW_KEY_LABELS = ["collection", "clearance fee", "collection fee", "fees", "refunds", "refund"];
+  function howItWorksHTML(g, id) {
     var list = Array.isArray(g.howItWorks) ? g.howItWorks.filter(function (x) { return x && x.text; }) : [];
     if (!list.length) return "";
-    return '<div class="how-works"><div class="block-title">' + esc(g.howItWorksTitle || "How it works") + '</div><dl class="how-list">' +
-      list.map(function (x) { return '<div class="how-row">' + (x.label ? '<dt>' + esc(x.label) + '</dt>' : '') + '<dd>' + esc(x.text) + '</dd></div>'; }).join("") +
-      '</dl></div>';
+    var keyOf = function (x) { return String(x.label || "").trim().toLowerCase(); };
+    var key = [], rest = [];
+    list.forEach(function (x) { (HOW_KEY_LABELS.indexOf(keyOf(x)) !== -1 ? key : rest).push(x); });
+    if (key.length < 2) { key = list; rest = []; }
+    var row = function (x, extra) { return '<div class="how-row' + (extra ? ' how-row-more' : '') + '">' + (x.label ? '<dt>' + esc(x.label) + '</dt>' : '') + '<dd>' + esc(x.text) + '</dd></div>'; };
+    var moreId = "how-more-" + id;
+    var html = '<div class="how-works"><div class="block-title">' + esc(g.howItWorksTitle || "How it works") + '</div><dl class="how-list">' +
+      key.map(function (x) { return row(x, false); }).join("");
+    if (rest.length) {
+      html += '<div class="how-more" id="' + moreId + '" hidden>' + rest.map(function (x) { return row(x, true); }).join("") + '</div>' +
+        '<div class="how-toggle-row"><button type="button" class="how-toggle" data-how-toggle aria-expanded="false" aria-controls="' + moreId + '">' +
+        '<span class="how-toggle-text">See all rules</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>';
+    }
+    return html + '</dl></div>';
   }
 
   function planItemFor(card, idx) {
@@ -444,11 +458,11 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
         '<p class="listing-loc">' + esc(loc) + '</p>' +
         '</div></div>' +
         factsHTML(g) +
+        photosHTML(g, id) +
         (planList.length ? '<div class="block-title plans-title">' + esc(wordsFor(g).plansTitle) + ' <span class="plans-hint">' + planHint(g, anyItems) + '</span></div>' : '') +
         (planList.length ? '<div class="plans" role="group" aria-label="' + esc(wordsFor(g).plansLabel) + '">' + plans + '</div>' : '') +
         (g.packagesNote ? '<p class="packages-note">' + esc(g.packagesNote) + '</p>' : '') +
-        howItWorksHTML(g) +
-        photosHTML(g, id) +
+        howItWorksHTML(g, id) +
         (g.terms && String(g.terms).trim() ? '<div class="details"><p class="detail-copy"><span class="detail-title">Terms</span> ' + esc(g.terms) + '</p></div>' : '') +
         reviewsHTML(g, id, isExample) +
         '<div class="action-row">' + cta + shareBtn + '</div>' +
@@ -774,33 +788,47 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     if (count && groups.length) count.textContent = groups.length + (groups.length === 1 ? " group open" : " groups open");
   }
 
-  /* Hero preview: featured group thumbnail from its first delivery photo, initials only if it has none */
-  function renderHeroThumb() {
-    var row = document.querySelector(".hp-rows .hp-row");
-    var g = groups[0];
-    if (!row || !g) return;
-    if (row.tagName === "A") {
-      row.setAttribute("href", groupHref(g));
-      row.setAttribute("data-open-group", groupSlug(g));
-    }
-    var cur = row.querySelector(".hp-avatar");
-    if (!cur) return;
+  /* Hero preview: one row per live group (up to 3), built from the same data as the directory.
+     The static row in index.html is the no-script fallback for the first group. */
+  var HP_SEAL = '<svg class="verified-seal" viewBox="0 0 24 24" aria-hidden="true"><path class="seal-shape" d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path class="seal-check" d="m9 12 2 2 4-4"/></svg>';
+  function heroPriceHTML(g) {
+    var low = lowestPlan(g);
+    if (!low || !low.monthly) return "";
+    var u = unitText(g, low);
+    return '<span class="hp-price">From ' + esc(low.monthly) + (u.charAt(0) === "/" ? '<span>' + esc(u) + '</span>' : (u ? '<span> ' + esc(u.trim()) + '</span>' : '')) + '</span>';
+  }
+  function heroRowHTML(g) {
+    var slug = groupSlug(g);
+    var st = statusInfo(g);
     var photos = Array.isArray(g.photos) ? g.photos.filter(function (p) { return p && p.src; }) : [];
-    var node;
-    if (photos.length) {
-      node = document.createElement("img");
-      node.className = "hp-avatar hp-avatar-photo";
-      node.src = photos[0].src;
-      node.alt = g.name + " past delivery";
-      node.width = 40; node.height = 40;
-      node.decoding = "async";
-    } else {
-      node = document.createElement("span");
-      node.className = "hp-avatar";
-      node.setAttribute("aria-hidden", "true");
-      node.textContent = initials(g.name);
-    }
-    cur.replaceWith(node);
+    var src = g.logo || (photos[0] && photos[0].src) || "";
+    var avatar = src
+      ? '<img class="hp-avatar hp-avatar-photo" src="' + esc(src) + '" alt="" width="40" height="40" decoding="async">'
+      : '<span class="hp-avatar" aria-hidden="true">' + esc(initials(g.name)) + '</span>';
+    var meta = (catOf(g) ? '<span class="cat-pill">' + esc(catOf(g)) + '</span>' : '') + (g.city ? '<span>' + esc(g.city) + '</span>' : '');
+    return '<div class="hp-row hp-row-live">' +
+      '<a class="hp-row-link" href="' + esc(groupHref(g)) + '" data-open-group="' + esc(slug) + '">' + avatar +
+      '<div class="hp-main"><div class="hp-line"><span class="hp-name">' + esc(g.name) + '</span><span class="status ' + st.cls + '">' + esc(st.label) + '</span></div>' +
+      (meta ? '<div class="hp-meta">' + meta + '</div>' : '') + '</div></a>' +
+      '<div class="hp-side">' + heroPriceHTML(g) +
+      '<button type="button" class="checked verify-open" data-verify-open aria-haspopup="dialog" aria-label="Verified. See what Verified means">' + HP_SEAL + 'Verified</button>' +
+      '</div></div>';
+  }
+  function renderHeroThumb() {
+    var rows = document.querySelector(".hp-rows");
+    if (!rows || !groups.length) return;
+    var live = groups.filter(function (g) { return g && !g.example; }).slice(0, 3);
+    if (!live.length) return;
+    rows.querySelectorAll(".hp-row-live").forEach(function (r) { r.parentNode.removeChild(r); });
+    var anchor = rows.querySelector(".hp-row");
+    live.forEach(function (g) {
+      var wrap = document.createElement("div");
+      wrap.innerHTML = heroRowHTML(g);
+      var node = wrap.firstChild;
+      if (anchor) rows.insertBefore(node, anchor); else rows.appendChild(node);
+    });
+    var hp = document.querySelector(".hp");
+    if (hp) hp.setAttribute("aria-label", "Live groups on Pamoni: " + live.map(function (g) { return g.name + (g.city ? " in " + g.city : ""); }).join(", ") + ", and open founding spots for new organizers.");
   }
 
   renderHeroLocations();
@@ -2089,6 +2117,154 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     }, { rootMargin: "-40% 0px -55% 0px" });
     Object.keys(map).forEach(function (k) { io.observe(document.getElementById(k)); });
   }
+  /* "See all rules" on group pages */
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest ? e.target.closest("[data-how-toggle]") : null;
+    if (!t) return;
+    var more = document.getElementById(t.getAttribute("aria-controls"));
+    if (!more) return;
+    var open = t.getAttribute("aria-expanded") === "true";
+    t.setAttribute("aria-expanded", String(!open));
+    more.hidden = open;
+    var txt = t.querySelector(".how-toggle-text");
+    if (txt) txt.textContent = open ? "See all rules" : "Show fewer rules";
+  });
+
+  /* Sticky WhatsApp bar on phones: shows once the group info has scrolled past,
+     hides again when the in-page WhatsApp and Share buttons are on screen or a sheet is open. */
+  (function () {
+    var mq = null;
+    try { mq = window.matchMedia("(max-width: 767px)"); } catch (err) {}
+    var siteHeaderEl = document.getElementById("site-header");
+    var bar = document.createElement("div");
+    bar.className = "wa-bar";
+    bar.id = "wa-bar";
+    bar.hidden = true;
+    bar.innerHTML = '<div class="wa-bar-inner"></div>';
+    document.body.appendChild(bar);
+    var inner = bar.querySelector(".wa-bar-inner");
+    var link = null, source = null, card = null, infoObs = null, ctaObs = null;
+    var pastInfo = false, ctaSeen = false, shown = false;
+
+    function overlayOpen() {
+      var b = document.body.classList;
+      if (b.contains("sheet-open") || b.contains("lb-open")) return true;
+      return !!document.getElementById("pt-copybox");
+    }
+    function syncLink() {
+      if (!link || !source) return;
+      var href = source.getAttribute("href");
+      if (href && link.getAttribute("href") !== href) link.setAttribute("href", href);
+      var label = (source.textContent || "").trim() || "Message on WhatsApp";
+      var texts = Array.prototype.filter.call(link.childNodes, function (n) { return n.nodeType === 3 && n.nodeValue.trim(); });
+      if (texts.length) { if (texts[0].nodeValue.trim() !== label) texts[0].nodeValue = label; }
+      else if (link.textContent.trim() !== label) link.appendChild(document.createTextNode(label));
+      var al = source.getAttribute("aria-label");
+      if (al) link.setAttribute("aria-label", al); else link.removeAttribute("aria-label");
+    }
+    function setShown(on) {
+      if (on === shown) return;
+      shown = on;
+      if (on) {
+        bar.hidden = false;
+        bar.removeAttribute("aria-hidden");
+        if (link) link.removeAttribute("tabindex");
+        requestAnimationFrame(function () { requestAnimationFrame(function () { if (shown) bar.classList.add("is-shown"); }); });
+      } else {
+        bar.classList.remove("is-shown");
+        bar.setAttribute("aria-hidden", "true");
+        if (link) link.setAttribute("tabindex", "-1");
+      }
+      document.body.classList.toggle("wa-bar-on", on);
+    }
+    function update() {
+      var small = !mq || mq.matches;
+      var on = !!card && small && pastInfo && !ctaSeen && !overlayOpen();
+      if (on) syncLink();
+      setShown(on);
+      if (!card) bar.hidden = true;
+    }
+    function setup() {
+      if (infoObs) { infoObs.disconnect(); infoObs = null; }
+      if (ctaObs) { ctaObs.disconnect(); ctaObs = null; }
+      pastInfo = false; ctaSeen = false;
+      card = null; source = null; link = null;
+      inner.innerHTML = "";
+      var single = document.body.classList.contains("single-group-mode");
+      var c = single && holderEl ? holderEl.querySelector(".listing-detail") : null;
+      var src = c ? c.querySelector(".action-row a.cta-btn[data-wa]") : null;
+      if (!c || !src || !("IntersectionObserver" in window)) { update(); return; }
+      card = c; source = src;
+      var a = src.cloneNode(true);
+      a.removeAttribute("data-wa");
+      a.removeAttribute("id");
+      a.setAttribute("data-wa-bar", "");
+      a.className = "cta-btn wa-bar-btn";
+      inner.appendChild(a);
+      link = a;
+      syncLink();
+      var info = card.querySelector(".info-strip") || card.querySelector(".listing-id") || card;
+      var headerH = siteHeaderEl ? Math.round(siteHeaderEl.getBoundingClientRect().height) : 0;
+      infoObs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          var rootTop = en.rootBounds ? en.rootBounds.top : 0;
+          pastInfo = !en.isIntersecting && en.boundingClientRect.bottom <= rootTop + 1;
+        });
+        update();
+      }, { rootMargin: "-" + headerH + "px 0px 0px 0px", threshold: 0 });
+      infoObs.observe(info);
+      var row = source.closest(".action-row") || source;
+      ctaObs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) { ctaSeen = en.isIntersecting; });
+        update();
+      }, { threshold: 0 });
+      ctaObs.observe(row);
+      update();
+    }
+    if (holderEl && "MutationObserver" in window) {
+      new MutationObserver(function () { setup(); }).observe(holderEl, { childList: true });
+    }
+    if ("MutationObserver" in window) {
+      new MutationObserver(function () { update(); }).observe(document.body, { attributes: true, attributeFilter: ["class"], childList: true });
+      /* The tracker script can rename the main button (for example "Join this group"), so keep the bar in step */
+      if (holderEl) new MutationObserver(function () { syncLink(); }).observe(holderEl, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["href", "aria-label"] });
+    }
+    document.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest(".plan[data-plan], [data-hide-items]")) setTimeout(syncLink, 0);
+    });
+    /* Analytics: the bar counts as a WhatsApp click, marked as coming from the sticky bar */
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest ? e.target.closest("a[data-wa-bar]") : null;
+      if (!a || !card) return;
+      var g = cardData[card.getAttribute("data-card-id")];
+      if (!g || g.example) return;
+      var plan = trackSelectedPlan(card, g);
+      var params = trackGroup(g);
+      params.package_name = plan ? String(plan.name || "") : "";
+      params.package_price = plan ? String(plan.monthly || "") : "";
+      params.view_mode = trackViewMode();
+      params.placement = "sticky_bar";
+      track("whatsapp_click", params);
+    }, true);
+    /* Keyboard users: if focus lands under the bar, scroll it into view above the bar */
+    document.addEventListener("focusin", function (e) {
+      if (!shown || bar.contains(e.target)) return;
+      var t = e.target;
+      setTimeout(function () {
+        if (!shown || !t.getBoundingClientRect) return;
+        var r = t.getBoundingClientRect();
+        var barTop = bar.getBoundingClientRect().top;
+        if (r.bottom > barTop - 8 && r.top < barTop + bar.offsetHeight) {
+          var delta = r.bottom - (barTop - 12);
+          try { window.scrollBy({ top: delta, left: 0, behavior: "instant" }); } catch (err) { window.scrollBy(0, delta); }
+        }
+      }, 0);
+    });
+    if (mq) { if (mq.addEventListener) mq.addEventListener("change", update); else if (mq.addListener) mq.addListener(update); }
+    window.addEventListener("resize", function () { update(); });
+    setup();
+  })();
+
 })();
 
 

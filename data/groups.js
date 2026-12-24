@@ -116,23 +116,12 @@ window.LIVE_GROUPS = [
       { src: "assets/mimi/mimi-haul-3.jpg", alt: "Past foodstuff bundle with groundnut oil, noodles, spaghetti, tomato mix, and salt" },
       { src: "assets/mimi/mimi-haul-4.jpg", alt: "Bulk foodstuff cartons and bags stacked for member distribution" }
     ]
-  }
-];
-
-/*
-  PREVIEW_GROUPS: Organizer pages waiting for the Organizer's approval.
-  They open only by their own link (for example https://usepamoni.com/rewagold/) and never appear in All groups,
-  the hero, search, filters or the location list. They show "Preview" instead of "Verified by Pamoni".
-  When the Organizer approves, move the object into LIVE_GROUPS above, remove "preview: true", and run
-  node scripts/build-group-pages.js
-*/
-window.PREVIEW_GROUPS = [
+  },
   {
     name: "Rewagold Food Hub",
     slug: "rewagold",
-    preview: true,
-    ogDescription: "Preview page for Rewagold Food Hub, Lokogoma, Abuja. 2027 foodstuff contribution packages with full item lists.",
-    tag: "Preview",
+    ogDescription: "Lokogoma, Abuja foodstuff contribution for 2027. Packages from \u20A6250 a day with full item lists and a past sharing photo.",
+    tag: "Founding Group",
     category: "Foodstuff savings",
     city: "Abuja",
     country: "Nigeria",
@@ -192,4 +181,14 @@ window.PREVIEW_GROUPS = [
       { src: "assets/groups/rewagold-sharing-1.jpg", alt: "Past sharing with rows of packed foodstuff parcels on yellow kegs in a compound" }
     ]
   }
+];
+
+/*
+  PREVIEW_GROUPS: Organizer pages waiting for the Organizer's approval.
+  They open only by their own link (for example https://usepamoni.com/rewagold/) and never appear in All groups,
+  the hero, search, filters or the location list. They show "Preview" instead of "Verified by Pamoni".
+  When the Organizer approves, move the object into LIVE_GROUPS above, remove "preview: true", and run
+  node scripts/build-group-pages.js
+*/
+window.PREVIEW_GROUPS = [
 ];
