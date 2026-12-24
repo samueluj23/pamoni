@@ -902,6 +902,13 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
       if (pr.right > rr.right - pad) row.scrollLeft += pr.right - (rr.right - pad);
       else if (pr.left < rr.left + 20) row.scrollLeft -= (rr.left + 20) - pr.left;
     }
+    /* Never leave a chip half cut at the left edge: scroll on until that chip is fully hidden */
+    var edge = row.getBoundingClientRect().left;
+    var kids = row.children;
+    for (var k = 0; k < kids.length; k++) {
+      var kr = kids[k].getBoundingClientRect();
+      if (kr.left < edge - 1 && kr.right > edge + 1) { row.scrollLeft += kr.right - edge; break; }
+    }
     /* Leave snapping off: proximity snap would pull the row back to a chip edge */
     if (!row.style.scrollSnapType && snap) row.style.scrollSnapType = snap;
   }

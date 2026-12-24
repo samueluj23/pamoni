@@ -764,8 +764,10 @@ body.sheet-open{overflow:hidden}
 /* Phones: "All locations" stays pinned at the left while the other locations scroll beside it */
 @media (max-width:767px){
   .chips-wrap.has-pinned{display:flex;align-items:center;gap:8px;margin-left:-20px;padding-left:20px}
-  .chips-wrap.has-pinned .chips{flex:1;min-width:0;margin-left:0;padding-left:0;scroll-padding-inline:0}
-  .chips-wrap.has-pinned .chips.is-scrolled{-webkit-mask-image:linear-gradient(to right,rgba(0,0,0,0) 4px,#000 30px);mask-image:linear-gradient(to right,rgba(0,0,0,0) 4px,#000 30px)}
+  .chips-wrap.has-pinned .chips{flex:1;min-width:0;margin-left:0;padding-left:0;padding-right:140px;scroll-padding-inline:0}
+  /* Solid cream cover over the pinned chip and the gap beside it, so chips scrolling past are hidden cleanly */
+  .chips-wrap.has-pinned .chips-pinned{position:relative;z-index:1;background:var(--cream)}
+  .chips-wrap.has-pinned .chips-pinned::after{content:"";position:absolute;top:-4px;bottom:-4px;left:-20px;right:-8px;background:var(--cream);z-index:-1}
 }
 @media (min-width:768px){.chips-pinned{display:contents}.chips-wrap.has-pinned{display:flex;flex-wrap:wrap;gap:8px}.chips-wrap.has-pinned .chips{display:contents}}
 @media (max-width:640px){
@@ -1572,3 +1574,6 @@ p.tracker-demo-links a::after{content:"";position:absolute;left:-4px;right:-4px;
 .closing-band :focus-visible{outline-color:var(--gold)}
 @media (max-width:639px){.closing-actions{flex-direction:column;align-self:stretch}.closing-actions .btn{width:100%}}
 @media (min-width:960px){.closing-band{padding:88px 0}}
+
+/* Narrow phones: the Live on Pamoni location links wrap onto two tidy lines instead of cutting a chip off */
+@media (max-width:379px){.hp-cities{flex-wrap:wrap;overflow:visible;row-gap:12px}}
