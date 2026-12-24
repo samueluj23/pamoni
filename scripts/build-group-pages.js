@@ -4,7 +4,7 @@
 
     /<slug>/index.html          one full page per group or seller (live and preview)
     /prices/index.html          prices by city
-    /prices/<city>/index.html   city price page (Lagos, Abuja, Port Harcourt)
+    /prices/<city>/index.html   city price page (Lagos, Abuja, Port Harcourt, Benin City, Calabar, Uyo)
     sitemap.xml                 live, indexable pages only
     robots.txt
 
@@ -490,7 +490,7 @@ function pricesHome() {
     '<p class="prices-intro">Food prices sent by sellers and market runners, with the date each price was updated and a WhatsApp link to the seller.</p>',
     cityLinkList("", "")
   ].join("\n    ");
-  return priceShell({ root: "../", path: "prices/", page: "all", title: "Food prices by city in Nigeria | Pamoni", desc: "Food prices in Lagos, Abuja and Port Harcourt, sent by sellers and market runners, with the seller's name and a WhatsApp link.", indexable: anyIndexable, body: body, ld: null });
+  return priceShell({ root: "../", path: "prices/", page: "all", title: "Food prices by city in Nigeria | Pamoni", desc: "Food prices in Lagos, Abuja, Port Harcourt, Benin City, Calabar and Uyo, sent by sellers and market runners, with the seller's name and a WhatsApp link.", indexable: anyIndexable, body: body, ld: null });
 }
 
 /* ---------------- Run ---------------- */

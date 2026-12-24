@@ -586,15 +586,22 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
   }
   function locationMatches(g, loc) {
     if (loc === "All") return true;
-    if (isNationwide(g)) return true;
-    if (loc === NATIONWIDE) return false;
+    if (loc === NATIONWIDE) return isNationwide(g);
     return groupLocations(g).indexOf(loc) !== -1;
   }
+  /* A nationwide group based somewhere else still delivers to the chosen state.
+     It is listed apart, under "Also delivers to <state>", so states do not look mixed. */
+  function deliversFromElsewhere(g, loc) {
+    if (loc === "All" || loc === NATIONWIDE) return false;
+    return isNationwide(g) && groupLocations(g).indexOf(loc) === -1;
+  }
+  function stateFilterOn() { return state.city !== "All" && state.city !== NATIONWIDE; }
 
   /* Directory */
   var state = { city: "All", cat: "All", q: "" };
   var catEl = document.getElementById("cat-filters");
   var chipsEl = document.getElementById("city-filters");
+  var pinnedEl = document.getElementById("city-pinned");
   var dirEl = document.getElementById("directory");
   var searchEl = document.getElementById("group-search");
 
@@ -602,11 +609,18 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     if (!chipsEl) return;
     var opts = locationOptions();
     if (state.city !== "All" && opts.indexOf(state.city) === -1) state.city = "All";
-    var all = ["All"].concat(opts);
-    chipsEl.innerHTML = all.map(function (c) {
+    function chipHTML(c) {
       var label = c === "All" ? "All locations" : c;
       return '<button class="chip" type="button" data-city="' + esc(c) + '" aria-pressed="' + (state.city === c) + '">' + esc(label) + '</button>';
-    }).join("");
+    }
+    if (pinnedEl) {
+      pinnedEl.innerHTML = chipHTML("All");
+      chipsEl.innerHTML = opts.map(chipHTML).join("");
+      var wrap = chipsEl.closest(".chips-wrap");
+      if (wrap) wrap.classList.add("has-pinned");
+    } else {
+      chipsEl.innerHTML = ["All"].concat(opts).map(chipHTML).join("");
+    }
   }
 
   /* Category filter built only from categories that have at least one live group */
@@ -630,7 +644,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
   }
 
   function matches(g) {
-    var cityOk = locationMatches(g, state.city);
+    var cityOk = locationMatches(g, state.city) || deliversFromElsewhere(g, state.city);
     var catOk = state.cat === "All" || catOf(g) === state.cat;
     var q = state.q.trim().toLowerCase();
     if (!q) return cityOk && catOk;
@@ -746,11 +760,21 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
   function renderDirectory() {
     if (!dirEl) return;
     var live = groups.filter(matches);
+    var alsoLive = [];
+    if (stateFilterOn()) {
+      alsoLive = live.filter(function (g) { return deliversFromElsewhere(g, state.city); });
+      live = live.filter(function (g) { return !deliversFromElsewhere(g, state.city); });
+    }
+    var shown = live.length + alsoLive.length;
     var html = "";
     var exampleShown = !groups.length && example && matches(example);
-    if (live.length) {
-      html = live.map(function (g) { return dirCardHTML(g); }).join("");
-      dirEl.classList.toggle("is-multi", live.length > 1);
+    var alsoHTML = alsoLive.length
+      ? '<p class="dir-also">' + "Also delivers to " + esc(state.city) + '</p>' +
+        alsoLive.map(function (g) { return dirCardHTML(g); }).join("")
+      : "";
+    if (shown) {
+      html = live.map(function (g) { return dirCardHTML(g); }).join("") + alsoHTML;
+      dirEl.classList.toggle("is-multi", shown > 1);
     } else if (!groups.length && exampleShown && !isFiltered()) {
       html = "";
     } else {
@@ -780,7 +804,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
       html += '<div class="example-block">' + cardHTML(example, { lazy: true }) +
         '</div>';
     }
-    if (isFiltered() && !live.length) {
+    if (isFiltered() && !shown) {
       html += '<div class="clear-row"><button class="btn btn-outline" type="button" id="clear-filters">Clear filters</button></div>';
     }
     dirEl.innerHTML = html;
@@ -807,14 +831,16 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
   }
 
   if (chipsEl) {
-    chipsEl.addEventListener("click", function (e) {
+    (chipsEl.closest(".chips-wrap") || chipsEl).addEventListener("click", function (e) {
       var b = e.target.closest(".chip");
       if (!b) return;
       state.city = b.getAttribute("data-city");
       renderChips();
       renderDirectory();
-      var again = chipsEl.querySelector('[data-city="' + CSS.escape(state.city) + '"]');
+      var wrap = chipsEl.closest(".chips-wrap") || chipsEl;
+      var again = wrap.querySelector('[data-city="' + CSS.escape(state.city) + '"]');
       if (again) again.focus({ preventScroll: true });
+      revealPressedChip(chipsEl);
     });
   }
   if (dirEl) {
@@ -823,8 +849,9 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
         state.city = "All"; state.cat = "All"; state.q = "";
         if (searchEl) searchEl.value = "";
         renderChips(); renderCatChips(); renderDirectory();
-        var first = chipsEl && chipsEl.querySelector(".chip");
+        var first = (pinnedEl && pinnedEl.querySelector(".chip")) || (chipsEl && chipsEl.querySelector(".chip"));
         if (first) first.focus({ preventScroll: true });
+        if (chipsEl) chipsEl.scrollLeft = 0;
       }
     });
   }
@@ -851,13 +878,54 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
   if (searchEl) {
     searchEl.addEventListener("input", function () { state.q = searchEl.value; renderDirectory(); });
   }
-  /* Hero preview: live locations only, using the same labels as the directory Location filter */
+  /* Scroll a chip row sideways so the pressed chip is fully visible (with room for the edge fade) */
+  if (chipsEl) {
+    var markScrolled = function () { chipsEl.classList.toggle("is-scrolled", chipsEl.scrollLeft > 2); };
+    chipsEl.addEventListener("scroll", markScrolled, { passive: true });
+    markScrolled();
+  }
+  function revealPressedChip(row) {
+    if (!row || row.scrollWidth <= row.clientWidth + 1) return;
+    if (pinnedEl && pinnedEl.querySelector('[aria-pressed="true"]')) {
+      var keep = row.style.scrollSnapType; row.style.scrollSnapType = "none"; row.scrollLeft = 0; if (keep) row.style.scrollSnapType = keep;
+      return;
+    }
+    var pressed = row.querySelector('[aria-pressed="true"]');
+    if (!pressed) return;
+    /* Snap points can pull the row back, so place it exactly with snapping off */
+    var snap = row.style.scrollSnapType;
+    row.style.scrollSnapType = "none";
+    if (pressed === row.firstElementChild) { row.scrollLeft = 0; }
+    else {
+      var rr = row.getBoundingClientRect(), pr = pressed.getBoundingClientRect();
+      var pad = 52;
+      if (pr.right > rr.right - pad) row.scrollLeft += pr.right - (rr.right - pad);
+      else if (pr.left < rr.left + 20) row.scrollLeft -= (rr.left + 20) - pr.left;
+    }
+    /* Leave snapping off: proximity snap would pull the row back to a chip edge */
+    if (!row.style.scrollSnapType && snap) row.style.scrollSnapType = snap;
+  }
+
+  /* Hero preview: live locations only, using the same labels as the directory Location filter.
+     Each one links to the directory with that location chosen. */
+  function heroLocHref(c) {
+    var href = "?loc=" + encodeURIComponent(c) + "#groups";
+    try {
+      var q = new URLSearchParams(location.search);
+      q.set("loc", c);
+      href = location.pathname + "?" + q.toString() + "#groups";
+    } catch (err) {}
+    return href;
+  }
+  function heroLocLabel(c) {
+    return c === NATIONWIDE ? "See sellers and groups that deliver nationwide" : "See sellers and groups in " + c;
+  }
   function renderHeroLocations() {
     var el = document.getElementById("hp-locations");
     if (!el) return;
     var opts = locationOptions();
     el.innerHTML = opts.map(function (c) {
-      return '<span class="hp-city is-on">' + esc(c) + '</span>';
+      return '<a class="hp-city" href="' + esc(heroLocHref(c)) + '" data-hp-loc="' + esc(c) + '" aria-label="' + esc(heroLocLabel(c)) + '">' + esc(c) + '</a>';
     }).join("");
     el.hidden = !opts.length;
     var count = document.querySelector(".hp-preview");
@@ -910,9 +978,58 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
   renderHeroLocations();
   renderHeroThumb();
   updateFilterVisibility();
+
+  function applyLocParam() {
+    var loc = "";
+    try { loc = new URLSearchParams(location.search).get("loc") || ""; } catch (err) { loc = ""; }
+    loc = loc.trim();
+    if (!loc || !chipsEl || locationOptions().indexOf(loc) === -1) return false;
+    var row = chipsEl.closest(".filter-row");
+    if (row && row.hidden) return false;
+    state.city = loc;
+    return true;
+  }
+  function scrollToGroups() {
+    var g = document.getElementById("groups");
+    if (!g) return;
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    g.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  }
+  applyLocParam();
   renderChips();
   renderCatChips();
   renderDirectory();
+  revealPressedChip(chipsEl);
+  window.addEventListener("load", function () { revealPressedChip(chipsEl); });
+
+  var hpLocEl = document.getElementById("hp-locations");
+  if (hpLocEl) {
+    hpLocEl.addEventListener("click", function (e) {
+      var a = e.target.closest("[data-hp-loc]");
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      var loc = a.getAttribute("data-hp-loc");
+      if (locationOptions().indexOf(loc) === -1) return;
+      e.preventDefault();
+      state.city = loc; state.cat = "All"; state.q = "";
+      if (searchEl) searchEl.value = "";
+      renderChips(); renderCatChips(); renderDirectory();
+      try { history.pushState(history.state, "", a.getAttribute("href")); } catch (err) {}
+      scrollToGroups();
+      revealPressedChip(chipsEl);
+      var h = document.getElementById("groups-title");
+      if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+    });
+  }
+  window.addEventListener("popstate", function () {
+    if (!chipsEl) return;
+    var before = state.city;
+    if (!applyLocParam()) {
+      var loc = "";
+      try { loc = new URLSearchParams(location.search).get("loc") || ""; } catch (err) {}
+      if (!loc) state.city = "All";
+    }
+    if (state.city !== before) { renderChips(); renderDirectory(); revealPressedChip(chipsEl); }
+  });
 
   /* Group pages: every group has its own page at /<slug>/ (built by scripts/build-group-pages.js).
      Old links like /?group=mimi are sent on to /mimi/, keeping the rest of the query (o=, m=, utm_...).
@@ -2691,7 +2808,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
       for (var i = 0; i < catSel.options.length; i++) { if (catSel.options[i].value === want) catSel.value = want; }
     }
     var stSel = document.getElementById("find-state");
-    var pressed = document.querySelector('#city-filters .chip[aria-pressed="true"]');
+    var pressed = document.querySelector('#city-filters-wrap .chip[aria-pressed="true"], #city-filters .chip[aria-pressed="true"]');
     var loc = pressed ? pressed.getAttribute("data-city") : "";
     if (stSel && loc && loc !== "All") {
       for (var j = 0; j < stSel.options.length; j++) { if (stSel.options[j].value === loc) stSel.value = loc; }

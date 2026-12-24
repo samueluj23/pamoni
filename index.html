@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <!-- Google Analytics 4 (Pamoni), loaded by analytics.js unless this browser is excluded -->
-<script src="analytics.js?v=20261224zg"></script>
+<script src="analytics.js?v=20261224zh"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
@@ -58,13 +58,13 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="styles.css?v=20261224zg">
-<script src="data/groups.js?v=20261224zg" defer></script>
-<script src="data/trackers.js?v=20261224zg" defer></script>
-<script src="data/prices.js?v=20261224zg" defer></script>
-<script src="prices-view.js?v=20261224zg" defer></script>
-<script src="app.js?v=20261224zg" defer></script>
-<script src="tracker.js?v=20261224zg" defer></script>
+<link rel="stylesheet" href="styles.css?v=20261224zh">
+<script src="data/groups.js?v=20261224zh" defer></script>
+<script src="data/trackers.js?v=20261224zh" defer></script>
+<script src="data/prices.js?v=20261224zh" defer></script>
+<script src="prices-view.js?v=20261224zh" defer></script>
+<script src="app.js?v=20261224zh" defer></script>
+<script src="tracker.js?v=20261224zh" defer></script>
 </head>
 <body id="top">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -127,7 +127,7 @@
             <span class="hp-preview">1 group open</span>
           </div>
           <div class="hp-cities" id="hp-locations">
-            <span class="hp-city is-on">Cross River</span>
+            <a class="hp-city" href="?loc=Cross%20River#groups" data-hp-loc="Cross River" aria-label="See sellers and groups in Cross River">Cross River</a>
           </div>
           <div class="hp-rows">
             <div class="hp-row hp-row-live">
@@ -186,8 +186,9 @@
       <div class="filters">
         <div class="filter-row">
           <span class="filter-label" id="city-label">Location</span>
-          <div class="chips-wrap">
-            <div class="chips" id="city-filters" role="group" aria-labelledby="city-label"></div>
+          <div class="chips-wrap" id="city-filters-wrap" role="group" aria-labelledby="city-label">
+            <div class="chips-pinned" id="city-pinned"></div>
+            <div class="chips" id="city-filters"></div>
           </div>
         </div>
         <label class="search">

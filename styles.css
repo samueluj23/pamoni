@@ -751,7 +751,23 @@ body.sheet-open{overflow:hidden}
 /* ---------- Hero preview: real delivery thumbnail, live locations, tighter mobile first screen ---------- */
 .hp-avatar-photo{display:block;object-fit:cover;object-position:50% 68%;background:var(--sand);border:1px solid var(--line);flex:none}
 .hp-cities[hidden]{display:none}
-.hp-cities .hp-city{cursor:default}
+/* Hero location links: neutral outline chips, none looks selected; 44px tap area without taller chips */
+.hp-cities{padding-top:6px;padding-bottom:6px;margin-top:-6px;margin-bottom:10px}
+@media (max-width:767px){.hp-cities{padding-top:6px;padding-bottom:6px}}
+.hp-cities .hp-city{position:relative;display:inline-flex;align-items:center;cursor:pointer;text-decoration:none;color:var(--ink);background:var(--white);transition:background-color .15s,border-color .15s}
+.hp-cities .hp-city::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:44px;transform:translateY(-50%)}
+.hp-cities .hp-city:hover{background:var(--sand);border-color:rgba(11,59,46,.32)}
+.hp-cities .hp-city:active{background:var(--sand)}
+.hp-cities .hp-city:focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
+.dir-also{grid-column:1/-1;margin:4px 0 -8px;font-size:.875rem;font-weight:500;color:var(--slate)}
+#groups-title:focus{outline:none}
+/* Phones: "All locations" stays pinned at the left while the other locations scroll beside it */
+@media (max-width:767px){
+  .chips-wrap.has-pinned{display:flex;align-items:center;gap:8px;margin-left:-20px;padding-left:20px}
+  .chips-wrap.has-pinned .chips{flex:1;min-width:0;margin-left:0;padding-left:0;scroll-padding-inline:0}
+  .chips-wrap.has-pinned .chips.is-scrolled{-webkit-mask-image:linear-gradient(to right,rgba(0,0,0,0) 4px,#000 30px);mask-image:linear-gradient(to right,rgba(0,0,0,0) 4px,#000 30px)}
+}
+@media (min-width:768px){.chips-pinned{display:contents}.chips-wrap.has-pinned{display:flex;flex-wrap:wrap;gap:8px}.chips-wrap.has-pinned .chips{display:contents}}
 @media (max-width:640px){
   .hero{padding-top:32px}
   .hero .eyebrow{margin-bottom:12px}

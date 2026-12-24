@@ -23,7 +23,7 @@ Group pages are copies of `index.html`, so rebuild after editing the home page t
 
 1. Copy one example line from the comment at the top of the file and paste it inside `prices: [ ]`. Remove the `//` at the start.
 2. Fill in the fields:
-   - `city`: `"lagos"`, `"abuja"` or `"port-harcourt"`
+   - `city`: `"lagos"`, `"abuja"`, `"port-harcourt"`, `"benin-city"`, `"calabar"` or `"uyo"`
    - `item`: for example `"Tomatoes"`, `"Rice"`
    - `unit`: how it is sold, for example `"basket"`, `"50kg bag"`, `"paint bucket"`
    - `market`: optional, for example `"Mile 12"`

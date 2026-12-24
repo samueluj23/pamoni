@@ -1,6 +1,7 @@
 /*
   Pamoni food prices, one line per price. Used by the city price pages (/prices/lagos/,
-  /prices/abuja/, /prices/port-harcourt/), the prices page (/prices/) and the home page block.
+  /prices/abuja/, /prices/port-harcourt/, /prices/benin-city/, /prices/calabar/, /prices/uyo/),
+  the prices page (/prices/) and the home page block.
 
   HOW TO ADD TODAY'S PRICES (takes a minute)
   1. Copy one of the example lines in the comment below, paste it inside "prices: [ ]",
@@ -16,7 +17,7 @@
 
   Fields
     updateEvery  how often sellers in that city send prices, shown on the city page
-    city      "lagos", "abuja" or "port-harcourt" (see cities below)
+    city      "lagos", "abuja", "port-harcourt", "benin-city", "calabar" or "uyo" (see cities below)
     item      what is sold, for example "Tomatoes", "Rice", "Chicken"
     unit      how it is sold, for example "basket", "50kg bag", "paint bucket", "kg"
     market    optional. Where the price is from, for example "Mile 12"
@@ -40,7 +41,10 @@ window.PAMONI_PRICES = {
   cities: [
     { slug: "lagos", name: "Lagos", state: "Lagos", updateEvery: "each morning" },
     { slug: "abuja", name: "Abuja", state: "FCT", updateEvery: "once a week" },
-    { slug: "port-harcourt", name: "Port Harcourt", state: "Rivers", updateEvery: "once a week" }
+    { slug: "port-harcourt", name: "Port Harcourt", state: "Rivers", updateEvery: "once a week" },
+    { slug: "benin-city", name: "Benin City", state: "Edo", updateEvery: "once a week" },
+    { slug: "calabar", name: "Calabar", state: "Cross River", updateEvery: "once a week" },
+    { slug: "uyo", name: "Uyo", state: "Akwa Ibom", updateEvery: "once a week" }
   ],
   staleDays: 7,
   minSellersToIndex: 3,
