@@ -142,8 +142,12 @@ function page(g, slug) {
   lines.push('<meta name="twitter:title" content="' + esc(title) + '">');
   lines.push('<meta name="twitter:description" content="' + esc(desc) + '">');
   lines.push('<meta name="twitter:image" content="' + esc(img) + '">');
+  lines.push('<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">');
+  lines.push('<link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">');
   lines.push('<link rel="icon" href="../assets/favicon.png" type="image/png" sizes="64x64">');
-  lines.push('<link rel="apple-touch-icon" href="../assets/favicon-180.png">');
+  lines.push('<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" sizes="180x180">');
+  lines.push('<link rel="manifest" href="../site.webmanifest">');
+  lines.push('<meta name="apple-mobile-web-app-title" content="Pamoni">');
   lines.push('<meta http-equiv="refresh" content="0;url=' + esc(target) + '">');
   lines.push("<script>window.location.replace(" + JSON.stringify(target) + ");</script>");
   lines.push("<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#FBF7EE;color:#1B211E;font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;text-align:center;padding:24px}a{color:#14664A;font-weight:600}</style>");
