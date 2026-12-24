@@ -1293,6 +1293,8 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     }).length;
     var left = Math.max(0, TOTAL - live);
     var taken = TOTAL - left;
+    var cta = document.getElementById("tools-cta");
+    if (cta) cta.textContent = left === 0 ? "Get started" : "Claim a founding spot";
     if (left === 0) {
       var h = document.getElementById("tools-heading");
       var l = document.getElementById("tools-line");
