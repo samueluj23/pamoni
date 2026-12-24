@@ -1528,3 +1528,15 @@ p.tracker-demo-links a::after{content:"";position:absolute;left:-4px;right:-4px;
 .offer-dark .offer-note{margin-top:24px;padding-top:20px;text-wrap:balance}
 @media (max-width:374px){.offer-dark{padding-left:16px;padding-right:16px}}
 @media (min-width:768px) and (max-width:899px){.offer-dark{padding-left:22px;padding-right:22px}}
+
+/* ---------- Footer social icons: X and Instagram, icon only ---------- */
+.footer-social{display:inline-flex;align-items:center;gap:0}
+.footer-nav .footer-social-link{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;min-width:44px;height:44px;padding:0;color:#DCE7E2;border-radius:8px;transition:color .15s ease,background-color .15s ease}
+.footer-nav .footer-social-link::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:44px;transform:translateX(-50%)}
+.footer-nav .footer-social-link svg{display:block;width:20px;height:20px;fill:currentColor;stroke:none}
+.footer-nav .footer-social-link:hover{color:var(--cream);background:rgba(251,247,238,.08)}
+.footer-nav .footer-social-link:focus-visible{outline:3px solid var(--gold);outline-offset:0}
+@media (max-width:767px){.footer-social{margin-left:-12px}}
+@media (prefers-reduced-motion:reduce){.footer-nav .footer-social-link{transition:none}}
+.footer-contact{display:inline-flex;align-items:center;gap:0}
+@media (min-width:768px){.footer-contact{gap:4px}}
