@@ -17,19 +17,28 @@
     if (g && g.slug) return String(g.slug).trim().toLowerCase();
     return String((g && g.name) || "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   }
+  /* The group whose own page this is (/mimi/ sets data-page-group="mimi"). Old links use ?group=. */
+  var PAGE_GROUP = (document.body.getAttribute("data-page-group") || "").trim().toLowerCase();
+  var ROOT = document.body.getAttribute("data-root") || "";
   function param(name) {
-    try { return (new URLSearchParams(location.search).get(name) || "").trim(); } catch (e) { return ""; }
+    var v = "";
+    try { v = (new URLSearchParams(location.search).get(name) || "").trim(); } catch (e) { v = ""; }
+    if (name === "group" && !v) v = PAGE_GROUP;
+    return v;
   }
+  /* Path of the site root, also when this page sits in /mimi/ */
   function basePath() {
     var p = (location.pathname || "/").replace(/index\.html?$/i, "");
     if (p.charAt(p.length - 1) !== "/") p = p.slice(0, p.lastIndexOf("/") + 1);
+    var up = (ROOT.match(/\.\.\//g) || []).length;
+    for (var i = 0; i < up; i++) p = p.replace(/[^\/]*\/$/, "");
     return p;
   }
   function origin() {
     return location.protocol !== "file:" && location.origin && location.origin !== "null" ? location.origin : "https://usepamoni.com";
   }
-  function groupLink(slug) { return origin() + basePath() + encodeURIComponent(slug); }
-  function memberLink(slug, id) { return origin() + basePath() + "?group=" + encodeURIComponent(slug) + "&m=" + encodeURIComponent(id); }
+  function groupLink(slug) { return origin() + basePath() + encodeURIComponent(slug) + "/"; }
+  function memberLink(slug, id) { return origin() + basePath() + encodeURIComponent(slug) + "/?m=" + encodeURIComponent(id); }
   function waNumber(num) {
     var d = String(num || "").replace(/\D/g, "");
     if (d.charAt(0) === "0") d = "234" + d.slice(1);
@@ -400,6 +409,7 @@
     var ctx = canvas.getContext("2d");
     var photos = Array.isArray(g.photos) ? g.photos.filter(function (p) { return p && p.src; }) : [];
     var photoSrc = g.logo || (photos[0] && photos[0].src) || "";
+    if (photoSrc && !/^(https?:|data:|\/)/.test(photoSrc)) photoSrc = ROOT + photoSrc;
     var fontsReady = document.fonts && document.fonts.load ? Promise.all([
       document.fonts.load("800 72px 'Plus Jakarta Sans'"), document.fonts.load("600 40px 'Inter'"), document.fonts.load("700 36px 'Plus Jakarta Sans'")
     ]).catch(function () {}) : Promise.resolve();

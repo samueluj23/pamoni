@@ -1,18 +1,25 @@
 #!/usr/bin/env node
 /*
-  Builds one static page per live group: /<slug>/index.html
+  Builds the Pamoni pages that come from data:
 
-  Each page carries that group's own Open Graph and Twitter Card tags, so a link
-  like https://usepamoni.com/mimi/ shows the group's name, plans and
-  photo when it is pasted on WhatsApp. People who open the link are sent straight
-  to the focused group page at ../?group=<slug>.
+    /<slug>/index.html          one full page per group or seller (live and preview)
+    /prices/index.html          prices by city
+    /prices/<city>/index.html   city price page (Lagos, Abuja, Port Harcourt)
+    sitemap.xml                 live, indexable pages only
+    robots.txt
 
-  Run after adding or editing a live group in data/groups.js:
+  Run after adding or editing data/groups.js or data/prices.js:
     node scripts/build-group-pages.js
+
+  Group pages are copies of index.html with the paths moved up one folder (../), the
+  group's own title, description, share image and canonical, and the group's details
+  written into the HTML so search engines and link previews see them without scripts.
+  app.js then draws the interactive listing on top.
 
   Optional per-group fields in data/groups.js:
     ogDescription: custom preview text
     ogImage: custom preview image path (relative to the site root)
+    updated: "YYYY-MM-DD" date of the last change, used as <lastmod> in the sitemap
 */
 "use strict";
 
@@ -22,16 +29,23 @@ var vm = require("vm");
 
 var ROOT = path.resolve(__dirname, "..");
 var SITE = "https://usepamoni.com/";
-var RESERVED = ["assets", "data", "scripts", "tracker-demo"];
 
-function loadGroups() {
-  var code = fs.readFileSync(path.join(ROOT, "data", "groups.js"), "utf8");
+var STRIP_THUMBS = {
+  "assets/mimi/mimi-haul-1.jpg": "assets/thumbs/mimi-haul-1-360.webp",
+  "assets/mimi/mimi-haul-2.jpg": "assets/thumbs/mimi-haul-2-360.webp",
+  "assets/mimi/mimi-haul-3.jpg": "assets/thumbs/mimi-haul-3-360.webp",
+  "assets/mimi/mimi-haul-4.jpg": "assets/thumbs/mimi-haul-4-360.webp",
+  "assets/groups/rewagold-sharing-1.jpg": "assets/thumbs/rewagold-sharing-1-360.webp",
+  "assets/groups/honeypot-flyer.jpg": "assets/thumbs/honeypot-flyer-360.webp",
+  "assets/groups/vee-flyer.jpg": "assets/thumbs/vee-flyer-360.webp"
+};
+function stripThumb(src) { return STRIP_THUMBS[src] || src; }
+function loadWindow(file) {
+  var code = fs.readFileSync(path.join(ROOT, file), "utf8");
   var sandbox = { window: {} };
   vm.createContext(sandbox);
-  vm.runInContext(code, sandbox, { filename: "data/groups.js" });
-  var live = Array.isArray(sandbox.window.LIVE_GROUPS) ? sandbox.window.LIVE_GROUPS : [];
-  var preview = Array.isArray(sandbox.window.PREVIEW_GROUPS) ? sandbox.window.PREVIEW_GROUPS : [];
-  return live.concat(preview);
+  vm.runInContext(code, sandbox, { filename: file });
+  return sandbox.window;
 }
 
 function slugify(g) {
@@ -47,46 +61,41 @@ function esc(v) {
   });
 }
 
-function plansOf(g) { return g.plans || g.packages || []; }
-
-function amount(s) {
-  var n = parseInt(String(s || "").replace(/[^\d]/g, ""), 10);
-  return isNaN(n) ? null : n;
+function read(file) { return fs.readFileSync(path.join(ROOT, file), "utf8"); }
+function write(file, text) {
+  var full = path.join(ROOT, file);
+  fs.mkdirSync(path.dirname(full), { recursive: true });
+  var old = fs.existsSync(full) ? fs.readFileSync(full, "utf8") : null;
+  if (old !== text) fs.writeFileSync(full, text);
 }
 
-function lowestMonthly(g) {
-  var best = null;
-  plansOf(g).forEach(function (p) {
-    var n = amount(p.monthly);
-    if (n != null && (best == null || n < best.n)) best = { n: n, label: p.monthly };
+function assetVersion() {
+  var m = /styles\.css\?v=([0-9a-z]+)/.exec(read("index.html"));
+  return m ? m[1] : "";
+}
+
+/* Move relative links on a copy of the home page up by "up" folders */
+function rebase(html, up) {
+  var pre = new Array(up + 1).join("../");
+  html = html.replace(/\b(href|src)="(?!https?:|mailto:|tel:|#|\/|\.\.?\/|data:)([^"]+)"/g, function (m, attr, url) {
+    return attr + '="' + pre + url + '"';
   });
-  return best ? best.label : "";
+  html = html.replace(/\bhref="#([^"]*)"/g, function (m, h) { return 'href="' + pre + '#' + h + '"'; });
+  html = html.replace(/\bhref="\.\/#([^"]*)"/g, function (m, h) { return 'href="' + pre + '#' + h + '"'; });
+  html = html.replace(/\bhref="\.\/([^"#][^"]*)"/g, function (m, h) { return 'href="' + pre + h + '"'; });
+  html = html.replace(/\bhref="\?([^"]*)"/g, function (m, q) { return 'href="' + pre + '?' + q + '"'; });
+  return html;
 }
 
-function description(g) {
-  if (g.ogDescription) return g.ogDescription;
-  var kind = String(g.category || "group savings").toLowerCase();
-  var parts = [(g.city ? g.city + " " : "") + kind + "."];
-  var low = lowestMonthly(g);
-  var extras = [];
-  if (plansOf(g).some(function (p) { return Array.isArray(p.items) && p.items.length; })) extras.push("full item lists");
-  if (Array.isArray(g.photos) && g.photos.length) extras.push("past delivery photos");
-  var tail = low ? "Plans from " + low + "/mo" : "";
-  if (extras.length) tail += (tail ? " with " : "") + extras.join(" and ");
-  if (tail) parts.push(tail + ".");
-  return parts.join(" ");
+function setMeta(html, attr, name, value) {
+  var re = new RegExp('<meta ' + attr + '="' + name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + '" content="[^"]*">');
+  if (re.test(html)) return html.replace(re, '<meta ' + attr + '="' + name + '" content="' + esc(value) + '">');
+  return html.replace("</title>", '</title>\n<meta ' + attr + '="' + name + '" content="' + esc(value) + '">');
 }
 
-function image(g) {
-  var src = g.ogImage || (Array.isArray(g.photos) && g.photos[0] && g.photos[0].src) || "assets/og-image.png";
-  return /^https?:\/\//.test(src) ? src : SITE + String(src).replace(/^\//, "");
-}
-
-function imageSize(url) {
-  if (url.indexOf(SITE) !== 0) return null;
-  var file = path.join(ROOT, url.slice(SITE.length));
+function imageSize(file) {
   try {
-    var b = fs.readFileSync(file);
+    var b = fs.readFileSync(path.join(ROOT, file));
     if (b.length > 24 && b[0] === 0x89 && b[1] === 0x50) return { w: b.readUInt32BE(16), h: b.readUInt32BE(20), type: "image/png" };
     if (b[0] === 0xff && b[1] === 0xd8) {
       var i = 2;
@@ -100,80 +109,366 @@ function imageSize(url) {
         i += 2 + len;
       }
     }
-  } catch (e) { /* image missing: skip size tags */ }
+  } catch (e) { /* missing */ }
   return null;
 }
 
-function page(g, slug) {
-  var title = g.name + " on Pamoni";
-  var desc = description(g);
-  var img = image(g);
-  var size = imageSize(img);
+/* ---------------- Groups ---------------- */
+var gw = loadWindow("data/groups.js");
+var LIVE = (gw.LIVE_GROUPS || []).filter(function (g) { return g && !g.example && g.name; });
+var PREVIEW = (gw.PREVIEW_GROUPS || []).filter(function (g) { return g && g.name; });
+var ALIASES = gw.PAMONI_CATEGORY_ALIASES || {};
+function catOf(g) { var c = String(g.category || "").trim(); return ALIASES[c] || c; }
+function plansOf(g) { return (g.plans || g.packages || g.services || []).filter(function (p) { return p && typeof p === "object"; }); }
+
+function amount(s) {
+  var n = parseInt(String(s || "").replace(/[^\d]/g, ""), 10);
+  return isNaN(n) ? null : n;
+}
+function lowestPrice(g) {
+  var best = null;
+  plansOf(g).forEach(function (p) {
+    var label = p.monthly || p.price;
+    var n = amount(label);
+    if (n != null && (best == null || n < best.n)) best = { n: n, label: label, unit: p.unit };
+  });
+  return best;
+}
+function groupDescription(g) {
+  if (g.ogDescription) return g.ogDescription;
+  var kind = catOf(g).toLowerCase();
+  var parts = [(g.city ? g.city + " " : "") + kind + "."];
+  var low = lowestPrice(g);
+  var extras = [];
+  if (plansOf(g).some(function (p) { return Array.isArray(p.items) && p.items.length; })) extras.push("full item lists");
+  if (Array.isArray(g.photos) && g.photos.length) extras.push("past delivery photos");
+  var tail = low ? "From " + low.label + (low.unit ? " " + low.unit : "") : "";
+  if (extras.length) tail += (tail ? " with " : "") + extras.join(" and ");
+  if (tail) parts.push(tail + ".");
+  return parts.join(" ");
+}
+function groupImage(g, slug) {
+  if (g.ogImage) return String(g.ogImage).replace(/^\//, "");
+  if (fs.existsSync(path.join(ROOT, "assets", "share", slug + ".jpg"))) return "assets/share/" + slug + ".jpg";
+  return (Array.isArray(g.photos) && g.photos[0] && g.photos[0].src) || "assets/og-image.png";
+}
+function waNumber(num) {
+  var d = String(num || "").replace(/\D/g, "");
+  if (d.charAt(0) === "0") d = "234" + d.slice(1);
+  return d;
+}
+
+/* Static copy of the listing, replaced by app.js once it runs */
+function staticListing(g) {
+  var h = [];
+  h.push('<article class="listing listing-detail">');
+  if (g.preview) h.push('<p class="listing-preview">Preview for the Organizer. This page is not listed on Pamoni yet.</p>');
+  h.push('<div class="listing-body">');
+  h.push('<div class="listing-id"><div class="listing-id-text"><h1 class="listing-name">' + esc(g.name) + '</h1>');
+  var loc = g.location || g.city || "";
+  if (loc) h.push('<p class="listing-loc">' + esc(loc) + '</p>');
+  h.push('</div></div>');
+  if (catOf(g)) h.push('<p>' + esc(catOf(g)) + (g.preview ? "" : ". Verified by Pamoni") + '</p>');
+  var facts = [];
+  if (Array.isArray(g.facts)) g.facts.forEach(function (f) { if (f && f.label && f.value) facts.push([f.label, f.value]); });
+  else [["Cycle", g.cycle], ["Schedule", g.schedule], ["Distribution", g.distribution], ["Entry fee", g.entry]].forEach(function (f) { if (f[1]) facts.push(f); });
+  if (facts.length) h.push('<ul>' + facts.map(function (f) { return '<li>' + esc(f[0]) + ": " + esc(f[1]) + '</li>'; }).join("") + '</ul>');
+  var photos = Array.isArray(g.photos) ? g.photos.filter(function (p) { return p && p.src; }) : [];
+  if (photos.length) h.push('<div class="photo-strip">' + photos.map(function (p, i) { return '<img src="../' + esc(stripThumb(p.src)) + '" alt="' + esc(p.alt || p.caption || g.name) + '" width="160" height="100"' + (i === 0 ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async">'; }).join("") + '</div>');
+  var plans = plansOf(g);
+  if (plans.length) {
+    h.push('<h2>' + esc(g.plansTitle || "Packages") + '</h2>');
+    plans.forEach(function (p) {
+      var price = p.monthly || p.price || "";
+      h.push('<h3>' + esc(p.name) + (price ? ", " + esc(price) + (p.unit ? " " + esc(p.unit) : "") : "") + '</h3>');
+      var alt = [p.weekly ? p.weekly + " weekly" : "", p.total || ""].filter(Boolean).join(", ");
+      if (alt) h.push('<p>' + esc(alt) + '</p>');
+      if (Array.isArray(p.items) && p.items.length) h.push('<ul>' + p.items.map(function (it) { return '<li>' + esc(it) + '</li>'; }).join("") + '</ul>');
+    });
+  }
+  if (g.packagesNote) h.push('<p>' + esc(g.packagesNote) + '</p>');
+  if (Array.isArray(g.howItWorks) && g.howItWorks.length) {
+    h.push('<h2>' + esc(g.howItWorksTitle || "How it works") + '</h2><dl>' + g.howItWorks.filter(function (x) { return x && x.text; }).map(function (x) { return '<div>' + (x.label ? '<dt>' + esc(x.label) + '</dt>' : '') + '<dd>' + esc(x.text) + '</dd></div>'; }).join("") + '</dl>');
+  }
+  if (g.terms) h.push('<p>Terms: ' + esc(g.terms) + '</p>');
+  if (g.whatsapp) h.push('<p><a href="https://wa.me/' + esc(waNumber(g.whatsapp)) + '" target="_blank" rel="noopener">Message ' + esc(g.name) + ' on WhatsApp</a></p>');
+  h.push('<p>Payments go directly to the group.</p>');
+  h.push('</div></article>');
+  return h.join("\n");
+}
+
+function citySlugFor(g) {
+  var c = String(g.city || "").toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "");
+  return (PRICES.cities || []).some(function (x) { return x.slug === c; }) ? c : "";
+}
+
+function groupPage(home, g, slug) {
+  var html = rebase(home, 1);
+  var preview = !!g.preview;
   var url = SITE + slug + "/";
-  var target = "../?group=" + encodeURIComponent(slug);
-  var lines = [
-    "<!DOCTYPE html>",
-    '<html lang="en">',
-    "<head>",
-    "<!-- Generated by scripts/build-group-pages.js from data/groups.js. Edit the data, then rebuild. -->",
+  var title = g.name + (g.city ? ", " + g.city : "") + " on Pamoni";
+  var desc = groupDescription(g);
+  var img = groupImage(g, slug);
+  var size = imageSize(img);
+
+  html = html.replace('<body id="top">', '<body id="top" class="single-group-mode' + (preview ? " preview-group-mode" : "") + '" data-root="../" data-page-group="' + esc(slug) + '">');
+  html = html.replace(/<title>[^<]*<\/title>/, "<title>" + esc(title) + "</title>");
+  html = setMeta(html, "name", "description", desc);
+  html = setMeta(html, "name", "robots", preview ? "noindex, nofollow" : "index, follow");
+  html = html.replace(/<link rel="canonical" href="[^"]*">/, '<link rel="canonical" href="' + esc(url) + '">');
+  html = setMeta(html, "property", "og:title", title);
+  html = setMeta(html, "property", "og:description", desc);
+  html = setMeta(html, "property", "og:url", url);
+  html = setMeta(html, "property", "og:image", SITE + img);
+  html = setMeta(html, "property", "og:image:secure_url", SITE + img);
+  html = setMeta(html, "property", "og:image:alt", g.name + (g.city ? ", " + g.city : ""));
+  if (size) {
+    html = setMeta(html, "property", "og:image:type", size.type);
+    html = setMeta(html, "property", "og:image:width", String(size.w));
+    html = setMeta(html, "property", "og:image:height", String(size.h));
+  }
+  html = setMeta(html, "name", "twitter:title", title);
+  html = setMeta(html, "name", "twitter:description", desc);
+  html = setMeta(html, "name", "twitter:image", SITE + img);
+
+  /* Home structured data does not belong on a group page */
+  html = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\n?/, "");
+  if (!preview) {
+    var ld = {
+      "@context": "https://schema.org",
+      "@graph": [
+        { "@type": "Organization", "@id": url + "#group", name: g.name, url: url, description: desc },
+        { "@type": "BreadcrumbList", itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Pamoni", item: SITE },
+          { "@type": "ListItem", position: 2, name: g.name, item: url }
+        ] }
+      ]
+    };
+    if (g.location || g.city) ld["@graph"][0].areaServed = g.location || g.city;
+    if (Array.isArray(g.photos) && g.photos[0] && g.photos[0].src) ld["@graph"][0].image = SITE + g.photos[0].src;
+    html = html.replace("</head>", '<script type="application/ld+json">\n' + JSON.stringify(ld, null, 2).replace(/</g, "\\u003c") + "\n<\/script>\n</head>");
+  }
+
+  /* The home hero heading must not be a second H1 here. It is hidden on group pages anyway. */
+  html = html.replace(/<h1 id="hero-title">([\s\S]*?)<\/h1>/, '<p class="hero-title-copy" id="hero-title">$1</p>');
+
+  html = html.replace('<section class="single-group" id="single-group" aria-label="Group listing" hidden>', '<section class="single-group" id="single-group" aria-label="Group listing">');
+  var crumbHTML = '<nav class="crumbs group-crumbs" aria-label="Breadcrumb"><a href="../">Pamoni</a><span class="crumb-item"><span class="crumb-sep" aria-hidden="true"></span><a href="../#groups">Sellers and groups</a></span><span class="crumb-item"><span class="crumb-sep" aria-hidden="true"></span><span aria-current="page">' + esc(g.name) + '</span></span></nav>';
+  html = html.replace('<div class="single-group-inner">', '<div class="single-group-inner">\n      ' + crumbHTML);
+  html = html.replace('<div class="single-group-card" id="single-group-card"></div>', '<div class="single-group-card" id="single-group-card">' + staticListing(g) + '</div>');
+  var more = [];
+  var citySlug = citySlugFor(g);
+  if (citySlug && !preview) more.push('<li><a href="../prices/' + citySlug + '/">Food prices in ' + esc(g.city) + '</a></li>');
+  if (!preview) {
+    LIVE.forEach(function (o) {
+      var os = slugify(o);
+      if (os !== slug) more.push('<li><a href="../' + esc(os) + '/">' + esc(o.name) + (o.city ? ", " + esc(o.city) : "") + '</a></li>');
+    });
+  }
+  if (more.length) {
+    html = html.replace('<div class="single-group-links">', '<div class="group-more"><p>More on Pamoni</p><ul>' + more.join("") + '</ul></div>\n        <div class="single-group-links">');
+  }
+  return "<!-- Built by scripts/build-group-pages.js from data/groups.js and index.html. Edit those, then rebuild. -->\n" + html;
+}
+
+/* ---------------- Prices ---------------- */
+var PRICES = loadWindow("data/prices.js").PAMONI_PRICES || { cities: [], prices: [] };
+
+function dayNumber(d) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || ""));
+  return m ? Math.floor(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 864e5) : null;
+}
+function todayLagos() {
+  var now = new Date(Date.now() + 3600e3);
+  return Math.floor(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) / 864e5);
+}
+function priceOk(r) {
+  var lo = parseFloat(String(r.low == null ? "" : r.low).replace(/[^\d.]/g, ""));
+  var hi = parseFloat(String(r.high == null ? "" : r.high).replace(/[^\d.]/g, ""));
+  return (lo > 0) || (hi > 0);
+}
+function cityRows(slug) {
+  var stale = Number(PRICES.staleDays) > 0 ? Number(PRICES.staleDays) : 7;
+  var now = todayLagos();
+  return (PRICES.prices || []).filter(function (r) {
+    if (!r || String(r.city || "").trim().toLowerCase() !== slug || !String(r.item || "").trim() || !priceOk(r)) return false;
+    var dn = dayNumber(r.date);
+    return dn != null && now - dn <= stale && dn - now <= 1;
+  });
+}
+function cityState(slug) {
+  var rows = cityRows(slug);
+  var sellers = {};
+  rows.forEach(function (r) { var s = String(r.seller || "").trim().toLowerCase(); if (s) sellers[s] = true; });
+  var latest = "";
+  rows.forEach(function (r) { if (String(r.date) > latest) latest = String(r.date); });
+  var n = Object.keys(sellers).length;
+  return { rows: rows.length, sellers: n, indexable: rows.length > 0 && n >= (Number(PRICES.minSellersToIndex) || 3), latest: latest };
+}
+
+var WA_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.876 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.693.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413"/></svg>';
+
+function priceShell(opts) {
+  var v = assetVersion();
+  var root = opts.root;
+  var url = SITE + opts.path;
+  var L = [
+    "<!DOCTYPE html>", '<html lang="en">', "<head>",
+    "<!-- Built by scripts/build-group-pages.js. Edit data/prices.js, then rebuild. -->",
+    "<!-- Google Analytics 4 (Pamoni), loaded by analytics.js unless this browser is excluded -->",
+    '<script src="' + root + 'analytics.js?v=' + v + '"><\/script>',
     '<meta charset="UTF-8">',
-    '<meta name="viewport" content="width=device-width, initial-scale=1">',
-    "<title>" + esc(title) + "</title>",
-    '<meta name="description" content="' + esc(desc) + '">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
+    "<title>" + esc(opts.title) + "</title>",
+    '<meta name="description" content="' + esc(opts.desc) + '">',
     '<meta name="theme-color" content="#0B3B2E">',
+    '<meta name="robots" content="' + (opts.indexable ? "index, follow" : "noindex, follow") + '">',
     '<link rel="canonical" href="' + esc(url) + '">',
     '<meta property="og:type" content="website">',
     '<meta property="og:site_name" content="Pamoni">',
-    '<meta property="og:title" content="' + esc(title) + '">',
-    '<meta property="og:description" content="' + esc(desc) + '">',
+    '<meta property="og:title" content="' + esc(opts.title) + '">',
+    '<meta property="og:description" content="' + esc(opts.desc) + '">',
     '<meta property="og:url" content="' + esc(url) + '">',
-    '<meta property="og:image" content="' + esc(img) + '">',
-    '<meta property="og:image:secure_url" content="' + esc(img) + '">'
+    '<meta property="og:image" content="' + SITE + 'assets/og-image.png">',
+    '<meta property="og:image:width" content="1200">',
+    '<meta property="og:image:height" content="630">',
+    '<meta name="twitter:card" content="summary_large_image">',
+    '<meta name="twitter:site" content="@usepamoni">',
+    '<meta name="twitter:title" content="' + esc(opts.title) + '">',
+    '<meta name="twitter:description" content="' + esc(opts.desc) + '">',
+    '<meta name="twitter:image" content="' + SITE + 'assets/og-image.png">',
+    '<link rel="icon" href="' + root + 'assets/favicon.svg" type="image/svg+xml">',
+    '<link rel="icon" href="' + root + 'assets/favicon-32.png" type="image/png" sizes="32x32">',
+    '<link rel="apple-touch-icon" href="' + root + 'assets/apple-touch-icon.png" sizes="180x180">',
+    '<link rel="manifest" href="' + root + 'site.webmanifest">',
+    '<link rel="preload" href="' + root + 'assets/jakarta-var.woff2" as="font" type="font/woff2" crossorigin>',
+    '<link rel="preload" href="' + root + 'assets/inter-var.woff2" as="font" type="font/woff2" crossorigin>',
+    '<link rel="stylesheet" href="' + root + 'styles.css?v=' + v + '">'
   ];
-  if (g.preview) lines.splice(lines.indexOf('<meta name="theme-color" content="#0B3B2E">') + 1, 0, '<meta name="robots" content="noindex, nofollow">');
-  if (size) {
-    lines.push('<meta property="og:image:type" content="' + size.type + '">');
-    lines.push('<meta property="og:image:width" content="' + size.w + '">');
-    lines.push('<meta property="og:image:height" content="' + size.h + '">');
-  }
-  lines.push('<meta property="og:image:alt" content="' + esc(g.name) + '">');
-  lines.push('<meta name="twitter:card" content="summary_large_image">');
-  lines.push('<meta name="twitter:site" content="@usepamoni">');
-  lines.push('<meta name="twitter:title" content="' + esc(title) + '">');
-  lines.push('<meta name="twitter:description" content="' + esc(desc) + '">');
-  lines.push('<meta name="twitter:image" content="' + esc(img) + '">');
-  lines.push('<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">');
-  lines.push('<link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">');
-  lines.push('<link rel="icon" href="../assets/favicon.png" type="image/png" sizes="64x64">');
-  lines.push('<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" sizes="180x180">');
-  lines.push('<link rel="manifest" href="../site.webmanifest">');
-  lines.push('<meta name="apple-mobile-web-app-title" content="Pamoni">');
-  /* Keep any query the visitor arrived with (for example ?from=wa or the owner's ?me= link)
-     and the #hash, so they survive the jump to ../?group=<slug>. Done in JS, because a
-     meta refresh cannot read the current query. */
-  lines.push("<script>(function(){var t=" + JSON.stringify(target) + ";var s=location.search.replace(/^\\?/,\"\");if(s)t+=(t.indexOf(\"?\")===-1?\"?\":\"&\")+s;location.replace(t+location.hash);})();</script>");
-  lines.push("<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#FBF7EE;color:#1B211E;font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;text-align:center;padding:24px}a{color:#14664A;font-weight:600}</style>");
-  lines.push("</head>");
-  lines.push("<body>");
-  lines.push('<noscript><meta http-equiv="refresh" content="0;url=' + esc(target) + '"><p>Opening ' + esc(g.name) + ' on Pamoni. <a href="' + esc(target) + '">Continue to the group page</a></p></noscript>');
-  lines.push('<p><a href="' + esc(target) + '">Continue to ' + esc(g.name) + ' on Pamoni</a></p>');
-  lines.push("</body>");
-  lines.push("</html>");
-  return lines.join("\n") + "\n";
+  if (opts.ld) L.push('<script type="application/ld+json">\n' + JSON.stringify(opts.ld, null, 2).replace(/</g, "\\u003c") + "\n<\/script>");
+  L.push('<script src="' + root + 'data/prices.js?v=' + v + '" defer><\/script>');
+  L.push('<script src="' + root + 'prices-view.js?v=' + v + '" defer><\/script>');
+  L.push("</head>");
+  L.push('<body data-root="' + root + '" data-price-page="' + esc(opts.page) + '">');
+  L.push('<a class="skip-link" href="#main">Skip to content</a>');
+  L.push('<header class="site-header"><div class="container header-inner">');
+  L.push('  <a class="brand" href="' + root + '" aria-label="Pamoni home"><img src="' + root + 'assets/pamoni-pfp-1-together-p.svg" alt="" width="36" height="36" class="brand-mark"><span class="brand-name">Pamoni</span></a>');
+  L.push('  <a class="legal-back" href="' + root + '#groups">Sellers and groups</a>');
+  L.push("</div></header>");
+  L.push('<main id="main" class="prices-page"><div class="prices-inner">');
+  L.push(opts.body);
+  L.push("</div></main>");
+  L.push('<footer class="site-footer"><div class="container footer-inner">');
+  L.push('  <div class="footer-brand"><a class="brand" href="' + root + '" aria-label="Pamoni home"><img src="' + root + 'assets/pamoni-pfp-1-together-p.svg" alt="" width="32" height="32" class="brand-mark" loading="lazy"><span class="brand-name">Pamoni</span></a>');
+  L.push('  <p class="footer-disclaimer">Pamoni helps people find fresh food, trusted sellers and food groups near them. Payments go directly to each seller or group.</p></div>');
+  L.push('  <nav class="footer-nav" aria-label="Footer">');
+  L.push('    <a href="' + root + 'prices/">Prices</a><a href="' + root + '#groups">Sellers and groups</a><a href="' + root + 'verify/">How we verify</a><a href="' + root + 'terms/">Terms</a><a href="' + root + 'privacy/">Privacy</a>');
+  L.push('    <a href="https://x.com/usepamoni" target="_blank" rel="noopener">@usepamoni</a>');
+  L.push("  </nav></div>");
+  L.push('  <div class="container footer-bottom"><p>&copy; 2026 Pamoni</p></div>');
+  L.push("</footer></body></html>");
+  return L.join("\n") + "\n";
 }
 
-var groups = loadGroups();
-var built = [];
-groups.forEach(function (g) {
-  if (!g || g.example || !g.name) return;
+function joinButtons(cityName, root) {
+  var text = "Hi Pamoni, I sell food in " + cityName + " and would like to send my prices.";
+  return '<div class="hero-actions">' +
+    '<a class="btn-wa" data-join-wa href="https://wa.me/2348036230712?text=' + encodeURIComponent(text) + '" target="_blank" rel="noopener">' + WA_ICON + 'Send prices on WhatsApp</a>' +
+    '<a class="btn btn-outline btn-lg" href="' + root + '#list-group">Use the listing form</a>' +
+    '</div>';
+}
+
+function cityLinkList(except, prefix) {
+  return '<ul class="city-cards" id="city-cards">' + (PRICES.cities || []).filter(function (c) { return c.slug !== except; }).map(function (c) {
+    return '<li><a class="city-card" href="' + prefix + esc(c.slug) + '/"><strong>Food prices in ' + esc(c.name) + '</strong><span>' + esc(cityState(c.slug).rows ? "See prices" : "Prices are coming in") + '</span></a></li>';
+  }).join("") + "</ul>";
+}
+
+function cityPage(city) {
+  var st = cityState(city.slug);
+  var root = "../../";
+  var url = SITE + "prices/" + city.slug + "/";
+  var title = "Food prices in " + city.name + " today | Pamoni";
+  var desc = "Today's food prices in " + city.name + " from sellers and market runners, with the date each price was updated and a WhatsApp link to the seller.";
+  var body = [
+    '<nav class="crumbs" aria-label="Breadcrumb"><a href="' + root + '">Pamoni</a><span class="crumb-item"><span class="crumb-sep" aria-hidden="true"></span><a href="../">Prices</a></span><span class="crumb-item"><span class="crumb-sep" aria-hidden="true"></span><span aria-current="page">' + esc(city.name) + '</span></span></nav>',
+    '<p class="eyebrow">Food prices</p>',
+    "<h1>Food prices in " + esc(city.name) + "</h1>",
+    '<div id="price-filled"' + (st.rows ? "" : " hidden") + '>',
+    '  <p class="prices-updated" id="price-updated"></p>',
+    '  <div class="prices-block"><ul class="price-list" id="price-rows"></ul>',
+    '  <p class="price-note">Prices are reported by sellers and shoppers and can change during the day. Confirm on WhatsApp before you pay.</p></div>',
+    '  <div class="prices-block" id="price-sellers-wrap"><h2>Buy from sellers near you</h2><div class="seller-cards" id="price-sellers"></div></div>',
+    '  <div class="prices-block"><h2>Sell food in ' + esc(city.name) + '?</h2><p>Send your prices each morning and get your name on this page, free.</p>' + joinButtons(city.name, root) + '</div>',
+    "</div>",
+    '<div class="price-empty" id="price-empty"' + (st.rows ? " hidden" : "") + '>',
+    "  <h2>Prices are coming in. Sellers here send them each morning.</h2>",
+    "  <p>Sell food or run market errands in " + esc(city.name) + "? Send your prices and get your name on this page, free.</p>",
+    joinButtons(city.name, root),
+    "</div>",
+    '<p class="price-report"><a href="https://wa.me/2348036230712?text=' + encodeURIComponent("Hi Pamoni, I want to report a price on the " + city.name + " prices page.") + '" target="_blank" rel="noopener">Report a wrong price</a></p>',
+    '<div class="prices-block"><h2>Other cities</h2>' + cityLinkList(city.slug, "../") + "</div>"
+  ].join("\n    ");
+  var ld = null;
+  if (st.indexable) {
+    ld = { "@context": "https://schema.org", "@graph": [
+      { "@type": "Dataset", name: "Food prices in " + city.name, description: desc, url: url, dateModified: st.latest || undefined, spatialCoverage: { "@type": "Place", name: city.name + ", Nigeria" }, creator: { "@type": "Organization", name: "Pamoni", url: SITE } },
+      { "@type": "BreadcrumbList", itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Pamoni", item: SITE },
+        { "@type": "ListItem", position: 2, name: "Prices", item: SITE + "prices/" },
+        { "@type": "ListItem", position: 3, name: city.name, item: url }
+      ] }
+    ] };
+  }
+  return priceShell({ root: root, path: "prices/" + city.slug + "/", page: city.slug, title: title, desc: desc, indexable: st.indexable, body: body, ld: ld });
+}
+
+function pricesHome() {
+  var anyIndexable = (PRICES.cities || []).some(function (c) { return cityState(c.slug).indexable; });
+  var body = [
+    '<nav class="crumbs" aria-label="Breadcrumb"><a href="../">Pamoni</a><span class="crumb-item"><span class="crumb-sep" aria-hidden="true"></span><span aria-current="page">Prices</span></span></nav>',
+    '<p class="eyebrow">Food prices</p>',
+    "<h1>Food prices by city</h1>",
+    '<p class="prices-intro">Food prices sent by sellers and market runners, with the date each price was updated and a WhatsApp link to the seller.</p>',
+    cityLinkList("", "")
+  ].join("\n    ");
+  return priceShell({ root: "../", path: "prices/", page: "all", title: "Food prices by city in Nigeria | Pamoni", desc: "Food prices in Lagos, Abuja and Port Harcourt, sent by sellers and market runners, with the seller's name and a WhatsApp link.", indexable: anyIndexable, body: body, ld: null });
+}
+
+/* ---------------- Run ---------------- */
+var home = read("index.html");
+var reserved = ["assets", "data", "scripts", "tracker-demo", "prices", "verify", "terms", "privacy"];
+var builtGroups = [];
+LIVE.concat(PREVIEW).forEach(function (g) {
   var slug = slugify(g);
-  if (!/^[a-z0-9-]+$/.test(slug) || RESERVED.indexOf(slug) !== -1) {
+  if (!/^[a-z0-9-]+$/.test(slug) || reserved.indexOf(slug) !== -1) {
     console.error("Skipped " + g.name + ": invalid or reserved slug '" + slug + "'");
     return;
   }
-  var dir = path.join(ROOT, slug);
-  fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, "index.html"), page(g, slug));
-  built.push(slug + "/index.html");
+  write(slug + "/index.html", groupPage(home, g, slug));
+  builtGroups.push(slug + (g.preview ? " (preview, noindex)" : ""));
 });
-console.log("Built " + built.length + " group page(s): " + built.join(", "));
+
+write("prices/index.html", pricesHome());
+var builtCities = [];
+(PRICES.cities || []).forEach(function (c) {
+  write("prices/" + c.slug + "/index.html", cityPage(c));
+  var st = cityState(c.slug);
+  builtCities.push(c.slug + " (" + st.rows + " current prices, " + st.sellers + " sellers, " + (st.indexable ? "index" : "noindex") + ")");
+});
+
+var urls = [{ loc: SITE }, { loc: SITE + "verify/" }, { loc: SITE + "terms/" }, { loc: SITE + "privacy/" }];
+LIVE.forEach(function (g) { urls.push({ loc: SITE + slugify(g) + "/", lastmod: g.updated }); });
+if ((PRICES.cities || []).some(function (c) { return cityState(c.slug).indexable; })) urls.push({ loc: SITE + "prices/" });
+(PRICES.cities || []).forEach(function (c) {
+  var st = cityState(c.slug);
+  if (st.indexable) urls.push({ loc: SITE + "prices/" + c.slug + "/", lastmod: st.latest });
+});
+write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+  urls.map(function (u) { return "  <url>\n    <loc>" + esc(u.loc) + "</loc>" + (u.lastmod && /^\d{4}-\d{2}-\d{2}$/.test(u.lastmod) ? "\n    <lastmod>" + u.lastmod + "</lastmod>" : "") + "\n  </url>"; }).join("\n") +
+  "\n</urlset>\n");
+write("robots.txt", "User-agent: *\nAllow: /\n\nSitemap: " + SITE + "sitemap.xml\n");
+
+console.log("Group pages: " + builtGroups.join(", "));
+console.log("Price pages: prices/, " + builtCities.join(", "));
+console.log("Sitemap: " + urls.length + " URLs");

@@ -14,6 +14,11 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
   }
 
   var LOGO = "assets/pamoni-pfp-1-together-p.svg";
+  /* "" on the home page, "../" on /mimi/ and /prices/, "../../" on /prices/lagos/. Set on <body data-root>. */
+  var ROOT = document.body.getAttribute("data-root") || "";
+  /* The group whose own page this is (/mimi/ sets data-page-group="mimi"). Empty on the home page. */
+  var PAGE_GROUP = (document.body.getAttribute("data-page-group") || "").trim().toLowerCase();
+  function rootUrl(path) { return ROOT + String(path || "").replace(/^\.?\//, ""); }
   /* Pamoni contact details, in one place so other features can reuse them */
   var PAMONI_WHATSAPP = "2348036230712";
   var PAMONI_EMAIL = "hello@usepamoni.com";
@@ -23,17 +28,21 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
   var example = window.EXAMPLE_GROUP || null;
   var categories = window.PAMONI_CATEGORIES || ["Foodstuff savings", "Meat and cow sharing", "Bulk buying", "Market runners", "Food marts and wholesalers", "Christmas and Easter hampers"];
   /* Older category names map to the current ones */
-  var CAT_ALIASES = { "Food savings": "Foodstuff savings" };
+  var CAT_ALIASES = window.PAMONI_CATEGORY_ALIASES || { "Food savings": "Foodstuff savings" };
+  var CAT_CHIPS = window.PAMONI_CATEGORY_CHIPS || {};
   function catOf(g) { var c = String((g && g.category) || "").trim(); return CAT_ALIASES[c] || c; }
   /* Page wording per category, so pages for market runners, food marts and hamper Organizers do not read like a savings group.
      A group can override any of these with its own field: facts, plansTitle, priceUnit, plansLabel, viewLabel, photosTitle, planWord. */
   var CAT_WORDS = {
     "Foodstuff savings": { facts: [["Cycle", "cycle"], ["Schedule", "schedule"], ["Distribution", "distribution"], ["Entry fee", "entry"]], plansTitle: "Monthly packages", priceUnit: "/mo", plansLabel: "Packages", viewLabel: "View packages", photosTitle: "Past delivery proof", planWord: "package", join: "joining" },
-    "Meat and cow sharing": { facts: [["Sharing", "cycle"], ["Payment", "schedule"], ["Delivery or pickup", "distribution"], ["Entry fee", "entry"]], plansTitle: "Sharing options", priceUnit: "", plansLabel: "Options", viewLabel: "View options", photosTitle: "Past sharing proof", planWord: "option", join: "joining" },
+    "Meat and protein shares": { facts: [["Next sharing", "cycle"], ["Payment", "schedule"], ["Delivery or pickup", "distribution"], ["Entry fee", "entry"]], plansTitle: "Sharing options", priceUnit: "", plansLabel: "Options", viewLabel: "View options", photosTitle: "Past sharing proof", planWord: "option", join: "joining" },
     "Bulk buying": { facts: [["Order window", "cycle"], ["Payment", "schedule"], ["Delivery or pickup", "distribution"], ["Entry fee", "entry"]], plansTitle: "Bulk options", priceUnit: "", plansLabel: "Options", viewLabel: "View options", photosTitle: "Past order proof", planWord: "option", join: "joining" },
     "Market runners": { facts: [["Order days", "cycle"], ["Delivery", "schedule"], ["Delivery areas", "distribution"], ["Service fee", "entry"]], plansTitle: "Services and prices", priceUnit: "", plansLabel: "Services", viewLabel: "View services", photosTitle: "Past market runs", planWord: "service", join: "using your service" },
     "Food marts and wholesalers": { facts: [["Open", "cycle"], ["Orders", "schedule"], ["Delivery areas", "distribution"], ["Minimum order", "entry"]], plansTitle: "Products and prices", priceUnit: "", plansLabel: "Products", viewLabel: "View products", photosTitle: "Recent orders and stock", photosTitlePlain: true, planWord: "product", join: "ordering from you" },
-    "Christmas and Easter hampers": { facts: [["Order by", "cycle"], ["Delivery", "schedule"], ["Delivery or pickup", "distribution"], ["Deposit", "entry"]], plansTitle: "Hampers", priceUnit: "", plansLabel: "Hampers", viewLabel: "View hampers", photosTitle: "Past hampers", planWord: "hamper", join: "ordering a hamper" }
+    "Festive hampers and packages": { facts: [["Order by", "cycle"], ["Delivery", "schedule"], ["Delivery or pickup", "distribution"], ["Deposit", "entry"]], plansTitle: "Hampers", priceUnit: "", plansLabel: "Hampers", viewLabel: "View hampers", photosTitle: "Past hampers", planWord: "hamper", join: "ordering a hamper" },
+    "Fresh produce sellers": { facts: [["Market", "cycle"], ["Order days", "schedule"], ["Delivery areas", "distribution"], ["Minimum order", "entry"]], plansTitle: "Items and prices", priceUnit: "", plansLabel: "Items", viewLabel: "View items", photosTitle: "Recent produce", photosTitlePlain: true, planWord: "item", join: "ordering from you" },
+    "Farm direct": { facts: [["Supply days", "cycle"], ["Orders", "schedule"], ["Delivery or pickup", "distribution"], ["Minimum order", "entry"]], plansTitle: "Products and prices", priceUnit: "", plansLabel: "Products", viewLabel: "View products", photosTitle: "Recent harvests and orders", photosTitlePlain: true, planWord: "product", join: "ordering from you" },
+    "Soup and kitchen prep": { facts: [["Order days", "cycle"], ["Delivery", "schedule"], ["Delivery areas", "distribution"], ["Minimum order", "entry"]], plansTitle: "Packs and prices", priceUnit: "", plansLabel: "Packs", viewLabel: "View packs", photosTitle: "Recent packs", photosTitlePlain: true, planWord: "pack", join: "ordering from you" }
   };
   function wordsFor(g) {
     var base = CAT_WORDS[catOf(g)] || CAT_WORDS["Foodstuff savings"];
@@ -118,11 +127,40 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     return (main[0].charAt(0) + main[1].charAt(0)).toUpperCase();
   }
 
+  /* Small square thumbnails (96 px) for avatars, so a 40 px circle does not load a full photo */
+  var AVATAR_THUMBS = {
+    "assets/mimi/mimi-haul-1.jpg": "assets/avatars/mimi-haul-1-96.webp",
+    "assets/mimi/mimi-haul-2.jpg": "assets/avatars/mimi-haul-2-96.webp",
+    "assets/mimi/mimi-haul-3.jpg": "assets/avatars/mimi-haul-3-96.webp",
+    "assets/mimi/mimi-haul-4.jpg": "assets/avatars/mimi-haul-4-96.webp",
+    "assets/groups/rewagold-sharing-1.jpg": "assets/avatars/rewagold-sharing-1-96.webp",
+    "assets/groups/honeypot-flyer.jpg": "assets/avatars/honeypot-flyer-96.webp",
+    "assets/groups/vee-flyer.jpg": "assets/avatars/vee-flyer-96.webp"
+  };
+  /* Smaller copies (330 px wide) for the photo strips; the full photo opens in the viewer */
+  var STRIP_THUMBS = {
+    "assets/mimi/mimi-haul-1.jpg": "assets/thumbs/mimi-haul-1-360.webp",
+    "assets/mimi/mimi-haul-2.jpg": "assets/thumbs/mimi-haul-2-360.webp",
+    "assets/mimi/mimi-haul-3.jpg": "assets/thumbs/mimi-haul-3-360.webp",
+    "assets/mimi/mimi-haul-4.jpg": "assets/thumbs/mimi-haul-4-360.webp",
+    "assets/groups/rewagold-sharing-1.jpg": "assets/thumbs/rewagold-sharing-1-360.webp",
+    "assets/groups/honeypot-flyer.jpg": "assets/thumbs/honeypot-flyer-360.webp",
+    "assets/groups/vee-flyer.jpg": "assets/thumbs/vee-flyer-360.webp"
+  };
+  function stripSrc(src) {
+    src = String(src || "");
+    return rootUrl(STRIP_THUMBS[src] || src);
+  }
+  function avatarSrc(src) {
+    src = String(src || "");
+    if (!src) return "";
+    return rootUrl(AVATAR_THUMBS[src] || src);
+  }
   function avatarHTML(g) {
     var imgSrc = g.logo || (g.photos && g.photos.length && g.photos[0] && g.photos[0].src) || "";
     if (imgSrc) {
       var altText = g.logo ? (g.name + " logo") : (g.name + " delivery photo");
-      return '<img class="avatar" src="' + esc(imgSrc) + '" alt="' + esc(altText) + '" width="48" height="48" loading="lazy" decoding="async">';
+      return '<img class="avatar" src="' + esc(avatarSrc(imgSrc)) + '" alt="' + esc(altText) + '" width="48" height="48" loading="lazy" decoding="async">';
     }
     return '<span class="avatar avatar-mono" aria-hidden="true">' + esc(initials(g.name)) + '</span>';
   }
@@ -153,7 +191,8 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     var mid = "";
     try {
       var q = new URLSearchParams(location.search);
-      if (String(q.get("group") || "").trim().toLowerCase() !== groupSlug(g)) return null;
+      var qg = String(q.get("group") || "").trim().toLowerCase() || PAGE_GROUP;
+      if (qg !== groupSlug(g)) return null;
       mid = String(q.get("m") || "").trim().toLowerCase();
     } catch (err) { return null; }
     if (!mid) return null;
@@ -228,7 +267,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     return '<div class="photos"><div class="block-title">' + esc(wordsFor(g).photosTitle) + '</div><div class="photo-strip">' +
       photos.map(function (p, i) {
         return '<button class="photo-thumb" type="button" data-card="' + id + '" data-photo="' + i + '" aria-label="View photo ' + (i + 1) + ' of ' + photos.length + (p.caption ? ": " + esc(p.caption) : "") + '">' +
-          '<img src="' + esc(p.src) + '" alt="' + esc(p.alt || p.caption || g.name + " past delivery") + '" width="160" height="100" loading="lazy" decoding="async"></button>';
+          '<img src="' + esc(stripSrc(p.src)) + '" alt="' + esc(p.alt || p.caption || g.name + " past delivery") + '" width="160" height="100"' + (i === 0 && PAGE_GROUP ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async"></button>';
       }).join("") + '</div></div>';
   }
 
@@ -245,6 +284,8 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     var p = location.pathname || "/";
     p = p.replace(/index\.html?$/i, "");
     if (p.charAt(p.length - 1) !== "/") p = p.slice(0, p.lastIndexOf("/") + 1);
+    var up = (ROOT.match(/\.\.\//g) || []).length;
+    for (var i = 0; i < up; i++) p = p.replace(/[^\/]*\/$/, "");
     return p;
   }
 
@@ -266,16 +307,14 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     var key = [], rest = [];
     list.forEach(function (x) { (HOW_KEY_LABELS.indexOf(keyOf(x)) !== -1 ? key : rest).push(x); });
     if (key.length < 2) { key = list; rest = []; }
-    var row = function (x, extra) { return '<div class="how-row' + (extra ? ' how-row-more' : '') + '">' + (x.label ? '<dt>' + esc(x.label) + '</dt>' : '') + '<dd>' + esc(x.text) + '</dd></div>'; };
+    var row = function (x, extra) { return '<div class="how-row' + (extra ? ' how-row-more' : '') + '"' + (extra ? ' hidden' : '') + '>' + (x.label ? '<dt>' + esc(x.label) + '</dt>' : '') + '<dd>' + esc(x.text) + '</dd></div>'; };
     var moreId = "how-more-" + id;
-    var html = '<div class="how-works"><div class="block-title">' + esc(g.howItWorksTitle || "How it works") + '</div><dl class="how-list">' +
-      key.map(function (x) { return row(x, false); }).join("");
-    if (rest.length) {
-      html += '<div class="how-more" id="' + moreId + '" hidden>' + rest.map(function (x) { return row(x, true); }).join("") + '</div>' +
-        '<div class="how-toggle-row"><button type="button" class="how-toggle" data-how-toggle aria-expanded="false" aria-controls="' + moreId + '">' +
-        '<span class="how-toggle-text">See all rules</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>';
-    }
-    return html + '</dl></div>';
+    var html = '<div class="how-works"><div class="block-title">' + esc(g.howItWorksTitle || "How it works") + '</div><dl class="how-list" id="' + moreId + '">' +
+      key.map(function (x) { return row(x, false); }).join("") +
+      rest.map(function (x) { return row(x, true); }).join("");
+    var toggle = rest.length ? '<div class="how-toggle-row how-toggle-wrap"><button type="button" class="how-toggle" data-how-toggle aria-expanded="false" aria-controls="' + moreId + '">' +
+        '<span class="how-toggle-text">See all rules</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>' : '';
+    return html + '</dl>' + toggle + '</div>';
   }
 
   function planItemFor(card, idx) {
@@ -414,6 +453,8 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     var isPreview = !!g.preview;
     var id = "card" + (++cardSeq);
     cardData[id] = g;
+    /* On its own page the group name is the page heading */
+    var nameTag = PAGE_GROUP && groupSlug(g) === PAGE_GROUP ? "h1" : "h3";
     var planList = groupPlans(g);
     var anyItems = planList.some(function (p) { return Array.isArray(p.items) && p.items.length; });
     var plans = planList.map(function (p, i) {
@@ -455,7 +496,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
         (isPreview ? '' : '<button type="button" class="verified-link verified-badge verify-open" data-verify-open aria-haspopup="dialog">' + shield + '<span>Verified by Pamoni</span></button>') + '</span>' +
         (isPreview && !g.status ? '' : '<span class="status ' + st.cls + '">' + esc(st.label) + '</span>') + '</div>' +
         '<div class="listing-id">' + avatarHTML(g) + '<div class="listing-id-text">' +
-        '<h3 class="listing-name">' + esc(g.name) + '</h3>' +
+        '<' + nameTag + ' class="listing-name">' + esc(g.name) + '</' + nameTag + '>' +
         '<p class="listing-loc">' + esc(loc) + '</p>' +
         '</div></div>' +
         factsHTML(g) +
@@ -560,7 +601,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     if (state.cat !== "All" && live.indexOf(state.cat) === -1) state.cat = "All";
     var all = ["All"].concat(live);
     catEl.innerHTML = all.map(function (c) {
-      var label = c === "All" ? "All categories" : c;
+      var label = c === "All" ? "All categories" : (CAT_CHIPS[c] || c);
       return '<button class="chip chip-cat" type="button" data-cat="' + esc(c) + '" aria-pressed="' + (state.cat === c) + '">' + esc(label) + '</button>';
     }).join("");
   }
@@ -618,7 +659,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     });
     return best || groupPlans(g)[0] || null;
   }
-  function groupHref(g) { return "?group=" + encodeURIComponent(groupSlug(g)); }
+  function groupHref(g) { return ROOT + encodeURIComponent(groupSlug(g)) + "/"; }
 
   function dirPhotosHTML(g, id) {
     var photos = Array.isArray(g.photos) ? g.photos.filter(function (p) { return p && p.src; }) : [];
@@ -627,8 +668,8 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     var extra = photos.length - shown.length;
     return '<div class="dc-photos">' + shown.map(function (p, i) {
       var more = extra > 0 && i === shown.length - 1;
-      return '<a class="dc-photo" href="' + esc(groupHref(g)) + '" data-open-group="' + esc(groupSlug(g)) + '" tabindex="-1" aria-hidden="true">' +
-        '<img src="' + esc(p.src) + '" alt="" width="120" height="80" loading="lazy" decoding="async">' +
+      return '<a class="dc-photo" href="' + esc(groupHref(g)) + '" tabindex="-1" aria-hidden="true">' +
+        '<img src="' + esc(stripSrc(p.src)) + '" alt="" width="120" height="80" loading="lazy" decoding="async">' +
         (more ? '<span class="dc-more">+' + extra + '</span>' : '') + '</a>';
     }).join("") + '</div>';
   }
@@ -651,13 +692,17 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     var done = Number(g.deliveriesDone);
     if (!g.example && done >= 1) meta.push('<span class="dc-deliveries">' + done + (done === 1 ? " delivery done" : " deliveries done") + "</span>");
     if (catOf(g)) meta.push('<span class="dc-cat">' + esc(catOf(g)) + '</span>');
+    var sells = String(g.sellsTo || "").trim().toLowerCase();
+    if (sells === "individuals") meta.push('<span class="dc-sells">Sells to individuals</span>');
+    else if (sells === "groups") meta.push('<span class="dc-sells">Sells to groups</span>');
+    else if (sells === "both") meta.push('<span class="dc-sells">Sells to individuals and groups</span>');
     var wa = g.whatsapp && !g.example
       ? '<a class="dc-wa" data-wa="' + id + '" href="' + esc(waLink(g.whatsapp) + "?text=" + encodeURIComponent(waMessage(g, null))) + '" target="_blank" rel="noopener" aria-label="Message ' + esc(g.name) + ' on WhatsApp">' + waIcon + '<span>WhatsApp</span></a>'
       : "";
     return '<article class="dir-card" data-card-id="' + id + '" data-group="' + esc(slug) + '">' +
       '<div class="dc-head">' + avatarHTML(g) +
         '<div class="dc-id">' +
-          '<h3 class="dc-name"><a href="' + esc(groupHref(g)) + '" data-open-group="' + esc(slug) + '">' + esc(g.name) + '</a></h3>' +
+          '<h3 class="dc-name"><a href="' + esc(groupHref(g)) + '">' + esc(g.name) + '</a></h3>' +
           (loc ? '<p class="dc-loc">' + esc(loc) + '</p>' : '') +
         '</div>' +
         '<span class="status ' + st.cls + '">' + esc(st.label) + '</span>' +
@@ -666,7 +711,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
       (stats.length ? '<div class="dc-stats">' + stats.join("") + '</div>' : '') +
       dirPhotosHTML(g, id) +
       '<div class="dc-actions">' +
-        '<a class="dc-view" href="' + esc(groupHref(g)) + '" data-open-group="' + esc(slug) + '">' + esc(wordsFor(g).viewLabel) + '<span class="sr-only"> for ' + esc(g.name) + '</span></a>' +
+        '<a class="dc-view" href="' + esc(groupHref(g)) + '">' + esc(wordsFor(g).viewLabel) + '<span class="sr-only"> for ' + esc(g.name) + '</span></a>' +
         wa +
       '</div>' +
     '</article>';
@@ -692,14 +737,18 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
         "Bulk buying": "bulk buying groups",
         "Market runners": "market runners",
         "Food marts and wholesalers": "food marts or wholesalers",
-        "Christmas and Easter hampers": "Christmas and Easter hamper Organizers"
+        "Festive hampers and packages": "hamper sellers",
+        "Meat and protein shares": "meat and protein shares",
+        "Fresh produce sellers": "fresh produce sellers",
+        "Farm direct": "farm direct sellers",
+        "Soup and kitchen prep": "soup and kitchen prep sellers"
       };
       var title = catOnly ? "No " + esc(catWords[state.cat] || state.cat.toLowerCase()) + " listed yet"
         : (state.q.trim() || state.cat !== "All") ? "No groups match these filters" : (state.city !== "All" ? "No groups in " + esc(state.city) + " yet" : "No groups listed yet");
       html = '<div class="empty"><h3>' + title + '</h3>' +
         '<p>' + (catOnly ? "Run one? Get listed free and let new customers find you." : "Be the first to list here.") + '</p>' +
         '<div class="empty-actions"><a class="btn btn-gold" href="?find=1" data-find-open="' + esc(state.cat !== "All" ? state.cat : "") + '" aria-haspopup="dialog">Find me a group</a>' +
-        '<a class="btn btn-outline" href="#list-group" data-intent="founding" data-empty-cat="' + esc(state.cat) + '">List your group free</a></div></div>';
+        '<a class="btn btn-outline" href="#list-group" data-intent="founding" data-empty-cat="' + esc(state.cat) + '">List yours free</a></div></div>';
     }
     if (exampleShown) {
       html += '<div class="example-block">' + cardHTML(example, { lazy: true }) +
@@ -804,11 +853,11 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     var photos = Array.isArray(g.photos) ? g.photos.filter(function (p) { return p && p.src; }) : [];
     var src = g.logo || (photos[0] && photos[0].src) || "";
     var avatar = src
-      ? '<img class="hp-avatar hp-avatar-photo" src="' + esc(src) + '" alt="" width="40" height="40" decoding="async">'
+      ? '<img class="hp-avatar hp-avatar-photo" src="' + esc(avatarSrc(src)) + '" alt="" width="40" height="40" decoding="async">'
       : '<span class="hp-avatar" aria-hidden="true">' + esc(initials(g.name)) + '</span>';
     var meta = (catOf(g) ? '<span class="cat-pill">' + esc(catOf(g)) + '</span>' : '') + (g.city ? '<span>' + esc(g.city) + '</span>' : '');
     return '<div class="hp-row hp-row-live">' +
-      '<a class="hp-row-link" href="' + esc(groupHref(g)) + '" data-open-group="' + esc(slug) + '">' + avatar +
+      '<a class="hp-row-link" href="' + esc(groupHref(g)) + '">' + avatar +
       '<div class="hp-main"><div class="hp-line"><span class="hp-name">' + esc(g.name) + '</span><span class="status ' + st.cls + '">' + esc(st.label) + '</span></div>' +
       (meta ? '<div class="hp-meta">' + meta + '</div>' : '') + '</div></a>' +
       '<div class="hp-side">' + heroPriceHTML(g) +
@@ -839,11 +888,12 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
   renderCatChips();
   renderDirectory();
 
-  /* Group view routing: ?group=slug opens one group, All groups and Back return to the directory without a reload */
+  /* Group pages: every group has its own page at /<slug>/ (built by scripts/build-group-pages.js).
+     Old links like /?group=mimi are sent on to /mimi/, keeping the rest of the query (o=, m=, utm_...).
+     On a group page, All groups goes back to the directory on the home page. */
   var singleEl = document.getElementById("single-group");
   var holderEl = document.getElementById("single-group-card");
-  var homeTitle = document.title;
-  var route = { slug: "", dirScroll: 0, pushed: false };
+  var route = { slug: "" };
 
   function urlGroupSlug() {
     var v = "";
@@ -859,10 +909,10 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     try { window.scrollTo({ top: y, left: 0, behavior: "instant" }); } catch (err) { window.scrollTo(0, y); }
   }
   function setBrandLinks(single) {
-    document.querySelectorAll(".site-header .brand, .site-footer .brand").forEach(function (a) { a.setAttribute("href", single ? "./" : "#top"); });
+    document.querySelectorAll(".site-header .brand, .site-footer .brand").forEach(function (a) { a.setAttribute("href", single ? ROOT : "#top"); });
     document.querySelectorAll(".footer-nav a[href^='#']").forEach(function (a) {
       var h = a.getAttribute("href");
-      a.setAttribute("href", single ? "./" + h : h.replace(/^\.\//, ""));
+      a.setAttribute("href", single ? ROOT + h : h.replace(/^\.\//, ""));
     });
   }
   function openGroupView(g, doTrack) {
@@ -871,115 +921,43 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     document.body.classList.add("single-group-mode");
     document.body.classList.toggle("preview-group-mode", !!g.preview);
     setPreviewRobots(!!g.preview);
-    document.title = g.name + " on Pamoni";
     holderEl.innerHTML = cardHTML(g, {});
     applyDefaultPlans(holderEl);
-    holderEl.querySelectorAll('a[href^="#"]').forEach(function (a) { a.setAttribute("href", "./" + a.getAttribute("href")); });
+    holderEl.querySelectorAll('a[href^="#"]').forEach(function (a) { a.setAttribute("href", ROOT + a.getAttribute("href")); });
     singleEl.hidden = false;
     setBrandLinks(true);
     if (doTrack) track("group_view", { group_slug: route.slug, group_name: g.name || "", city: g.city || "", category: g.category || "" });
-    jumpScroll(0);
   }
   function setPreviewRobots(on) {
     var meta = document.querySelector('meta[name="robots"]');
-    if (meta) meta.setAttribute("content", on ? "noindex, nofollow" : "index, follow");
+    if (meta && on) meta.setAttribute("content", "noindex, nofollow");
   }
-  function closeGroupView(restoreScroll) {
-    route.slug = "";
-    document.body.classList.remove("single-group-mode");
-    document.body.classList.remove("preview-group-mode");
-    setPreviewRobots(false);
-    document.title = homeTitle;
-    if (singleEl) singleEl.hidden = true;
-    if (holderEl) holderEl.innerHTML = "";
-    setBrandLinks(false);
-    if (restoreScroll) jumpScroll(route.dirScroll || 0);
-  }
-  function urlWithGroup(slug) {
-    var q;
-    try { q = new URLSearchParams(location.search); } catch (err) { q = new URLSearchParams(); }
-    if (slug) q.set("group", slug); else q.delete("group");
-    var qs = q.toString();
-    return location.pathname + (qs ? "?" + qs : "");
-  }
-  function goToGroup(slug) {
-    var g = findLiveGroup(slug);
-    if (!g) return false;
-    if (route.slug === slug) { jumpScroll(0); return true; }
-    var inDirectory = !document.body.classList.contains("single-group-mode");
-    if (inDirectory) route.dirScroll = window.scrollY || window.pageYOffset || 0;
-    try {
-      if (inDirectory) { history.pushState({ pamoniGroup: slug, fromDirectory: true, dirScroll: route.dirScroll }, "", urlWithGroup(slug)); route.pushed = true; }
-      else history.replaceState({ pamoniGroup: slug, fromDirectory: route.pushed }, "", urlWithGroup(slug));
-    } catch (err) {}
-    openGroupView(g, true);
-    var h = document.querySelector("#single-group-card .listing-name");
-    if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
-    jumpScroll(0);
-    return true;
-  }
-  function goToDirectory() {
-    if (route.pushed && history.state && history.state.fromDirectory) { history.back(); return; }
-    try { history.pushState({ pamoniGroup: "" }, "", urlWithGroup("") ); } catch (err) {}
-    route.pushed = false;
-    closeGroupView(false);
-    var sec = document.getElementById("groups");
-    if (sec) {
-      var top = sec.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0);
-      try { window.scrollTo({ top: top, left: 0, behavior: "instant" }); } catch (err) { window.scrollTo(0, top); }
-    }
-  }
-
-  document.addEventListener("click", function (e) {
-    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    var t = e.target.closest ? e.target : null;
-    if (!t) return;
-    var back = t.closest(".header-all-groups, .single-group-links a[href='./#groups']");
-    if (back && document.body.classList.contains("single-group-mode")) {
-      e.preventDefault();
-      goToDirectory();
-      return;
-    }
-    var opener = t.closest("[data-open-group]");
-    if (opener) {
-      e.preventDefault();
-      goToGroup(opener.getAttribute("data-open-group"));
-      return;
-    }
-    var card = t.closest(".dir-card");
-    if (card && !t.closest("a, button")) {
-      goToGroup(card.getAttribute("data-group"));
-    }
-  });
-
-  window.addEventListener("popstate", function (e) {
-    var slug = urlGroupSlug();
-    var g = slug ? findLiveGroup(slug) : null;
-    if (g) {
-      if (route.slug !== slug) openGroupView(g, true);
-      route.pushed = !!(e.state && e.state.fromDirectory);
-      if (e.state && typeof e.state.dirScroll === "number") route.dirScroll = e.state.dirScroll;
-      return;
-    }
-    if (route.slug) {
-      closeGroupView(true);
-    }
-    route.pushed = false;
-  });
 
   (function initRoute() {
-    var slug = urlGroupSlug();
-    if (!slug) {
-      try { history.replaceState({ pamoniGroup: "", dirScroll: 0 }, "", location.href); } catch (err) {}
+    if (PAGE_GROUP) {
+      var pg = findLiveGroup(PAGE_GROUP);
+      if (pg) openGroupView(pg, true);
       return;
     }
+    var slug = urlGroupSlug();
+    if (!slug) return;
     var g = findLiveGroup(slug);
     if (!g || !singleEl || !holderEl) {
       var notice = document.getElementById("group-link-notice");
       if (notice) notice.hidden = false;
+      try {
+        var q0 = new URLSearchParams(location.search);
+        q0.delete("group");
+        var qs0 = q0.toString();
+        history.replaceState(history.state, "", location.pathname + (qs0 ? "?" + qs0 : "") + location.hash);
+      } catch (err) {}
       return;
     }
-    openGroupView(g, true);
+    var q;
+    try { q = new URLSearchParams(location.search); } catch (err) { q = new URLSearchParams(); }
+    q.delete("group");
+    var qs = q.toString();
+    location.replace(ROOT + encodeURIComponent(groupSlug(g)) + "/" + (qs ? "?" + qs : "") + location.hash);
   })();
 
   /* Update or claim a listing sheet, and organizer tools links (?claim=slug, ?intent=tools) */
@@ -1538,6 +1516,53 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     });
   }
 
+  /* Plans field wording per category, plus one optional date question for some categories */
+  var FORM_CAT_WORDS = {
+    "Fresh produce sellers": { label: "Items and prices today", placeholder: "Basket of tomatoes, price", hint: "You can update prices later on WhatsApp." },
+    "Farm direct": { label: "Products, minimum order and prices", placeholder: "Bag of rice 50kg, minimum order, price", date: "Harvest or supply days" },
+    "Meat and protein shares": { label: "Slot prices and sharing day", placeholder: "Full slot, price, sharing day", date: "Next sharing date", dateType: "date" },
+    "Soup and kitchen prep": { label: "Packs and prices", placeholder: "Blended pepper 1 litre, price" }
+  };
+  (function categoryFormWords() {
+    var sel = document.getElementById("f-cat");
+    if (!sel) return;
+    var label = document.getElementById("f-plans-label");
+    var plans = document.getElementById("f-plans");
+    var hint = document.getElementById("f-plans-hint");
+    var dateWrap = document.getElementById("f-extra-date-wrap");
+    var dateLabel = document.getElementById("f-extra-date-label");
+    var dateInput = document.getElementById("f-extra-date");
+    var base = { label: label ? label.textContent : "", placeholder: plans ? plans.getAttribute("placeholder") : "" };
+    function sync() {
+      var w = FORM_CAT_WORDS[sel.value] || {};
+      if (label) label.textContent = w.label || base.label;
+      if (plans) plans.setAttribute("placeholder", w.placeholder || base.placeholder);
+      if (hint) { hint.textContent = w.hint || ""; hint.hidden = !w.hint; }
+      if (dateWrap && dateInput) {
+        var showDate = !!w.date;
+        if (!showDate) dateInput.value = "";
+        dateWrap.hidden = !showDate;
+        if (showDate) {
+          if (dateLabel) dateLabel.textContent = w.date;
+          dateInput.type = w.dateType === "date" ? "date" : "text";
+          if (dateInput.type === "text") { dateInput.setAttribute("maxlength", "80"); dateInput.setAttribute("placeholder", "For example, every Saturday"); }
+          else { dateInput.removeAttribute("placeholder"); }
+        }
+      }
+    }
+    sel.addEventListener("change", sync);
+    sync();
+  })();
+
+  function extraDateLabel() { var l = document.getElementById("f-extra-date-label"); return l ? l.textContent : "Date"; }
+  function extraDateText() {
+    var wrap = document.getElementById("f-extra-date-wrap");
+    var v = val("f-extra-date");
+    if (!wrap || wrap.hidden || !v) return "";
+    var inp = document.getElementById("f-extra-date");
+    return inp && inp.type === "date" ? niceDate(v) : v;
+  }
+
   /* Location fields: country, Nigerian state or city/region */
   var COUNTRIES = ["Nigeria", "Ghana", "Kenya", "South Africa", "Uganda", "Rwanda", "United Kingdom", "United States", "Canada", "Other country"];
   var NG_STATES = ["Abia", "Adamawa", "Akwa Ibom", "Anambra", "Bauchi", "Bayelsa", "Benue", "Borno", "Cross River", "Delta", "Ebonyi", "Edo", "Ekiti", "Enugu", "FCT (Abuja)", "Gombe", "Imo", "Jigawa", "Kaduna", "Kano", "Katsina", "Kebbi", "Kogi", "Kwara", "Lagos", "Nasarawa", "Niger", "Ogun", "Ondo", "Osun", "Oyo", "Plateau", "Rivers", "Sokoto", "Taraba", "Yobe", "Zamfara"];
@@ -1717,6 +1742,9 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
         if (oExtra.length) lines.push("Additional states: " + oExtra.join(", "));
         if (oExtraRegions) lines.push("Additional cities or regions: " + oExtraRegions);
         if (areas) lines.push("Delivery areas: " + areas);
+        if (val("f-market")) lines.push("Main market or area: " + val("f-market"));
+        if (val("f-sells")) lines.push("Sells to: " + val("f-sells"));
+        if (extraDateText()) lines.push(extraDateLabel() + ": " + extraDateText());
         if (plans) lines.push("Plans: " + plans);
         if (cycleRequired || plans || start) lines.push("Payment schedule: " + val("f-sched"));
         if (start) lines.push("Start date: " + niceDate(start));
@@ -1768,6 +1796,8 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
           "Additional cities or regions": oExtraRegions || "None",
           Location: city,
           "Delivery areas": areas || "Not given",
+          "Main market or area": val("f-market") || "Not given",
+          "Sells to": val("f-sells") || "Both",
           Plans: plans || "Not given",
           "Start date": start ? niceDate(start) : "Not given",
           "Payment schedule": (curIntent === "tools" && !plans && !start) ? "Not given" : val("f-sched"),
@@ -1775,6 +1805,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
           Email: orgEmail || "Not given",
           "Social page": social || "Not given"
         };
+        if (extraDateText()) payload[extraDateLabel()] = extraDateText();
         if (claimState.slug) {
           payload["Request"] = "Update or claim listing";
           payload["Listing"] = claimState.name;
@@ -2029,7 +2060,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     var n = lbState.photos.length;
     lbState.i = (i + n) % n;
     var p = lbState.photos[lbState.i];
-    lbImg.src = p.src;
+    lbImg.src = rootUrl(p.src);
     lbImg.alt = p.alt || p.caption || "";
     lbCap.textContent = (p.caption ? p.caption + " (" : "(") + (lbState.i + 1) + " of " + n + ")";
     if (!p.caption) lbCap.textContent = (lbState.i + 1) + " of " + n;
@@ -2126,7 +2157,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     if (!more) return;
     var open = t.getAttribute("aria-expanded") === "true";
     t.setAttribute("aria-expanded", String(!open));
-    more.hidden = open;
+    more.querySelectorAll(".how-row-more").forEach(function (r) { r.hidden = open; });
     var txt = t.querySelector(".how-toggle-text");
     if (txt) txt.textContent = open ? "See all rules" : "Show fewer rules";
   });
@@ -2264,6 +2295,46 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     if (mq) { if (mq.addEventListener) mq.addEventListener("change", update); else if (mq.addListener) mq.addListener(update); }
     window.addEventListener("resize", function () { update(); });
     setup();
+  })();
+
+
+  /* Rotating hero words: "Find [fresh food | trusted sellers | food groups | market runners] near you".
+     Each word shows for about 2.5 seconds, the list plays twice, then it stops on "fresh food".
+     Reduced motion keeps the static first word. */
+  (function rotateHeadline() {
+    var track = document.getElementById("rot-track");
+    if (!track || PAGE_GROUP) return;
+    var reduce = false;
+    try { reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+    if (reduce) return;
+    var steps = track.children.length - 1;
+    var at = 0;
+    function tick() {
+      if (at >= steps) return;
+      at++;
+      track.style.transform = "translateY(-" + (at * 100 / (steps + 1)) + "%)";
+      if (at < steps) window.setTimeout(tick, 2500);
+    }
+    window.setTimeout(tick, 2500);
+  })();
+
+  /* Home page prices block: shown only when a city has current prices. Never shows sample prices. */
+  (function homePrices() {
+    var sec = document.getElementById("prices");
+    var P = window.PAMONI_PRICES;
+    if (!sec || !P || !window.PamoniPrices) return;
+    var cities = window.PamoniPrices.citiesWithPrices(P);
+    if (!cities.length) return;
+    var pick = cities.filter(function (c) { return c.slug === "lagos"; })[0] || cities[0];
+    var rows = pick.rows.slice(0, 6);
+    document.getElementById("prices-title").textContent = "Today's food prices in " + pick.name;
+    document.getElementById("prices-updated").textContent = "Last updated " + window.PamoniPrices.niceDate(pick.latest);
+    document.getElementById("prices-all").setAttribute("href", ROOT + "prices/" + pick.slug + "/");
+    document.getElementById("price-cities").innerHTML = cities.map(function (c) {
+      return '<a class="price-city" href="' + ROOT + 'prices/' + esc(c.slug) + '/">' + esc(c.name) + '</a>';
+    }).join("");
+    document.getElementById("prices-short").innerHTML = rows.map(function (r) { return window.PamoniPrices.rowHTML(r, ROOT); }).join("");
+    sec.hidden = false;
   })();
 
 })();
