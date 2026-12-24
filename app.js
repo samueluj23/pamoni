@@ -18,6 +18,8 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
   var PAMONI_WHATSAPP = "2348036230712";
   var PAMONI_EMAIL = "hello@usepamoni.com";
   var groups = Array.isArray(window.LIVE_GROUPS) ? window.LIVE_GROUPS : [];
+  /* Preview pages: Organizers who have not approved yet. Reachable only by their own link, never listed. */
+  var previewGroups = Array.isArray(window.PREVIEW_GROUPS) ? window.PREVIEW_GROUPS : [];
   var example = window.EXAMPLE_GROUP || null;
   var categories = window.PAMONI_CATEGORIES || ["Foodstuff savings", "Meat and cow sharing", "Bulk buying", "Market runners", "Food marts and wholesalers", "Christmas and Easter hampers"];
   /* Older category names map to the current ones */
@@ -108,13 +110,21 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     return '<span class="avatar avatar-mono" aria-hidden="true">' + esc(initials(g.name)) + '</span>';
   }
 
+  /* "Package 2 package" reads badly, so drop the plan word when the name already ends with it */
+  function planLabel(g, plan) {
+    var word = String(wordsFor(g).planWord || "");
+    var name = String(plan.name || "");
+    if (word && new RegExp("\\b" + word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i").test(name.trim())) return name;
+    return (name + " " + word).trim();
+  }
+
   function waMessage(g, plan) {
     if (g.whatsappText) {
       if (!plan) return g.whatsappText;
-      return String(g.whatsappText).replace(/\s+$/, "") + " I am interested in the " + plan.name + " " + wordsFor(g).planWord + " (" + plan.monthly + unitText(g, plan) + ").";
+      return String(g.whatsappText).replace(/\s+$/, "") + " I am interested in the " + planLabel(g, plan) + " (" + plan.monthly + unitText(g, plan) + ").";
     }
     var msg = "Hello, I saw " + g.name + " on Pamoni and I'm interested in " + wordsFor(g).join + ".";
-    if (plan) msg = "Hello, I saw " + g.name + " on Pamoni and I'm interested in the " + plan.name + " " + wordsFor(g).planWord + " (" + plan.monthly + unitText(g, plan) + ").";
+    if (plan) msg = "Hello, I saw " + g.name + " on Pamoni and I'm interested in the " + planLabel(g, plan) + " (" + plan.monthly + unitText(g, plan) + ").";
     return msg;
   }
 
@@ -304,6 +314,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
   function cardHTML(g, opts) {
     opts = opts || {};
     var isExample = !!g.example;
+    var isPreview = !!g.preview;
     var id = "card" + (++cardSeq);
     cardData[id] = g;
     var planList = groupPlans(g);
@@ -337,11 +348,12 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
 
     return '<article data-card-id="' + id + '" class="listing listing-detail' + (isExample ? " is-example" : "") + '">' +
       (isExample ? '<p class="listing-sample">Sample listing</p>' : '') +
+      (isPreview ? '<p class="listing-preview">Preview for the Organizer. This page is not listed on Pamoni yet.</p>' : '') +
       '<div class="listing-body">' +
         '<div class="listing-top"><span class="listing-tags"><span class="tag">' + esc(g.tag || "Founding Group") + '</span>' +
         (catOf(g) ? '<span class="cat-pill">' + esc(catOf(g)) + '</span>' : '') +
-        '<button type="button" class="verified-link verified-badge verify-open" data-verify-open aria-haspopup="dialog">' + shield + '<span>Verified by Pamoni</span></button></span>' +
-        '<span class="status ' + st.cls + '">' + esc(st.label) + '</span></div>' +
+        (isPreview ? '' : '<button type="button" class="verified-link verified-badge verify-open" data-verify-open aria-haspopup="dialog">' + shield + '<span>Verified by Pamoni</span></button>') + '</span>' +
+        (isPreview && !g.status ? '' : '<span class="status ' + st.cls + '">' + esc(st.label) + '</span>') + '</div>' +
         '<div class="listing-id">' + avatarHTML(g) + '<div class="listing-id-text">' +
         '<h3 class="listing-name">' + esc(g.name) + '</h3>' +
         '<p class="listing-loc">' + esc(loc) + '</p>' +
@@ -726,6 +738,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
   }
   function findLiveGroup(slug) {
     for (var i = 0; i < groups.length; i++) { if (groupSlug(groups[i]) === slug) return groups[i]; }
+    for (var j = 0; j < previewGroups.length; j++) { if (groupSlug(previewGroups[j]) === slug) return previewGroups[j]; }
     return null;
   }
   function jumpScroll(y) {
@@ -742,6 +755,8 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     if (!singleEl || !holderEl) return;
     route.slug = groupSlug(g);
     document.body.classList.add("single-group-mode");
+    document.body.classList.toggle("preview-group-mode", !!g.preview);
+    setPreviewRobots(!!g.preview);
     document.title = g.name + " on Pamoni";
     holderEl.innerHTML = cardHTML(g, {});
     applyDefaultPlans(holderEl);
@@ -751,9 +766,15 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     if (doTrack) track("group_view", { group_slug: route.slug, group_name: g.name || "", city: g.city || "", category: g.category || "" });
     jumpScroll(0);
   }
+  function setPreviewRobots(on) {
+    var meta = document.querySelector('meta[name="robots"]');
+    if (meta) meta.setAttribute("content", on ? "noindex, nofollow" : "index, follow");
+  }
   function closeGroupView(restoreScroll) {
     route.slug = "";
     document.body.classList.remove("single-group-mode");
+    document.body.classList.remove("preview-group-mode");
+    setPreviewRobots(false);
     document.title = homeTitle;
     if (singleEl) singleEl.hidden = true;
     if (holderEl) holderEl.innerHTML = "";
@@ -853,6 +874,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
   function findGroupBySlug(slug) {
     slug = String(slug || "").trim().toLowerCase();
     for (var i = 0; i < groups.length; i++) { if (groupSlug(groups[i]) === slug) return groups[i]; }
+    for (var j = 0; j < previewGroups.length; j++) { if (groupSlug(previewGroups[j]) === slug) return previewGroups[j]; }
     return null;
   }
 
@@ -1809,7 +1831,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     track("group_share", shareParams);
     var url = !g.example && groupSlug(g) ? groupUrl(g) : (location.origin && location.origin !== "null" ? location.origin + location.pathname + "#groups" : "https://usepamoni.com/#groups");
     var title = g.example ? "Pamoni" : (g.name || "Pamoni");
-    var text = g.example ? "Find verified savings and bulk-buying groups by city on Pamoni." : g.name + " is Verified on Pamoni. See packages, prices and past deliveries here.";
+    var text = g.example ? "Find verified savings and bulk-buying groups by city on Pamoni." : g.preview ? "See the packages, prices and past deliveries for " + g.name + " on Pamoni." : g.name + " is Verified on Pamoni. See packages, prices and past deliveries here.";
     var label = btn.querySelector("span");
     function feedback(msg) {
       if (!label) return;

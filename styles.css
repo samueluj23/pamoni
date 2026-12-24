@@ -1145,3 +1145,7 @@ button.verified-badge span{text-decoration:underline;text-decoration-style:dotte
   .hp-row-live{grid-template-columns:minmax(0,1fr)}
   .hp-row-live .hp-side{grid-column:1;flex-direction:row;align-items:center;justify-content:space-between;width:auto;margin:4px 0 0 48px}
 }
+
+/* Preview pages for Organizers who have not approved yet */
+.listing-preview{margin:0;padding:12px 20px;background:var(--sand);border-bottom:1px solid var(--line);font-size:.8125rem;font-weight:600;color:var(--pine);line-height:1.45}
+body.preview-group-mode .single-group-note{display:none}

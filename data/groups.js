@@ -118,3 +118,69 @@ window.LIVE_GROUPS = [
     ]
   }
 ];
+
+/*
+  PREVIEW_GROUPS: Organizer pages waiting for the Organizer's approval.
+  They open only by their own link (for example https://usepamoni.com/rewagold/) and never appear in All groups,
+  the hero, search, filters or the location list. They show "Preview" instead of "Verified by Pamoni".
+  When the Organizer approves, move the object into LIVE_GROUPS above, remove "preview: true", and run
+  node scripts/build-group-pages.js
+*/
+window.PREVIEW_GROUPS = [
+  {
+    name: "Rewagold Food Hub",
+    slug: "rewagold",
+    preview: true,
+    ogDescription: "Preview page for Rewagold Food Hub, Lokogoma, Abuja. 2027 foodstuff contribution packages with full item lists.",
+    tag: "Preview",
+    category: "Foodstuff savings",
+    city: "Abuja",
+    country: "Nigeria",
+    state: "FCT",
+    coverage: "Single state",
+    states: ["FCT"],
+    location: "Efab Estate, Lokogoma, Abuja",
+    facts: [
+      { label: "Scheme", value: "2027 Foodstuff Contribution" },
+      { label: "Payment", value: "Daily, weekly or monthly" }
+    ],
+    plansTitle: "Packages",
+    priceUnit: "daily",
+    plans: [
+      { name: "Package 1", monthly: "\u20A6250", total: "or \u20A67,750 monthly", items: [
+        "50kg Rice", "2L Groundnut oil", "5pcs of spaghetti", "Half ctn tomato paste", "2kg semo", "Maggi and salt"
+      ] },
+      { name: "Package 2", monthly: "\u20A6400", total: "or \u20A612,400 monthly", items: [
+        "50kg Rice", "3L Groundnut oil", "3L Palm oil", "Half ctn spaghetti", "1 ctn Indomitable", "400g Milo", "350g Milk",
+        "Maggi and salt", "1 pack of drink", "Detergent", "Crayfish paint rubber", "1 ctn Tomato paste"
+      ] },
+      { name: "Package 3", monthly: "\u20A6400", total: "or \u20A612,400 monthly", items: [
+        "25L Groundnut oil", "1 ctn spaghetti", "1 paint rubber crayfish", "800g Milo", "750g Milk", "Half ctn tomato paste", "Maggi and salt", "1 chicken"
+      ] },
+      { name: "Package 4", monthly: "\u20A6500", total: "or \u20A615,500 monthly", items: [
+        "50kg Rice", "5L Groundnut oil", "3L Palm oil", "1 ctn spaghetti", "1 ctn Indomitable", "800g Milo", "750g Milk",
+        "Half ctn tomato paste", "Maggi and salt", "1 paint rubber crayfish", "1 pack of drink", "1 chicken"
+      ] },
+      { name: "Package 5", monthly: "\u20A6500", total: "or \u20A615,500 monthly", items: [
+        "50kg Rice", "10L Groundnut oil", "1 ctn spaghetti", "1 ctn Indomitable", "800g Milo", "750g Milk", "1 ctn tomato paste",
+        "Maggi and salt", "1 pack of drink", "Detergent", "1 chicken"
+      ] },
+      { name: "Package 6", monthly: "\u20A6500", total: "or \u20A615,500 monthly", items: [
+        "50kg Rice", "25L Groundnut oil", "1 ctn spaghetti", "1 ctn tomato paste", "1 Chicken", "Maggi and salt"
+      ] },
+      { name: "Provision package", monthly: "\u20A65,500", unit: "monthly", total: "January to December", items: [
+        "Half carton of 170g detergent", "Half carton of bar soap", "4 rolls of Nasco cornflakes", "4 rolls of Coco Pop",
+        "300g Golden Morn (2)", "5 rolls of Milo", "5 rolls of milk", "2kg 3 in 1 Checkers custard", "1kg sugar"
+      ] }
+    ],
+    defaultPlan: 0,
+    packagesNote: "Each package shows its daily and monthly price. Tap any package to see what is inside, or message Rewagold Food Hub on WhatsApp for full details.",
+    whatsapp: "08132514517",
+    whatsappDisplay: "0813 251 4517",
+    whatsappText: "Hi Rewagold Food Hub, I found your group on Pamoni and would like to join.",
+    reviews: [],
+    photos: [
+      { src: "assets/groups/rewagold-sharing-1.jpg", alt: "Past sharing with rows of packed foodstuff parcels on yellow kegs in a compound" }
+    ]
+  }
+];

@@ -29,7 +29,9 @@ function loadGroups() {
   var sandbox = { window: {} };
   vm.createContext(sandbox);
   vm.runInContext(code, sandbox, { filename: "data/groups.js" });
-  return Array.isArray(sandbox.window.LIVE_GROUPS) ? sandbox.window.LIVE_GROUPS : [];
+  var live = Array.isArray(sandbox.window.LIVE_GROUPS) ? sandbox.window.LIVE_GROUPS : [];
+  var preview = Array.isArray(sandbox.window.PREVIEW_GROUPS) ? sandbox.window.PREVIEW_GROUPS : [];
+  return live.concat(preview);
 }
 
 function slugify(g) {
@@ -128,6 +130,7 @@ function page(g, slug) {
     '<meta property="og:image" content="' + esc(img) + '">',
     '<meta property="og:image:secure_url" content="' + esc(img) + '">'
   ];
+  if (g.preview) lines.splice(lines.indexOf('<meta name="theme-color" content="#0B3B2E">') + 1, 0, '<meta name="robots" content="noindex, nofollow">');
   if (size) {
     lines.push('<meta property="og:image:type" content="' + size.type + '">');
     lines.push('<meta property="og:image:width" content="' + size.w + '">');
