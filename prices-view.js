@@ -143,6 +143,8 @@
   var rows = cityRows(P, page);
   var filled = document.getElementById("price-filled");
   var empty = document.getElementById("price-empty");
+  var report = document.getElementById("price-report");
+  if (report) report.hidden = !rows.length;
   if (!rows.length) {
     if (filled) filled.hidden = true;
     if (empty) empty.hidden = false;

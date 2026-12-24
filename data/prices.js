@@ -15,6 +15,7 @@
     // { city: "abuja", item: "Rice", unit: "50kg bag", market: "", low: 80000, high: 80000, seller: "Seller name", whatsapp: "08000000000", date: "2026-12-29" },
 
   Fields
+    updateEvery  how often sellers in that city send prices, shown on the city page
     city      "lagos", "abuja" or "port-harcourt" (see cities below)
     item      what is sold, for example "Tomatoes", "Rice", "Chicken"
     unit      how it is sold, for example "basket", "50kg bag", "paint bucket", "kg"
@@ -37,9 +38,9 @@
 */
 window.PAMONI_PRICES = {
   cities: [
-    { slug: "lagos", name: "Lagos", state: "Lagos" },
-    { slug: "abuja", name: "Abuja", state: "FCT" },
-    { slug: "port-harcourt", name: "Port Harcourt", state: "Rivers" }
+    { slug: "lagos", name: "Lagos", state: "Lagos", updateEvery: "each morning" },
+    { slug: "abuja", name: "Abuja", state: "FCT", updateEvery: "once a week" },
+    { slug: "port-harcourt", name: "Port Harcourt", state: "Rivers", updateEvery: "once a week" }
   ],
   staleDays: 7,
   minSellersToIndex: 3,

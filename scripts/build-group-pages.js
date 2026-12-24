@@ -253,21 +253,39 @@ function groupPage(home, g, slug) {
   html = html.replace(/<h1 id="hero-title">([\s\S]*?)<\/h1>/, '<p class="hero-title-copy" id="hero-title">$1</p>');
 
   html = html.replace('<section class="single-group" id="single-group" aria-label="Group listing" hidden>', '<section class="single-group" id="single-group" aria-label="Group listing">');
-  var crumbHTML = '<nav class="crumbs group-crumbs" aria-label="Breadcrumb"><a href="../">Pamoni</a><span class="crumb-item"><span class="crumb-sep" aria-hidden="true"></span><a href="../#groups">Sellers and groups</a></span><span class="crumb-item"><span class="crumb-sep" aria-hidden="true"></span><span aria-current="page">' + esc(g.name) + '</span></span></nav>';
+  var crumbHTML = '<nav class="crumbs group-crumbs" aria-label="Breadcrumb"><a href="../">Pamoni</a><span class="crumb-item"><span class="crumb-sep" aria-hidden="true"></span><a href="../#groups">Find sellers and groups</a></span><span class="crumb-item"><span class="crumb-sep" aria-hidden="true"></span><span aria-current="page">' + esc(g.name) + '</span></span></nav>';
   html = html.replace('<div class="single-group-inner">', '<div class="single-group-inner">\n      ' + crumbHTML);
   html = html.replace('<div class="single-group-card" id="single-group-card"></div>', '<div class="single-group-card" id="single-group-card">' + staticListing(g) + '</div>');
+  var LUCIDE = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+  var ICON_USERS = '<svg class="more-icon" ' + LUCIDE + '><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
+  var ICON_TAG = '<svg class="more-icon" ' + LUCIDE + '><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg>';
+  var ICON_CHEVRON = '<svg class="more-chevron" ' + LUCIDE + '><path d="m9 18 6-6-6-6"/></svg>';
+  function moreRow(href, icon, label, sub) {
+    return '<li><a class="more-row" href="' + href + '">' + icon +
+      '<span class="more-text"><span class="more-label">' + label + '</span>' + (sub ? '<span class="more-sub">' + sub + '</span>' : '') + '</span>' +
+      ICON_CHEVRON + '</a></li>';
+  }
   var more = [];
-  var citySlug = citySlugFor(g);
-  if (citySlug && !preview) more.push('<li><a href="../prices/' + citySlug + '/">Food prices in ' + esc(g.city) + '</a></li>');
   if (!preview) {
     LIVE.forEach(function (o) {
       var os = slugify(o);
-      if (os !== slug) more.push('<li><a href="../' + esc(os) + '/">' + esc(o.name) + (o.city ? ", " + esc(o.city) : "") + '</a></li>');
+      if (os === slug) return;
+      var sub = [o.category, o.city].filter(Boolean).map(esc).join(", ");
+      more.push(moreRow('../' + esc(os) + '/', ICON_USERS, esc(o.name), sub));
     });
+    var citySlug = citySlugFor(g);
+    if (citySlug && cityState(citySlug).rows > 0) {
+      more.push(moreRow('../prices/' + citySlug + '/', ICON_TAG, 'Food prices in ' + esc(g.city), 'Sent by sellers and market runners'));
+    }
   }
-  if (more.length) {
-    html = html.replace('<div class="single-group-links">', '<div class="group-more"><p>More on Pamoni</p><ul>' + more.join("") + '</ul></div>\n        <div class="single-group-links">');
-  }
+  var moreHTML = '<section class="group-more" aria-labelledby="more-on-pamoni">' +
+    '<h2 class="group-more-title" id="more-on-pamoni">More on Pamoni</h2>' +
+    (more.length ? '<ul class="more-list">' + more.join("") + '</ul>' : '') +
+    '<div class="more-actions">' +
+    '<a class="btn btn-gold more-primary" href="../#list-group" data-intent="founding">List yours free</a>' +
+    '<a class="btn btn-outline more-secondary" href="../#groups">Find sellers and groups</a>' +
+    '</div></section>';
+  html = html.replace(/<div class="single-group-links">[\s\S]*?<\/div>/, moreHTML);
   return "<!-- Built by scripts/build-group-pages.js from data/groups.js and index.html. Edit those, then rebuild. -->\n" + html;
 }
 
@@ -353,7 +371,7 @@ function priceShell(opts) {
   L.push('<a class="skip-link" href="#main">Skip to content</a>');
   L.push('<header class="site-header"><div class="container header-inner">');
   L.push('  <a class="brand" href="' + root + '" aria-label="Pamoni home"><img src="' + root + 'assets/pamoni-pfp-1-together-p.svg" alt="" width="36" height="36" class="brand-mark"><span class="brand-name">Pamoni</span></a>');
-  L.push('  <a class="legal-back" href="' + root + '#groups">Sellers and groups</a>');
+  L.push('  <a class="legal-back" href="' + root + '#groups">Find sellers and groups</a>');
   L.push("</div></header>");
   L.push('<main id="main" class="prices-page"><div class="prices-inner">');
   L.push(opts.body);
@@ -362,7 +380,7 @@ function priceShell(opts) {
   L.push('  <div class="footer-brand"><a class="brand" href="' + root + '" aria-label="Pamoni home"><img src="' + root + 'assets/pamoni-pfp-1-together-p.svg" alt="" width="32" height="32" class="brand-mark" loading="lazy"><span class="brand-name">Pamoni</span></a>');
   L.push('  <p class="footer-disclaimer">Pamoni helps people find fresh food, trusted sellers and food groups near them. Payments go directly to each seller or group.</p></div>');
   L.push('  <nav class="footer-nav" aria-label="Footer">');
-  L.push('    <a href="' + root + 'prices/">Prices</a><a href="' + root + '#groups">Sellers and groups</a><a href="' + root + 'verify/">How we verify</a><a href="' + root + 'terms/">Terms</a><a href="' + root + 'privacy/">Privacy</a>');
+  L.push('    <a href="' + root + 'prices/">Prices</a><a href="' + root + '#groups">Find sellers and groups</a><a href="' + root + 'verify/">How we verify</a><a href="' + root + 'terms/">Terms</a><a href="' + root + 'privacy/">Privacy</a>');
   L.push('    <a href="https://x.com/usepamoni" target="_blank" rel="noopener">@usepamoni</a>');
   L.push("  </nav></div>");
   L.push('  <div class="container footer-bottom"><p>&copy; 2026 Pamoni</p></div>');
@@ -370,11 +388,13 @@ function priceShell(opts) {
   return L.join("\n") + "\n";
 }
 
+function everyText(city) { return String((city && city.updateEvery) || "each morning"); }
+
 function joinButtons(cityName, root) {
-  var text = "Hi Pamoni, I sell food in " + cityName + " and would like to send my prices.";
+  var text = "Hi Pamoni, I sell foodstuff in " + cityName + " and would like to send my prices.";
   return '<div class="hero-actions">' +
     '<a class="btn-wa" data-join-wa href="https://wa.me/2348036230712?text=' + encodeURIComponent(text) + '" target="_blank" rel="noopener">' + WA_ICON + 'Send prices on WhatsApp</a>' +
-    '<a class="btn btn-outline btn-lg" href="' + root + '#list-group">Use the listing form</a>' +
+    '<a class="btn btn-outline" href="' + root + '#list-group">Fill the form instead</a>' +
     '</div>';
 }
 
@@ -399,14 +419,14 @@ function cityPage(city) {
     '  <div class="prices-block"><ul class="price-list" id="price-rows"></ul>',
     '  <p class="price-note">Prices are reported by sellers and shoppers and can change during the day. Confirm on WhatsApp before you pay.</p></div>',
     '  <div class="prices-block" id="price-sellers-wrap"><h2>Buy from sellers near you</h2><div class="seller-cards" id="price-sellers"></div></div>',
-    '  <div class="prices-block"><h2>Sell food in ' + esc(city.name) + '?</h2><p>Send your prices each morning and get your name on this page, free.</p>' + joinButtons(city.name, root) + '</div>',
+    '  <div class="prices-block"><h2>Sell foodstuff in ' + esc(city.name) + '?</h2><p>Send your prices ' + everyText(city) + ' and get your name on this page, free.</p>' + joinButtons(city.name, root) + '</div>',
     "</div>",
     '<div class="price-empty" id="price-empty"' + (st.rows ? " hidden" : "") + '>',
-    "  <h2>Prices are coming in. Sellers here send them each morning.</h2>",
-    "  <p>Sell food or run market errands in " + esc(city.name) + "? Send your prices and get your name on this page, free.</p>",
+    "  <h2>Prices are coming in. Sellers here send them " + everyText(city) + ".</h2>",
+    "  <p>Sell foodstuff or run market errands in " + esc(city.name) + "? Send your prices and get your name on this page, free.</p>",
     joinButtons(city.name, root),
     "</div>",
-    '<p class="price-report"><a href="https://wa.me/2348036230712?text=' + encodeURIComponent("Hi Pamoni, I want to report a price on the " + city.name + " prices page.") + '" target="_blank" rel="noopener">Report a wrong price</a></p>',
+    '<p class="price-report" id="price-report"' + (st.rows ? '' : ' hidden') + '><a href="https://wa.me/2348036230712?text=' + encodeURIComponent("Hi Pamoni, I want to report a price on the " + city.name + " prices page.") + '" target="_blank" rel="noopener">Report a wrong price</a></p>',
     '<div class="prices-block"><h2>Other cities</h2>' + cityLinkList(city.slug, "../") + "</div>"
   ].join("\n    ");
   var ld = null;

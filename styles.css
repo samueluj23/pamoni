@@ -280,6 +280,7 @@ button,input,textarea{font:inherit;color:inherit}
 .error{margin-top:6px;font-size:.8125rem;color:var(--clay);font-weight:500}
 .field-row{display:grid;gap:0}
 @media (min-width:560px){.field-row{grid-template-columns:1fr 1fr;gap:16px}}
+#apply-form .loc-row{grid-template-columns:1fr 1fr;gap:12px}
 .form-fine{margin-top:12px;font-size:.8125rem;color:var(--slate);text-align:center}
 .confirm-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .confirm-head .icon{color:var(--leaf);width:24px;height:24px}
@@ -519,8 +520,8 @@ body.lb-open{overflow:hidden}
 
 /* Form select */
 select{font:inherit;color:inherit}
-#f-cat{width:100%;min-height:48px;padding:10px 40px 10px 14px;border-radius:10px;border:1px solid var(--line-strong);background:var(--white) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235E6761' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>") no-repeat right 12px center;background-size:18px;appearance:none;-webkit-appearance:none}
-#f-cat:focus{outline:3px solid var(--leaf);outline-offset:1px;border-color:var(--leaf)}
+#f-cat-old-select{width:100%;min-height:48px;padding:10px 40px 10px 14px;border-radius:10px;border:1px solid var(--line-strong);background:var(--white) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235E6761' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>") no-repeat right 12px center;background-size:18px;appearance:none;-webkit-appearance:none}
+#f-cat-old-select:focus{outline:3px solid var(--leaf);outline-offset:1px;border-color:var(--leaf)}
 
 /* Step number and icon on one row; steps sit on cream inside the white band */
 .steps li .step-num{margin-right:8px}
@@ -1287,9 +1288,6 @@ html:has(body.wa-bar-on){scroll-padding-bottom:calc(84px + env(safe-area-inset-b
 
 /* ---------- Group pages: breadcrumb and related links ---------- */
 .group-crumbs{margin:0 0 12px}
-.group-more{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:.9375rem;color:var(--slate)}
-.group-more ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 20px}
-.group-more a{display:inline-flex;align-items:center;min-height:44px;color:var(--leaf);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .dc-sells{color:var(--slate)}
 
 /* ---------- 404 ---------- */
@@ -1305,3 +1303,120 @@ html:has(body.wa-bar-on){scroll-padding-bottom:calc(84px + env(safe-area-inset-b
 @media (min-width:960px){.hero h1{font-size:clamp(2.75rem,4.4vw,3.375rem)}}
 
 .crumb-item{display:inline-flex;align-items:center;gap:8px}
+
+/* ---------- Tap targets: inline text links and wrapped card names get a 44 px hit area ---------- */
+.dc-name a{padding-top:13px;padding-bottom:13px}
+.dc-name a::after{content:none}
+p a:not(.btn):not(.claim-link):not(.confirm-back),
+li a:not(.btn),
+.legal-card a:not(.btn),
+.sheet p a:not(.btn),
+.find-privacy a{padding-top:15px;padding-bottom:15px}
+.legal-toc li{padding:0}
+.legal-toc a{display:inline-flex;align-items:center;min-height:44px;padding-top:0;padding-bottom:0}
+.confirm-back{min-height:44px}
+.hero-find a{padding-left:0}
+p:has(> a):not(.hero-find), li:has(> a), .legal-switch, .find-privacy{line-height:46px}
+
+.footer-nav a{min-width:44px;justify-content:center}
+.crumbs a{min-width:44px;justify-content:center}
+.find-privacy{padding-bottom:4px}
+
+/* ---------- Group pages: "More on Pamoni" list ---------- */
+.single-group-note{justify-content:flex-start;align-items:flex-start;gap:8px;margin:20px 0 0;padding:14px 0 0;border-top:1px solid var(--line);text-align:left}
+.group-more{margin-top:22px;padding-top:0;border-top:0;font-size:1rem;color:var(--ink)}
+.group-more-title{margin:0 0 4px;font-family:var(--display);font-size:1.0625rem;font-weight:700;line-height:1.3;color:var(--night);text-align:left}
+.more-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.more-list li{margin:0;padding:0}
+.more-list li + li{border-top:1px solid var(--line)}
+.more-row{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 4px;color:var(--night);text-decoration:none;border-radius:8px}
+.more-row:hover{background:rgba(11,59,46,.04)}
+.more-row:hover .more-label{text-decoration:underline;text-underline-offset:3px}
+.more-row:focus-visible{outline:3px solid var(--leaf);outline-offset:-3px}
+.more-icon{flex:none;width:20px;height:20px;color:var(--leaf)}
+.more-text{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.more-label{font-family:var(--display);font-weight:600;font-size:.9375rem;line-height:1.35;color:var(--night)}
+.more-sub{font-size:.8125rem;line-height:1.4;color:var(--slate)}
+.more-chevron{flex:none;width:18px;height:18px;color:var(--slate)}
+.more-actions{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.more-actions .btn{min-height:48px;width:100%;justify-content:center}
+.more-actions .more-secondary{background:transparent;border-color:var(--line-strong);color:var(--pine)}
+@media (min-width:640px){.more-actions{flex-direction:row;gap:12px}.more-actions .btn{width:auto;padding-left:22px;padding-right:22px}}
+.pt-organizer-mode .more-actions .more-primary{display:none}
+
+/* ---------- Button system: one height (48 px), radius (10 px) and gap (12 px) for button pairs ---------- */
+.btn,.btn-lg,.btn-wa,.cta-btn,.dc-view,.dc-wa,.more-actions .btn{min-height:48px;border-radius:10px}
+.btn-wa{padding:0 20px}
+.btn-wa svg{flex:none}
+.hero-actions,.more-actions,.nf .hero-actions,.dc-actions,.action-row{gap:12px}
+.hero-actions .btn-wa{min-height:48px}
+@media (max-width:639px){
+  .hero-actions{flex-direction:column;align-items:stretch}
+  .hero-actions > .btn,.hero-actions > .btn-wa,.hero-actions > a{width:100%;flex:none}
+  .nf .hero-actions > a{width:100%}
+  .more-actions{flex-direction:column}
+  .more-actions .btn{width:100%}
+}
+@media (min-width:640px){
+  .hero-actions{flex-direction:row;align-items:center}
+  .hero-actions > .btn,.hero-actions > .btn-wa{width:auto}
+}
+.single-group-foot .group-more,.single-group-foot .single-group-note{text-align:left}
+.more-text{text-align:left}
+/* ---------- Button system, part 2: share buttons, sheet and form actions, directory cards ---------- */
+.share-btn,.pt-status-btn,.pt-btn,.sheet-photo-btn{min-height:48px;border-radius:10px}
+.action-row.has-status{gap:12px}
+.action-row.has-status .share-btn,.action-row.has-status .pt-status-btn{min-height:48px;gap:8px;white-space:nowrap}
+.sheet-actions,.confirm-actions,.verify-actions,.rv-actions{gap:12px}
+.pt-actions{gap:12px}
+.sheet-actions .btn,.confirm-actions .btn,.verify-actions .btn,.rv-actions .btn{min-height:48px}
+@media (max-width:374px){
+  .dc-actions{flex-direction:column;align-items:stretch}
+  .dc-actions .dc-view,.dc-actions .dc-wa{width:100%;flex:none}
+}
+@media (max-width:639px){
+  .confirm-actions,.verify-actions{flex-direction:column;align-items:stretch}
+  .confirm-actions .btn,.verify-actions .btn{width:100%;flex:none}
+}
+
+/* ---------- Short listing form: "What do you do?" choices, category chips, step 2 ---------- */
+.field-label{display:block;margin-bottom:8px;font-weight:600;color:var(--night)}
+.do-grid{display:grid;gap:8px}
+.do-opt{position:relative;display:block;margin:0}
+.do-opt input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.do-opt span{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:10px 16px;border:1.5px solid var(--line-strong);border-radius:10px;background:var(--white);font-family:var(--display);font-weight:700;font-size:1rem;color:var(--night);cursor:pointer}
+.do-opt .do-check{width:20px;height:20px;flex:none;opacity:0;color:var(--pine);fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.do-opt input:checked+span{border-color:var(--pine);background:var(--sand);box-shadow:inset 0 0 0 1px var(--pine)}
+.do-opt input:checked+span .do-check{opacity:1}
+.do-opt input:focus-visible+span{outline:3px solid var(--leaf);outline-offset:2px}
+.chip-grid{display:flex;flex-wrap:wrap;gap:8px}
+.chip-opt{position:relative;display:inline-block;margin:0}
+.chip-opt input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chip-opt span{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1.5px solid var(--line-strong);border-radius:10px;background:var(--white);font-size:.9375rem;font-weight:600;color:var(--night);cursor:pointer}
+.chip-opt input:checked+span{border-color:var(--pine);background:var(--pine);color:var(--cream)}
+.chip-opt input:focus-visible+span{outline:3px solid var(--leaf);outline-offset:2px}
+.step2-head{display:flex;gap:12px;align-items:flex-start;margin:0 0 20px;padding:14px 16px;border-radius:12px;background:var(--sand);outline:none}
+.step2-head .icon-ok{flex:none;width:24px;height:24px;color:var(--leaf);margin-top:1px}
+.step2-head h3{margin:0 0 2px;font-size:1.0625rem;line-height:1.35;color:var(--night)}
+.step2-head p{margin:0;font-size:.9375rem;line-height:1.45;color:var(--slate)}
+.step2-actions{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.step2-actions .btn{width:100%;min-height:48px;justify-content:center}
+.step2-error{margin-top:12px}
+@media (min-width:640px){.step2-actions{flex-direction:row}.step2-actions .btn{width:auto;padding-left:22px;padding-right:22px}}
+.field .do-opt input,.field .chip-opt input,.do-opt input,.chip-opt input{position:absolute;inset:0;width:100%;min-height:0;height:100%;margin:0;padding:0;border:0;opacity:0;appearance:none;-webkit-appearance:none;background:none}
+.field-label{font-size:.875rem}
+.field-label .opt{font-weight:400;color:var(--slate)}
+.do-field{margin:0 0 18px}
+.chip-grid > .chip-opt{display:inline-flex;width:auto;flex:0 0 auto}
+.chip-grid{gap:8px}
+.chip-opt span{padding:8px 11px;font-size:.875rem}
+.chip-opt{margin:0}
+@media (max-width:559px){#apply-form .loc-row{grid-template-columns:1fr;gap:0}}
+@media (max-width:639px){
+  #apply-form .field{margin-bottom:14px}
+  #apply-form .do-field{margin-bottom:14px}
+  #apply-form .do-grid{gap:6px}
+  #apply-form .form-card{padding:20px 16px}
+  .form-card:has(#apply-form){padding:20px 16px}
+}
+[hidden]{display:none!important}

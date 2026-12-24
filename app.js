@@ -1253,6 +1253,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     if (wantIntent && INTENT_META[wantIntent]) {
       setRole("organizer");
       setIntent(wantIntent);
+      if (wantIntent === "tools" || wantIntent === "both") { pendingIntent = wantIntent; setDoes("group"); }
       if (wantIntent === "tools") track("tools_cta_land", { source: "link" });
     }
   }
@@ -1426,22 +1427,33 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
   });
   document.querySelectorAll(".acc-panel").forEach(function (p) { p.hidden = false; p.setAttribute("aria-hidden", "true"); p.setAttribute("inert", ""); });
 
-  /* Application form */
+  /* Application form: short step 1, optional step 2 after a successful send */
   var form = document.getElementById("apply-form");
   var confirmBox = document.getElementById("confirm");
   var summaryEl = document.getElementById("summary");
   var switchMember = document.getElementById("switch-member");
+  var step1 = document.getElementById("step1-fields");
+  var step2 = document.getElementById("step2-fields");
+  var roleSwitch = form ? form.querySelector(".role-switch") : null;
 
   var INTENT_META = {
-    founding: { label: "Founding listing (free)", tag: "[Founding]", btn: "Apply for founding spot" },
-    tools: { label: "Organizer tools early access", tag: "[Tools]", btn: "Get early access" },
-    both: { label: "Both", tag: "[Founding + Tools]", btn: "Submit application" }
+    founding: { label: "Founding listing (free)", tag: "[Founding]" },
+    tools: { label: "Organizer tools early access", tag: "[Tools]" },
+    both: { label: "Both", tag: "[Founding + Tools]" }
   };
+  var DOES_LABEL = { sell: "I sell foodstuff", errands: "I run market errands", group: "I run a food group" };
+  var pendingRef = null;   /* set after step 1 is sent; step 2 and the done screen use it */
+  var pendingIntent = "";  /* ?intent=tools or a tools link, applied in step 2 */
 
   function role() {
     var r = form && form.querySelector('input[name="role"]:checked');
     return r ? r.value : "organizer";
   }
+  function does() {
+    var r = form && form.querySelector('input[name="does"]:checked');
+    return r ? r.value : "";
+  }
+  function isGroupRunner() { return does() === "group"; }
   function intent() {
     var r = form && form.querySelector('input[name="intent"]:checked');
     return (r && INTENT_META[r.value]) ? r.value : "founding";
@@ -1449,6 +1461,17 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
   function groupSize() {
     var r = form && form.querySelector('input[name="groupSize"]:checked');
     return r ? r.value : "";
+  }
+  function catVal(id) {
+    var box = document.getElementById(id);
+    var r = box && box.querySelector('input[type="radio"]:checked');
+    return r ? r.value : "";
+  }
+  function setCat(id, value) {
+    var box = document.getElementById(id);
+    if (!box) return;
+    var r = Array.prototype.filter.call(box.querySelectorAll('input[type="radio"]'), function (x) { return x.value === value; })[0];
+    if (r) { r.checked = true; r.dispatchEvent(new Event("change", { bubbles: true })); }
   }
   function setIntent(v) {
     if (!form || !INTENT_META[v]) return;
@@ -1458,25 +1481,20 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     var sizeWrap = document.getElementById("size-wrap");
     if (sizeWrap) {
       sizeWrap.hidden = !showSize;
-      if (!showSize) {
-        sizeWrap.querySelectorAll('input[name="groupSize"]').forEach(function (r) { r.checked = false; });
-      }
+      if (!showSize) sizeWrap.querySelectorAll('input[name="groupSize"]').forEach(function (r) { r.checked = false; });
     }
-    var cycleOptional = v === "tools";
-    form.querySelectorAll(".cycle-opt").forEach(function (el) { el.hidden = !cycleOptional; });
-    var plansEl = document.getElementById("f-plans");
-    var startEl2 = document.getElementById("org-start");
-    if (plansEl) plansEl.required = !cycleOptional;
-    if (startEl2) startEl2.required = !cycleOptional;
-    if (cycleOptional) {
-      setErr("f-plans", "e-plans", "");
-      setErr("org-start", "e-start", "");
-    }
-    if (role() === "organizer") {
-      document.getElementById("submit-btn").textContent = INTENT_META[v].btn;
-      var fineEl = document.getElementById("form-fine");
-      if (fineEl) fineEl.textContent = v === "tools" ? "We will reach out on WhatsApp or email as soon as organizer tools open." : "We review every submission and reply on WhatsApp or email.";
-    }
+  }
+  function setDoes(v) {
+    if (!form || !DOES_LABEL[v]) return;
+    var input = form.querySelector('input[name="does"][value="' + v + '"]');
+    if (input) input.checked = true;
+    syncDoes();
+  }
+  function syncDoes() {
+    var org2 = document.getElementById("org-step2");
+    if (org2) org2.hidden = !isGroupRunner();
+    var err = document.getElementById("e-do");
+    if (does() && err) { err.hidden = true; err.textContent = ""; }
   }
   function setRole(v) {
     if (!form) return;
@@ -1484,27 +1502,35 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     if (input) input.checked = true;
     document.getElementById("organizer-fields").hidden = v !== "organizer";
     document.getElementById("member-fields").hidden = v !== "member";
-    document.getElementById("submit-btn").textContent = v === "member" ? "Join waitlist" : INTENT_META[intent()].btn;
+    var btn = document.getElementById("submit-btn");
+    if (btn) btn.textContent = v === "member" ? "Join the waitlist" : "Get my free page";
     var fine = document.getElementById("form-fine");
-    if (fine) fine.textContent = v === "member" ? "No spam. We only message when groups open." : (intent() === "tools" ? "We will reach out on WhatsApp or email as soon as organizer tools open." : "We review every submission and reply on WhatsApp or email.");
+    if (fine) fine.textContent = v === "member" ? "We'll message you on WhatsApp when sellers and groups open near you." : "We'll message you on WhatsApp to set up your page.";
   }
   if (form) {
     form.querySelectorAll('input[name="role"]').forEach(function (r) { r.addEventListener("change", function () { setRole(r.value); }); });
     form.querySelectorAll('input[name="intent"]').forEach(function (r) { r.addEventListener("change", function () { setIntent(r.value); }); });
+    form.querySelectorAll('input[name="does"]').forEach(function (r) {
+      r.addEventListener("change", function () {
+        syncDoes();
+        if (r.value === "errands" && !catVal("f-cat")) setCat("f-cat", "Market runners");
+      });
+    });
+    var catBox = document.getElementById("f-cat");
+    if (catBox) catBox.addEventListener("change", function () { setErr("f-cat", "e-cat", ""); });
     setIntent(intent());
+    setRole(role());
   }
   document.addEventListener("click", function (e) {
     var link = e.target.closest('a[data-intent], button[data-scroll="#list-group"]');
     if (!link) return;
     var targetIntent = link.getAttribute("data-intent") || "founding";
+    if (pendingRef) return;
     setRole("organizer");
+    if (targetIntent === "tools" || targetIntent === "both") { pendingIntent = targetIntent; setDoes("group"); }
     setIntent(targetIntent);
     var emptyCat = link.getAttribute("data-empty-cat");
-    var catSel = document.getElementById("f-cat");
-    if (emptyCat && emptyCat !== "All" && catSel) {
-      var opt = Array.prototype.filter.call(catSel.options, function (o) { return o.value === emptyCat || o.text === emptyCat; })[0];
-      if (opt) catSel.value = opt.value || opt.text;
-    }
+    if (emptyCat && emptyCat !== "All") setCat("f-cat", emptyCat);
     if (confirmBox && !confirmBox.hidden) { confirmBox.hidden = true; form.hidden = false; }
   });
   if (switchMember) {
@@ -1534,7 +1560,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     var dateInput = document.getElementById("f-extra-date");
     var base = { label: label ? label.textContent : "", placeholder: plans ? plans.getAttribute("placeholder") : "" };
     function sync() {
-      var w = FORM_CAT_WORDS[sel.value] || {};
+      var w = FORM_CAT_WORDS[catVal("f-cat")] || {};
       if (label) label.textContent = w.label || base.label;
       if (plans) plans.setAttribute("placeholder", w.placeholder || base.placeholder);
       if (hint) { hint.textContent = w.hint || ""; hint.hidden = !w.hint; }
@@ -1563,13 +1589,9 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     return inp && inp.type === "date" ? niceDate(v) : v;
   }
 
-  /* Location fields: country, Nigerian state or city/region */
-  var COUNTRIES = ["Nigeria", "Ghana", "Kenya", "South Africa", "Uganda", "Rwanda", "United Kingdom", "United States", "Canada", "Other country"];
+  /* Location: Nigeria only for now, so the form asks for the state */
   var NG_STATES = ["Abia", "Adamawa", "Akwa Ibom", "Anambra", "Bauchi", "Bayelsa", "Benue", "Borno", "Cross River", "Delta", "Ebonyi", "Edo", "Ekiti", "Enugu", "FCT (Abuja)", "Gombe", "Imo", "Jigawa", "Kaduna", "Kano", "Katsina", "Kebbi", "Kogi", "Kwara", "Lagos", "Nasarawa", "Niger", "Ogun", "Ondo", "Osun", "Oyo", "Plateau", "Rivers", "Sokoto", "Taraba", "Yobe", "Zamfara"];
   (function fillLocationSelects() {
-    Array.prototype.forEach.call(document.querySelectorAll("select[data-loc-countries]"), function (sel) {
-      sel.innerHTML = COUNTRIES.map(function (c) { return '<option value="' + esc(c) + '"' + (c === "Nigeria" ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("");
-    });
     Array.prototype.forEach.call(document.querySelectorAll("select[data-loc-states]"), function (sel) {
       var first = sel.options.length ? sel.options[0].outerHTML : "";
       sel.innerHTML = first + NG_STATES.map(function (st) { return '<option value="' + esc(st) + '">' + esc(st) + "</option>"; }).join("");
@@ -1577,52 +1599,28 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
   })();
 
   function show(id, on) { var el = document.getElementById(id); if (el) el.hidden = !on; }
-  function setRequired(id, on) { var el = document.getElementById(id); if (el) el.required = !!on; }
 
   function makeLocation(prefix, isOrganizer) {
     var loc = { p: prefix, extra: [], organizer: !!isOrganizer };
-    loc.country = function () { return val(prefix + "-country") || "Nigeria"; };
-    loc.isNG = function () { return loc.country() === "Nigeria"; };
-    loc.isOther = function () { return loc.country() === "Other country"; };
-    loc.countryName = function () { return loc.isOther() ? val(prefix + "-country-name") : loc.country(); };
-    loc.place = function () { return loc.isNG() ? val(prefix + "-state") : val(prefix + "-region"); };
     loc.coverage = function () {
       if (!isOrganizer) return "";
       var r = document.querySelector('input[name="coverage"]:checked');
       return r ? r.value : "Single state";
     };
-    loc.sync = function () {
-      var ng = loc.isNG();
-      show(prefix + "-state-wrap", ng);
-      show(prefix + "-region-wrap", !ng);
-      show(prefix + "-country-name-wrap", loc.isOther());
-      setRequired(prefix + "-state", ng);
-      setRequired(prefix + "-region", !ng);
-      setRequired(prefix + "-country-name", loc.isOther());
-      if (ng) show(prefix + "-area-wrap", true); else show(prefix + "-area-wrap", false);
-      if (!ng) setErr(prefix + "-state", isOrganizer ? "e-state" : "e-mstate", "");
-      else setErr(prefix + "-region", isOrganizer ? "e-region" : "e-mregion", "");
-      if (!loc.isOther()) setErr(prefix + "-country-name", isOrganizer ? "e-country-name" : "e-mcountry-name", "");
-      if (isOrganizer) loc.syncCoverage();
-    };
     loc.syncCoverage = function () {
       var multi = loc.coverage() === "Multiple states";
-      var ng = loc.isNG();
-      show("f-extra-wrap", multi && ng);
-      show("f-extra-regions-wrap", multi && !ng);
-      if (!multi || !ng) setErr("f-extra", "e-extra", "");
-      if (multi && ng) loc.renderExtra();
+      show("f-extra-wrap", multi);
+      if (!multi) setErr("f-extra", "e-extra", "");
+      if (multi) loc.renderExtra();
     };
     loc.renderExtra = function () {
       var sel = document.getElementById("f-extra"), list = document.getElementById("f-extra-chips");
       if (!sel || !list) return;
       var primary = val("f-state");
       loc.extra = loc.extra.filter(function (st) { return st !== primary; });
-      var keep = sel.value;
       sel.innerHTML = '<option value="" selected>Add another state...</option>' + NG_STATES.filter(function (st) {
         return st !== primary && loc.extra.indexOf(st) === -1;
       }).map(function (st) { return '<option value="' + esc(st) + '">' + esc(st) + "</option>"; }).join("");
-      if (keep && loc.extra.indexOf(keep) === -1 && keep !== primary) sel.value = keep;
       list.innerHTML = loc.extra.map(function (st) {
         return '<li class="state-chip"><span>' + esc(st) + '</span><button type="button" class="state-chip-x" data-remove-state="' + esc(st) + '" aria-label="Remove ' + esc(st) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></li>';
       }).join("");
@@ -1636,9 +1634,12 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
       setErr("f-extra", "e-extra", "");
       loc.renderExtra();
     };
-    loc.reset = function () { loc.extra = []; loc.sync(); };
-    var countryEl = document.getElementById(prefix + "-country");
-    if (countryEl) countryEl.addEventListener("change", loc.sync);
+    loc.reset = function () {
+      loc.extra = [];
+      var cov = document.querySelector('input[name="coverage"][value="Single state"]');
+      if (isOrganizer && cov) cov.checked = true;
+      if (isOrganizer) loc.syncCoverage();
+    };
     if (isOrganizer) {
       Array.prototype.forEach.call(document.querySelectorAll('input[name="coverage"]'), function (r) {
         r.addEventListener("change", loc.syncCoverage);
@@ -1657,21 +1658,14 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
         var sel = document.getElementById("f-extra");
         if (sel) sel.focus({ preventScroll: true });
       });
+      loc.syncCoverage();
     }
-    loc.sync();
     return loc;
   }
   var orgLoc = makeLocation("f", true);
   var memLoc = makeLocation("m", false);
 
-  function validIntlPhone(v) {
-    var raw = String(v || "").trim();
-    if (!/^[+\d\s\-().]+$/.test(raw)) return false;
-    var d = raw.replace(/\D/g, "");
-    return d.length >= 7 && d.length <= 15;
-  }
-  function phoneOk(v, ng) { return ng ? validNGPhone(v) : (validNGPhone(v) || validIntlPhone(v)); }
-  function phoneMsg(ng) { return ng ? "Enter a valid WhatsApp number, like 0803 000 0000." : "Enter a valid WhatsApp number with country code, like +233 24 000 0000."; }
+  function phoneMsg() { return "Enter a valid WhatsApp number, like 0803 000 0000."; }
   function validNGPhone(v) {
     var d = String(v || "").replace(/[\s\-().]/g, "");
     if (d.charAt(0) === "+") d = d.slice(1);
@@ -1696,166 +1690,229 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
   function val(id) { var el = document.getElementById(id); return el ? el.value.trim() : ""; }
   function setErr(inputId, errId, msg) {
     var input = document.getElementById(inputId), err = document.getElementById(errId);
-    if (!input || !err) return;
-    if (msg) { input.setAttribute("aria-invalid", "true"); input.setAttribute("aria-describedby", errId); err.textContent = msg; err.hidden = false; }
-    else { input.removeAttribute("aria-invalid"); err.hidden = true; err.textContent = ""; }
+    if (!err) return;
+    if (input && input.tagName !== "DIV") {
+      if (msg) { input.setAttribute("aria-invalid", "true"); input.setAttribute("aria-describedby", errId); }
+      else input.removeAttribute("aria-invalid");
+    }
+    if (msg) { err.textContent = msg; err.hidden = false; }
+    else { err.hidden = true; err.textContent = ""; }
+  }
+  function focusBad(el) {
+    if (!el) return;
+    var target = el.tagName === "DIV" || el.tagName === "FIELDSET" ? el.querySelector("input, select, textarea") : el;
+    if (target) target.focus({ preventScroll: true });
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  function newRef() {
+    var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", out = "";
+    for (var i = 0; i < 6; i++) out += chars.charAt(Math.floor(Math.random() * chars.length));
+    return "PM-" + out;
+  }
+  function stamp() {
+    return new Date().toLocaleString("en-NG", { timeZone: "Africa/Lagos", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) + " WAT";
+  }
+  function busy(btn, on, label) {
+    if (!btn) return null;
+    if (on) { btn.disabled = true; btn.setAttribute("data-label", btn.textContent); btn.textContent = "Sending..."; form.setAttribute("aria-busy", "true"); return setTimeout(function () { btn.textContent = "Still sending..."; }, 5000); }
+    btn.disabled = false; btn.textContent = label || btn.getAttribute("data-label") || btn.textContent; form.removeAttribute("aria-busy");
+    return null;
+  }
+
+  function showStep2(ref) {
+    pendingRef = ref;
+    step1.hidden = true;
+    if (roleSwitch) roleSwitch.hidden = true;
+    step2.hidden = false;
+    if (pendingIntent) setIntent(pendingIntent);
+    syncDoes();
+    var head = document.getElementById("step2-head");
+    window.requestAnimationFrame(function () {
+      step2.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (head) head.focus({ preventScroll: true });
+    });
+  }
+
+  function showDone(ref, added) {
+    var box = confirmBox;
+    var isMember = ref.isMember;
+    box.classList.remove("is-fallback");
+    document.getElementById("confirm-title").textContent = isMember ? "You're on the waitlist" : "Thanks, we have your details";
+    document.getElementById("confirm-copy").textContent = isMember
+      ? "We'll message you on WhatsApp when sellers and groups open near you."
+      : (added ? "We'll message you on WhatsApp to set up your page." : "We'll message you on WhatsApp to set up your page. You can send prices, photos or anything else there.");
+    document.getElementById("copy-btn").hidden = true;
+    document.getElementById("again-btn").hidden = false;
+    document.getElementById("edit-btn").hidden = true;
+    var backTop = document.getElementById("confirm-back");
+    if (backTop) backTop.hidden = false;
+    var xBtn = document.getElementById("x-link");
+    if (xBtn) xBtn.textContent = "Follow @usepamoni on X";
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    form.hidden = true;
+    box.hidden = false;
+    window.requestAnimationFrame(function () {
+      box.scrollIntoView({ behavior: "smooth", block: "start" });
+      box.focus({ preventScroll: true });
+    });
+  }
+
+  function showFallback(lines) {
+    var box = confirmBox;
+    box.classList.add("is-fallback");
+    summaryEl.textContent = lines.join("\n");
+    document.getElementById("confirm-title").textContent = "Could not send directly";
+    document.getElementById("confirm-copy").textContent = "Could not send directly. Copy your summary below and send it to @usepamoni on X.";
+    document.getElementById("copy-btn").hidden = false;
+    document.getElementById("again-btn").hidden = true;
+    document.getElementById("edit-btn").hidden = false;
+    var backTop = document.getElementById("confirm-back");
+    if (backTop) backTop.hidden = true;
+    var xBtn = document.getElementById("x-link");
+    if (xBtn) xBtn.textContent = "Message @usepamoni on X";
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    form.hidden = true;
+    box.hidden = false;
+    window.requestAnimationFrame(function () {
+      box.scrollIntoView({ behavior: "smooth", block: "start" });
+      box.focus({ preventScroll: true });
+    });
   }
 
   if (form) {
     form.addEventListener("submit", function (e) {
       e.preventDefault();
+      if (pendingRef) { submitStep2(); return; }
       var lines = [], firstBad = null;
       function check(inputId, errId, msg, ok) { setErr(inputId, errId, ok ? "" : msg); if (!ok && !firstBad) firstBad = document.getElementById(inputId); }
-
-      var curIntent = intent();
-      var meta = INTENT_META[curIntent];
-      var curSize = groupSize();
-
-      if (role() === "organizer") {
-        var name = val("f-name"), plans = val("f-plans"), start = val("org-start"), phone = val("f-phone"), areas = val("f-areas"), orgEmail = val("f-email");
-        var cycleRequired = curIntent !== "tools";
-        var oNG = orgLoc.isNG(), oCountry = orgLoc.countryName(), oPlace = orgLoc.place(), oCov = orgLoc.coverage();
-        var oExtra = oCov === "Multiple states" ? (oNG ? orgLoc.extra.slice() : []) : [];
-        var oExtraRegions = oCov === "Multiple states" && !oNG ? val("f-extra-regions") : "";
-        var city = oPlace ? oPlace + (oNG ? "" : ", " + oCountry) : oCountry;
-        check("f-name", "e-name", "Enter your group or business name.", name.length > 1);
-        check("f-cat", "e-cat", "Choose the category that fits what you do.", val("f-cat").length > 0);
-        if (orgLoc.isOther()) check("f-country-name", "e-country-name", "Enter your country.", oCountry.length > 1);
-        if (oNG) check("f-state", "e-state", "Select your primary state.", oPlace.length > 0);
-        else check("f-region", "e-region", "Enter your city or region.", oPlace.length > 1);
-        if (oCov === "Multiple states" && oNG) check("f-extra", "e-extra", "Add at least one more state, or choose Single state.", oExtra.length > 0);
-        if (cycleRequired) {
-          check("f-plans", "e-plans", "Add your plans and amounts.", plans.length > 1);
-          check("org-start", "e-start", "Choose your start date.", start.length > 0);
-        } else {
-          setErr("f-plans", "e-plans", "");
-          setErr("org-start", "e-start", "");
-        }
-        check("f-phone", "e-phone", phoneMsg(oNG), phoneOk(phone, oNG));
-        if (orgEmail) check("f-email", "e-email", "Enter a valid email address.", /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(orgEmail));
-        else setErr("f-email", "e-email", "");
-        lines = ["Pamoni organizer submission", "", "Applying for: " + meta.label];
-        if ((curIntent === "tools" || curIntent === "both") && curSize) lines.push("Current group size: " + curSize);
-        lines.push("Group: " + name, "Category: " + val("f-cat"), "Country: " + oCountry);
-        if (oPlace) lines.push((oNG ? "Primary state: " : "City or region: ") + oPlace);
-        lines.push("Coverage: " + oCov);
-        if (oExtra.length) lines.push("Additional states: " + oExtra.join(", "));
-        if (oExtraRegions) lines.push("Additional cities or regions: " + oExtraRegions);
-        if (areas) lines.push("Delivery areas: " + areas);
-        if (val("f-market")) lines.push("Main market or area: " + val("f-market"));
-        if (val("f-sells")) lines.push("Sells to: " + val("f-sells"));
-        if (extraDateText()) lines.push(extraDateLabel() + ": " + extraDateText());
-        if (plans) lines.push("Plans: " + plans);
-        if (cycleRequired || plans || start) lines.push("Payment schedule: " + val("f-sched"));
-        if (start) lines.push("Start date: " + niceDate(start));
-        lines.push("WhatsApp: " + phone);
-        if (orgEmail) lines.push("Email: " + orgEmail);
-        var social = val("f-social");
-        if (social) lines.push("Social or business page: " + social);
-      } else {
-        var mn = val("m-name"), mct = val("m-contact"), mcat = val("m-cat"), mem = val("m-email");
-        var mNG = memLoc.isNG(), mCountry = memLoc.countryName(), mPlace = memLoc.place(), mArea = mNG ? val("m-area") : "";
-        var mc = mPlace ? mPlace + (mNG || !mCountry ? "" : ", " + mCountry) : mCountry;
-        check("m-name", "e-mname", "Enter your name.", mn.length > 1);
-        if (memLoc.isOther()) check("m-country-name", "e-mcountry-name", "Enter your country.", mCountry.length > 1);
-        if (mNG) check("m-state", "e-mstate", "Select your state.", mPlace.length > 0);
-        else check("m-region", "e-mregion", "Enter your city or region.", mPlace.length > 1);
-        check("m-contact", "e-mcontact", phoneMsg(mNG), phoneOk(mct, mNG));
-        if (mem) check("m-email", "e-memail", "Enter a valid email address.", /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mem));
-        else setErr("m-email", "e-memail", "");
-        lines = ["Pamoni member waitlist", "", "Name: " + mn, "Country: " + mCountry];
-        if (mPlace) lines.push((mNG ? "State: " : "City or region: ") + mPlace);
-        if (mArea) lines.push("City or area: " + mArea);
-        if (mcat) lines.push("Category: " + mcat);
-        lines.push("WhatsApp: " + mct);
-        if (mem) lines.push("Email: " + mem);
-      }
-      if (firstBad) {
-        firstBad.focus({ preventScroll: true });
-        firstBad.scrollIntoView({ behavior: "smooth", block: "center" });
-        return;
-      }
-
       var isMember = role() === "member";
-      var submittedAt = new Date().toLocaleString("en-NG", { timeZone: "Africa/Lagos", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) + " WAT";
-      var payload;
+      var payload, ref = newRef();
+
       if (!isMember) {
+        var name = val("f-name"), phone = val("f-phone"), state = val("f-state"), cat = catVal("f-cat"), what = does();
+        check("do-wrap", "e-do", "Choose what you do.", !!what);
+        check("f-name", "e-name", "Enter your name or business name.", name.length > 1);
+        check("f-cat", "e-cat", "Choose what you sell.", cat.length > 0);
+        check("f-state", "e-state", "Select your state.", state.length > 0);
+        check("f-phone", "e-phone", phoneMsg(), validNGPhone(phone));
+        lines = ["Pamoni listing request", "", "Reference: " + ref, "What they do: " + (DOES_LABEL[what] || ""), "Name: " + name, "Category: " + cat, "State: " + state];
+        if (val("f-market")) lines.push("Area or market: " + val("f-market"));
+        lines.push("WhatsApp: " + phone);
         payload = {
           access_key: WEB3FORMS_KEY,
-          subject: (claimState.slug ? "[Update/Claim] " : "") + meta.tag + " Pamoni organizer: " + name + " (" + city + (oCov !== "Single state" ? ", " + oCov : "") + ")",
+          subject: "[Step 1] " + ref + " Pamoni listing: " + name + " (" + state + ")",
           from_name: "Pamoni Website",
-          Role: "Organizer",
-          "Applying for": meta.label,
-          "Group name": name,
-          Category: val("f-cat"),
-          Country: oCountry,
-          "Primary state": oNG ? (oPlace || "Not given") : "Not applicable",
-          "City or region": oNG ? "Not applicable" : (oPlace || "Not given"),
-          Coverage: oCov,
-          "Additional states": oExtra.length ? oExtra.join(", ") : "None",
-          "Additional cities or regions": oExtraRegions || "None",
-          Location: city,
-          "Delivery areas": areas || "Not given",
-          "Main market or area": val("f-market") || "Not given",
-          "Sells to": val("f-sells") || "Both",
-          Plans: plans || "Not given",
-          "Start date": start ? niceDate(start) : "Not given",
-          "Payment schedule": (curIntent === "tools" && !plans && !start) ? "Not given" : val("f-sched"),
-          WhatsApp: phone,
-          Email: orgEmail || "Not given",
-          "Social page": social || "Not given"
+          Reference: ref,
+          Step: "1 of 2",
+          Role: "Seller or Organizer",
+          "What they do": DOES_LABEL[what] || "Not given",
+          "Name or business": name,
+          Category: cat,
+          Country: "Nigeria",
+          State: state || "Not given",
+          "Area or market": val("f-market") || "Not given",
+          WhatsApp: phone
         };
-        if (extraDateText()) payload[extraDateLabel()] = extraDateText();
-        if (claimState.slug) {
-          payload["Request"] = "Update or claim listing";
-          payload["Listing"] = claimState.name;
-        }
-        if (curIntent === "tools" || curIntent === "both") {
-          payload["Current group size"] = curSize || "Not given";
-        }
+        if (pendingIntent) payload["Came from"] = pendingIntent === "tools" ? "Organizer tools link" : "Founding and tools link";
       } else {
+        var mn = val("m-name"), mct = val("m-contact"), mcat = catVal("m-cat"), mstate = val("m-state"), marea = val("m-area");
+        check("m-name", "e-mname", "Enter your name.", mn.length > 1);
+        check("m-state", "e-mstate", "Select your state.", mstate.length > 0);
+        check("m-contact", "e-mcontact", phoneMsg(), validNGPhone(mct));
+        lines = ["Pamoni buyer waitlist", "", "Name: " + mn, "State: " + mstate];
+        if (marea) lines.push("City or area: " + marea);
+        if (mcat) lines.push("Looking for: " + mcat);
+        lines.push("WhatsApp: " + mct);
         payload = {
           access_key: WEB3FORMS_KEY,
-          subject: "New Pamoni member waitlist: " + mc + (mArea ? ", " + mArea : ""),
+          subject: "New Pamoni buyer waitlist: " + mstate + (marea ? ", " + marea : ""),
           from_name: "Pamoni Website",
-          Role: "Member waitlist",
+          Role: "Buyer waitlist",
           Name: mn,
-          Country: mCountry,
-          State: mNG ? (mPlace || "Not given") : "Not applicable",
-          "City or region": mNG ? "Not applicable" : (mPlace || "Not given"),
-          "City or area": mNG ? (mArea || "Not given") : "Not applicable",
-          Location: mc,
-          Category: mcat || "Any category",
-          WhatsApp: mct,
-          Email: mem || "Not given"
+          Country: "Nigeria",
+          State: mstate || "Not given",
+          "City or area": marea || "Not given",
+          "Looking for": mcat || "Any food",
+          WhatsApp: mct
         };
       }
-      var replyEmail = isMember ? mem : orgEmail;
-      if (replyEmail) payload.replyto = replyEmail;
-      payload["Submitted at"] = submittedAt;
+      if (firstBad) { focusBad(firstBad); return; }
+      payload["Submitted at"] = stamp();
       var isBot = val("f-honey").length > 0;
-
-      summaryEl.textContent = lines.join("\n");
       var btn = document.getElementById("submit-btn");
-      var btnLabel = btn.textContent;
-      btn.disabled = true;
-      btn.textContent = "Sending...";
-      form.setAttribute("aria-busy", "true");
-      var slowTimer = setTimeout(function () { btn.textContent = "Still sending..."; }, 5000);
-
+      var label = btn.textContent;
+      var t = busy(btn, true);
       (isBot ? Promise.resolve(true) : sendSubmission(payload)).then(function (ok) {
-        if (ok && !isBot) track("lead_submit", { role: isMember ? "member" : "organizer", intent: isMember ? "waitlist" : curIntent });
-        showResult(ok, isMember, curIntent);
+        if (!ok) { showFallback(lines); return; }
+        if (!isBot) track("lead_submit", { role: isMember ? "member" : "organizer", intent: isMember ? "waitlist" : (DOES_LABEL[does()] || "") });
+        if (isMember) { showDone({ isMember: true }, false); return; }
+        showStep2({ ref: ref, name: name, state: state, isMember: false, lines: lines });
       }, function () {
-        showResult(false, isMember, curIntent);
+        showFallback(lines);
       }).then(function () {
-        clearTimeout(slowTimer);
-        btn.disabled = false;
-        btn.textContent = btnLabel;
-        form.removeAttribute("aria-busy");
+        clearTimeout(t);
+        busy(btn, false, label);
       });
     });
   }
+
+  function submitStep2() {
+    var ref = pendingRef;
+    if (!ref) return;
+    var errBox = document.getElementById("e-step2");
+    if (errBox) errBox.hidden = true;
+    var firstBad = null;
+    function check(inputId, errId, msg, ok) { setErr(inputId, errId, ok ? "" : msg); if (!ok && !firstBad) firstBad = document.getElementById(inputId); }
+    var group = isGroupRunner();
+    var plans = val("f-plans"), areas = val("f-areas"), email = val("f-email"), social = val("f-social");
+    var cov = orgLoc.coverage(), extra = cov === "Multiple states" ? orgLoc.extra.slice() : [];
+    var curIntent = group ? intent() : "founding";
+    var start = group ? val("org-start") : "";
+    if (cov === "Multiple states") check("f-extra", "e-extra", "Add at least one more state, or choose One state.", extra.length > 0);
+    if (email) check("f-email", "e-email", "Enter a valid email address.", /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+    else setErr("f-email", "e-email", "");
+    if (firstBad) { focusBad(firstBad); return; }
+    var payload = {
+      access_key: WEB3FORMS_KEY,
+      subject: "[Step 2] " + ref.ref + " Pamoni listing details: " + ref.name + " (" + ref.state + ")",
+      from_name: "Pamoni Website",
+      Reference: ref.ref,
+      Step: "2 of 2 (extra details)",
+      "Name or business": ref.name,
+      State: ref.state,
+      "Prices or plans": plans || "Not given",
+      "Delivery areas": areas || "Not given",
+      Coverage: cov,
+      "Other states": extra.length ? extra.join(", ") : "None",
+      Email: email || "Not given",
+      "Social page": social || "Not given"
+    };
+    if (extraDateText()) payload[extraDateLabel()] = extraDateText();
+    if (group) {
+      payload["Applying for"] = INTENT_META[curIntent].label;
+      payload["Start date"] = start ? niceDate(start) : "Not given";
+      payload["Payment schedule"] = val("f-sched");
+      if ((curIntent === "tools" || curIntent === "both") && groupSize()) payload["Current group size"] = groupSize();
+    }
+    if (email) payload.replyto = email;
+    payload["Submitted at"] = stamp();
+    var btn = document.getElementById("step2-btn");
+    var label = btn.textContent;
+    var t = busy(btn, true);
+    sendSubmission(payload).then(function (ok) {
+      if (ok) { track("lead_step2", { intent: group ? curIntent : "seller" }); showDone(ref, true); return; }
+      step2Failed();
+    }, function () { step2Failed(); }).then(function () { clearTimeout(t); busy(btn, false, label); });
+  }
+  function step2Failed() {
+    var errBox = document.getElementById("e-step2");
+    if (!errBox) return;
+    errBox.textContent = "Could not send these details. Please try again, or skip and send them on WhatsApp.";
+    errBox.hidden = false;
+  }
+
+  var skipBtn = document.getElementById("step2-skip");
+  if (skipBtn) skipBtn.addEventListener("click", function () { if (pendingRef) showDone(pendingRef, false); });
 
   function sendSubmission(payload) {
     if (!window.fetch || !window.FormData) return Promise.resolve(false);
@@ -1884,35 +1941,6 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     }, function (err) { clearTimeout(timer); throw err; });
   }
 
-  function showResult(ok, isMember, curIntent) {
-    var box = confirmBox;
-    box.classList.toggle("is-fallback", !ok);
-    var okTitle = isMember ? "You're on the waitlist" : (curIntent === "tools" ? "Early access saved" : "Application received");
-    var okCopy = isMember
-      ? "We will reach out on WhatsApp or email when groups open in your city."
-      : (curIntent === "tools"
-        ? "We will reach out on WhatsApp or email as soon as organizer tools open."
-        : "We will review your details and reply on WhatsApp or email with a preview to approve.");
-    document.getElementById("confirm-title").textContent = ok ? okTitle : "Could not send directly";
-    document.getElementById("confirm-copy").textContent = ok
-      ? okCopy
-      : "Could not send directly. Copy your summary below and send to @usepamoni on X.";
-    document.getElementById("copy-btn").hidden = ok;
-    document.getElementById("again-btn").hidden = !ok;
-    document.getElementById("edit-btn").hidden = ok;
-    var backTop = document.getElementById("confirm-back");
-    if (backTop) backTop.hidden = !ok;
-    var xBtn = document.getElementById("x-link");
-    if (xBtn) xBtn.textContent = ok ? "Follow @usepamoni on X" : "Message @usepamoni on X";
-    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-    form.hidden = true;
-    box.hidden = false;
-    window.requestAnimationFrame(function () {
-      box.scrollIntoView({ behavior: "smooth", block: "start" });
-      box.focus({ preventScroll: true });
-    });
-  }
-
   var copyBtn = document.getElementById("copy-btn");
   if (copyBtn) {
     copyBtn.addEventListener("click", function () {
@@ -1929,17 +1957,25 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
       else fallback();
     });
   }
+  function resetForm() {
+    var keepRole = role();
+    form.reset();
+    pendingRef = null;
+    setClaim(null);
+    setIntent(pendingIntent || "founding");
+    setRole(keepRole);
+    syncDoes();
+    orgLoc.reset();
+    if (step1) step1.hidden = false;
+    if (step2) step2.hidden = true;
+    if (roleSwitch) roleSwitch.hidden = false;
+    var e2 = document.getElementById("e-step2");
+    if (e2) e2.hidden = true;
+  }
   var againBtn = document.getElementById("again-btn");
   if (againBtn) {
     againBtn.addEventListener("click", function () {
-      var keepRole = role();
-      var keepIntent = intent();
-      form.reset();
-      setClaim(null);
-      setIntent(keepIntent);
-      setRole(keepRole);
-            orgLoc.reset();
-      memLoc.reset();
+      resetForm();
       confirmBox.hidden = true; form.hidden = false;
     });
   }
