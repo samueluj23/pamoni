@@ -2443,7 +2443,10 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
 
   /* Rotating hero words: "Find [fresh food | trusted sellers | food groups | market runners] near you".
      Each word shows for about 2.5 seconds, the list plays twice, then it stops on "fresh food".
-     Reduced motion keeps the static first word. */
+     Reduced motion keeps the static first word.
+     The timer only runs while the page is visible and the headline is on screen, so locking the
+     phone, switching tabs or scrolling away never uses up the rotation unseen. After any pause it
+     waits a fresh 2.5 seconds before the next word. */
   (function rotateHeadline() {
     var track = document.getElementById("rot-track");
     if (!track || PAGE_GROUP) return;
@@ -2452,13 +2455,47 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     if (reduce) return;
     var steps = track.children.length - 1;
     var at = 0;
+    var timer = null;
+    var pageVisible = !document.hidden;
+    var inView = true;
+    function stop() {
+      if (timer !== null) { window.clearTimeout(timer); timer = null; }
+    }
+    function arm() {
+      if (timer !== null || at >= steps || !pageVisible || !inView) return;
+      timer = window.setTimeout(tick, 2500);
+    }
     function tick() {
+      timer = null;
       if (at >= steps) return;
+      if (document.hidden) pageVisible = false;
+      if (!pageVisible || !inView) return;
       at++;
       track.style.transform = "translateY(-" + (at * 100 / (steps + 1)) + "%)";
-      if (at < steps) window.setTimeout(tick, 2500);
+      arm();
     }
-    window.setTimeout(tick, 2500);
+    function show() {
+      var wasPaused = !pageVisible;
+      pageVisible = !document.hidden;
+      if (wasPaused) stop();
+      arm();
+    }
+    function hide() { pageVisible = false; stop(); }
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) hide(); else show();
+    });
+    window.addEventListener("pagehide", hide);
+    window.addEventListener("pageshow", show);
+    if ("IntersectionObserver" in window) {
+      try {
+        new IntersectionObserver(function (entries) {
+          var last = entries[entries.length - 1];
+          inView = last.isIntersecting !== undefined ? last.isIntersecting : last.intersectionRatio > 0;
+          if (inView) arm(); else stop();
+        }, { threshold: 0 }).observe(track.parentNode || track);
+      } catch (e) { inView = true; }
+    }
+    arm();
   })();
 
   /* Home page prices block: shown only when a city has current prices. Never shows sample prices. */
