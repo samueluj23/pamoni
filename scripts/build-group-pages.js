@@ -148,12 +148,14 @@ function page(g, slug) {
   lines.push('<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" sizes="180x180">');
   lines.push('<link rel="manifest" href="../site.webmanifest">');
   lines.push('<meta name="apple-mobile-web-app-title" content="Pamoni">');
-  lines.push('<meta http-equiv="refresh" content="0;url=' + esc(target) + '">');
-  lines.push("<script>window.location.replace(" + JSON.stringify(target) + ");</script>");
+  /* Keep any query the visitor arrived with (for example ?from=wa or the owner's ?me= link)
+     and the #hash, so they survive the jump to ../?group=<slug>. Done in JS, because a
+     meta refresh cannot read the current query. */
+  lines.push("<script>(function(){var t=" + JSON.stringify(target) + ";var s=location.search.replace(/^\\?/,\"\");if(s)t+=(t.indexOf(\"?\")===-1?\"?\":\"&\")+s;location.replace(t+location.hash);})();</script>");
   lines.push("<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#FBF7EE;color:#1B211E;font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;text-align:center;padding:24px}a{color:#14664A;font-weight:600}</style>");
   lines.push("</head>");
   lines.push("<body>");
-  lines.push('<noscript><p>Opening ' + esc(g.name) + ' on Pamoni. <a href="' + esc(target) + '">Continue to the group page</a></p></noscript>');
+  lines.push('<noscript><meta http-equiv="refresh" content="0;url=' + esc(target) + '"><p>Opening ' + esc(g.name) + ' on Pamoni. <a href="' + esc(target) + '">Continue to the group page</a></p></noscript>');
   lines.push('<p><a href="' + esc(target) + '">Continue to ' + esc(g.name) + ' on Pamoni</a></p>');
   lines.push("</body>");
   lines.push("</html>");

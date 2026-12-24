@@ -251,8 +251,9 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
   /* Clean per-group link, e.g. https://usepamoni.com/mimi/ (built by scripts/build-group-pages.js) */
   function groupUrl(g) {
     var slug = encodeURIComponent(groupSlug(g));
-    if (location.protocol !== "file:" && location.origin && location.origin !== "null") return location.origin + siteBasePath() + slug;
-    return "https://usepamoni.com/" + slug;
+    /* ?from=share lets GA4 tell shared links apart from outreach links */
+    if (location.protocol !== "file:" && location.origin && location.origin !== "null") return location.origin + siteBasePath() + slug + "/?from=share";
+    return "https://usepamoni.com/" + slug + "/?from=share";
   }
 
   /* How it works: the rows people decide on (collection, fees, refunds) always show.
