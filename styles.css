@@ -1508,3 +1508,10 @@ p.tracker-demo-links a::after{content:"";position:absolute;left:-4px;right:-4px;
 .offer-dark .offer-price{margin-bottom:10px}
 .offer-launch{margin:0 0 22px;font-size:.9375rem;line-height:1.55;color:rgba(251,247,238,.86)}
 .offer-dark .offer-price{text-wrap:balance}
+
+/* Organizer Tools: founding spots left */
+.spots{margin:-8px 0 22px}
+.spots-text{margin:0 0 8px;font-size:.875rem;font-weight:600;line-height:1.4;color:#F8CF63}
+.spots-bar{height:4px;border-radius:999px;background:rgba(251,247,238,.16);overflow:hidden}
+.spots-fill{display:block;height:100%;border-radius:999px;background:#F8CF63}
+.spots[hidden]{display:none}

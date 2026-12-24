@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <!-- Google Analytics 4 (Pamoni), loaded by analytics.js unless this browser is excluded -->
-<script src="analytics.js?v=20261224y"></script>
+<script src="analytics.js?v=20261224z"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pamoni | Fresh food, prices and sellers near you</title>
@@ -57,13 +57,13 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="styles.css?v=20261224y">
-<script src="data/groups.js?v=20261224y" defer></script>
-<script src="data/trackers.js?v=20261224y" defer></script>
-<script src="data/prices.js?v=20261224y" defer></script>
-<script src="prices-view.js?v=20261224y" defer></script>
-<script src="app.js?v=20261224y" defer></script>
-<script src="tracker.js?v=20261224y" defer></script>
+<link rel="stylesheet" href="styles.css?v=20261224z">
+<script src="data/groups.js?v=20261224z" defer></script>
+<script src="data/trackers.js?v=20261224z" defer></script>
+<script src="data/prices.js?v=20261224z" defer></script>
+<script src="prices-view.js?v=20261224z" defer></script>
+<script src="app.js?v=20261224z" defer></script>
+<script src="tracker.js?v=20261224z" defer></script>
 </head>
 <body id="top">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -292,8 +292,12 @@
         </article>
         <article class="offer offer-dark">
           <p class="offer-kicker">Organizer Tools</p>
-          <h3 class="offer-price">Free while we launch</h3>
-          <p class="offer-launch">Free for founding Organizers. When paid plans start, you get a lower price and a month's notice.</p>
+          <h3 class="offer-price" id="tools-heading">Free while we launch</h3>
+          <p class="offer-launch" id="tools-line">Free for our first 10 Organizers. After that, ₦5,000 a month.</p>
+          <div class="spots" id="tools-spots" hidden>
+            <p class="spots-text" id="tools-spots-text"></p>
+            <div class="spots-bar" aria-hidden="true"><span class="spots-fill" id="tools-spots-fill"></span></div>
+          </div>
           <ul class="check-list">
             <li>Your own group page</li>
             <li>Payment list with receipts for members</li>
@@ -600,7 +604,11 @@
             </div>
             <div class="acc-item">
               <h3><button class="acc-btn" type="button" aria-expanded="false" aria-controls="of-5" id="of-b5"><span>How much does listing cost?</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h3>
-              <div class="acc-panel" id="of-5" role="region" aria-labelledby="of-b5" hidden><p>Listings are free for founding sellers and Organizers, and Organizer tools are free for founding Organizers while we launch. When paid plans start, founding Organizers get a lower price and a month's notice.</p></div>
+              <div class="acc-panel" id="of-5" role="region" aria-labelledby="of-b5" hidden><p>Listing your group page is free. The payment list is free for our first 10 Organizers until 31 March 2027, then ₦3,000 a month, with notice in February. After the first 10, it's ₦5,000 a month. Members never pay Pamoni.</p></div>
+            </div>
+            <div class="acc-item">
+              <h3><button class="acc-btn" type="button" aria-expanded="false" aria-controls="of-6" id="of-b6"><span>Is Pamoni free?</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h3>
+              <div class="acc-panel" id="of-6" role="region" aria-labelledby="of-b6" hidden><p>Group pages are free. Our first 10 Organizers get the payment list free until 31 March 2027, then pay ₦3,000 a month, with notice in February. After the first 10, it's ₦5,000 a month. Members never pay Pamoni.</p></div>
             </div>
           </div>
         </div>

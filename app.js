@@ -1283,6 +1283,29 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
       if (wantIntent === "tools") track("tools_cta_land", { source: "link" });
     }
   }
+  /* Organizer Tools card: founding spots left = 10 minus live groups (preview groups are not counted) */
+  (function foundingSpots() {
+    var card = document.getElementById("tools-spots");
+    if (!card) return;
+    var TOTAL = 10;
+    var live = (Array.isArray(window.LIVE_GROUPS) ? window.LIVE_GROUPS : []).filter(function (g) {
+      return g && !g.example && !g.preview && g.name;
+    }).length;
+    var left = Math.max(0, TOTAL - live);
+    var taken = TOTAL - left;
+    if (left === 0) {
+      var h = document.getElementById("tools-heading");
+      var l = document.getElementById("tools-line");
+      if (h) h.textContent = "₦5,000 a month";
+      if (l) l.textContent = "Payment list, receipts and page updates for your group.";
+      card.hidden = true;
+      return;
+    }
+    document.getElementById("tools-spots-text").textContent = left + " of " + TOTAL + " founding spots left";
+    document.getElementById("tools-spots-fill").style.width = (taken / TOTAL * 100) + "%";
+    card.hidden = false;
+  })();
+
   /* Runs after this whole script has set up the form (deferred scripts run before DOMContentLoaded). */
   window.setTimeout(applyLinkParams, 0);
 
