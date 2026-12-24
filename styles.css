@@ -1503,3 +1503,8 @@ p.tracker-demo-links a::after{content:"";position:absolute;left:-4px;right:-4px;
 
 /* Group breadcrumb on phones: the group name sits on its own line, so no arrow is left hanging */
 @media (max-width:600px){.group-crumbs > a:nth-of-type(2) > .crumb-sep{display:none}.group-crumbs .crumb-item{flex-basis:100%;margin-top:-6px}}
+
+/* Organizer Tools: why it is free while we launch */
+.offer-dark .offer-price{margin-bottom:10px}
+.offer-launch{margin:0 0 22px;font-size:.9375rem;line-height:1.55;color:rgba(251,247,238,.86)}
+.offer-dark .offer-price{text-wrap:balance}
