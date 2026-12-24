@@ -32,6 +32,15 @@
     // Optional. Group logo (not a personal photo). Leave out to show initials automatically.
     logo: "assets/groups/group-name-logo.jpg",
 
+    // Optional. Number of deliveries Pamoni has confirmed for this group. Shows "N deliveries done" on the All groups card.
+    deliveriesDone: 3,
+
+    // Optional. Member reviews for "What members say" on the group page. Add one only after Pamoni checks it.
+    // Leave the list empty to hide the section. Stars show only when 5 or more reviews have stars.
+    reviews: [
+      // { text: "Short review in the member's words", name: "First name", package: "Basic", month: "Dec 2026", stars: 5, reply: "Optional reply from the Organizer" }
+    ],
+
     // Optional. Past delivery or haul photos. Leave out to show nothing extra.
     photos: [
       { src: "assets/groups/group-name-1.jpg", alt: "Packed foodstuff parcels", caption: "December delivery" },
@@ -88,6 +97,9 @@ window.LIVE_GROUPS = [
     whatsapp: "07064721718",
     whatsappDisplay: "0706 472 1718",
     whatsappText: "Hi MIMI Foodstuff Savings Club, I found your group on Pamoni and would like to join.",
+    // Member reviews shown under "What members say". Add each one by hand after Pamoni checks it:
+    // { text: "...", name: "First name", package: "Essential", month: "Dec 2026", stars: 5, reply: "Optional Organizer reply" }
+    reviews: [],
     photos: [
       { src: "assets/mimi/mimi-haul-1.jpg", alt: "Past foodstuff package delivery with rice, oil, pasta, tomato paste, and seasoning" },
       { src: "assets/mimi/mimi-haul-2.jpg", alt: "Past delivery haul with bag of rice, noodles, oil, pasta, and salt" },

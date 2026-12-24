@@ -63,6 +63,83 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     return msg;
   }
 
+  /* What members say (reviews). Added by hand to the reviews array in data/groups.js after Pamoni checks them. */
+  function groupReviews(g) {
+    return (g && Array.isArray(g.reviews) ? g.reviews : []).filter(function (r) { return r && String(r.text || "").trim(); });
+  }
+  function memberForReview(g) {
+    var mid = "";
+    try {
+      var q = new URLSearchParams(location.search);
+      if (String(q.get("group") || "").trim().toLowerCase() !== groupSlug(g)) return null;
+      mid = String(q.get("m") || "").trim().toLowerCase();
+    } catch (err) { return null; }
+    if (!mid) return null;
+    var t = window.PAMONI_TRACKERS && window.PAMONI_TRACKERS[groupSlug(g)];
+    var list = t && Array.isArray(t.members) ? t.members : [];
+    for (var i = 0; i < list.length; i++) {
+      if (String(list[i].id || "").trim().toLowerCase() === mid) return list[i];
+    }
+    return null;
+  }
+  function firstNameOf(m) { return String((m && m.name) || "").trim().split(/\s+/)[0] || ""; }
+  function starValue(r) { var n = Number(r && r.stars); return n >= 1 && n <= 5 ? n : 0; }
+  var starPath = "M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.45l-5.81 3.05 1.11-6.47-4.7-4.58 6.5-.95z";
+  function starsHTML(avg) {
+    var full = Math.round(avg);
+    var out = '<span class="rv-stars" aria-hidden="true">';
+    for (var i = 1; i <= 5; i++) out += '<svg viewBox="0 0 24 24" class="rv-star' + (i <= full ? " is-on" : "") + '"><path d="' + starPath + '"/></svg>';
+    return out + "</span>";
+  }
+  function reviewsHTML(g, id, isExample) {
+    if (isExample) return "";
+    var list = groupReviews(g);
+    var member = memberForReview(g);
+    if (!list.length && !member) return "";
+    var slug = groupSlug(g);
+    var titleId = "rv-title-" + id;
+    var html = '<section class="reviews" aria-labelledby="' + titleId + '" data-review-slug="' + esc(slug) + '">';
+    html += '<div class="rv-head"><h3 class="block-title rv-title" id="' + titleId + '">What members say</h3>';
+    var rated = list.filter(starValue);
+    if (list.length >= 5 && rated.length >= 5) {
+      var avg = rated.reduce(function (a, r) { return a + starValue(r); }, 0) / rated.length;
+      html += '<p class="rv-avg">' + starsHTML(avg) + '<span class="rv-avg-num">' + avg.toFixed(1) + '</span><span class="rv-avg-count">from ' + rated.length + ' member reviews</span></p>';
+    }
+    html += "</div>";
+    if (list.length) {
+      html += '<ul class="rv-list">' + list.map(function (r) {
+        var meta = [r.name, r.package, r.month].filter(function (v) { return v != null && String(v).trim(); }).map(esc).join(", ");
+        var reply = r.reply && String(r.reply).trim()
+          ? '<div class="rv-reply"><p class="rv-reply-label">Reply from the Organizer</p><p class="rv-reply-text">' + esc(r.reply) + "</p></div>"
+          : "";
+        return '<li class="rv-item"><blockquote class="rv-quote"><p>' + esc(String(r.text).trim()) + "</p></blockquote>" +
+          (meta ? '<p class="rv-meta">' + meta + "</p>" : "") + reply + "</li>";
+      }).join("") + "</ul>";
+    }
+    if (member) {
+      var fid = "rv-form-" + id;
+      var plans = groupPlans(g).map(function (p) { return String(p.name || ""); });
+      var pkg = String(member.package || "");
+      html += '<div class="rv-leave">' +
+        '<button class="btn btn-outline rv-open" type="button" data-rv-open aria-expanded="false" aria-controls="' + fid + '">Leave a review</button>' +
+        '<form class="rv-form" id="' + fid + '" data-rv-form data-member-id="' + esc(member.id) + '" data-member-name="' + esc(firstNameOf(member)) + '" novalidate hidden>' +
+          '<p class="rv-form-intro">' + (firstNameOf(member) ? esc(firstNameOf(member)) + ", tell" : "Tell") + " others how " + esc(g.name) + " has been for you.</p>" +
+          '<div class="field"><label for="' + fid + '-text">Your review</label>' +
+          '<textarea id="' + fid + '-text" name="review" rows="3" maxlength="300" placeholder="For example, my package came on time and everything was there" aria-describedby="' + fid + '-err"></textarea>' +
+          '<p class="error" id="' + fid + '-err" role="alert" hidden></p></div>' +
+          '<div class="field"><label for="' + fid + '-pkg">Your package</label>' +
+          '<select id="' + fid + '-pkg" name="package">' + plans.map(function (n) { return '<option value="' + esc(n) + '"' + (n === pkg ? " selected" : "") + ">" + esc(n) + "</option>"; }).join("") + "</select></div>" +
+          '<input class="hp-field" type="text" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+          '<p class="sheet-error rv-send-error" role="alert" hidden>We could not send your review. Check your connection and try again, or message <a href="https://x.com/usepamoni" target="_blank" rel="noopener">@usepamoni</a> on X.</p>' +
+          '<div class="rv-actions"><button class="btn btn-gold" type="submit">Send review</button><button class="btn btn-outline" type="button" data-rv-cancel>Cancel</button></div>' +
+        "</form>" +
+        '<div class="rv-done" data-rv-done role="status" tabindex="-1" hidden><p class="rv-done-title">Thank you, your review was sent</p><p>It will show here after we check it.</p></div>' +
+      "</div>";
+    }
+    html += "</section>";
+    return html;
+  }
+
   function photosHTML(g, id) {
     var photos = Array.isArray(g.photos) ? g.photos.filter(function (p) { return p && p.src; }) : [];
     if (!photos.length) return "";
@@ -226,6 +303,7 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
         (g.packagesNote ? '<p class="packages-note">' + esc(g.packagesNote) + '</p>' : '') +
         photosHTML(g, id) +
         '<div class="details"><p class="detail-copy"><span class="detail-title">Terms</span> ' + esc(g.terms) + '</p></div>' +
+        reviewsHTML(g, id, isExample) +
         '<div class="action-row">' + cta + shareBtn + '</div>' +
         '<p class="listing-foot">Payments go directly to the group.</p>' +
         claimHTML(g, isExample) +
@@ -407,6 +485,8 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     if (g.cycle) stats.push('<div class="dc-stat"><span class="dc-stat-label">Cycle</span><span class="dc-stat-value">' + esc(g.cycle) + '</span></div>');
     var meta = [];
     if (!g.example) meta.push('<span class="dc-checked">' + shield + '<span>Verified by Pamoni</span></span>');
+    var done = Number(g.deliveriesDone);
+    if (!g.example && done >= 1) meta.push('<span class="dc-deliveries">' + done + (done === 1 ? " delivery done" : " deliveries done") + "</span>");
     if (g.category) meta.push('<span class="dc-cat">' + esc(g.category) + '</span>');
     var wa = g.whatsapp && !g.example
       ? '<a class="dc-wa" data-wa="' + id + '" href="' + esc(waLink(g.whatsapp) + "?text=" + encodeURIComponent(waMessage(g, null))) + '" target="_blank" rel="noopener" aria-label="Message ' + esc(g.name) + ' on WhatsApp">' + waIcon + '<span>WhatsApp</span></a>'
@@ -750,6 +830,8 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     var btn = document.getElementById("claim-submit");
     if (!btn.disabled) btn.textContent = MODE_COPY[mode].btn;
     if (mode === "claim") setErr("claim-changes", "e-claim-changes", "");
+    var photos = document.getElementById("claim-photos");
+    if (photos) photos.hidden = mode === "claim";
   }
 
   function resetClaimSheet() {
@@ -784,6 +866,13 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     sheetState.group = g;
     sheetState.opener = opener || null;
     document.getElementById("claim-sheet-sub").textContent = groupLine(g);
+    var mail = document.getElementById("claim-photo-mail");
+    if (mail) {
+      var gn = String(g.name || "my group");
+      mail.href = "mailto:hello@usepamoni.com?subject=" + encodeURIComponent("New photos for " + gn) +
+        "&body=" + encodeURIComponent("Hi Pamoni, here are new photos for " + gn + ".\n\n(Attach the photos to this email before sending.)");
+    }
+    sheetEl.style.transform = "";
     sheetRoot.hidden = false;
     lockScroll();
     var first = document.getElementById("claim-changes");
@@ -806,9 +895,50 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
   }
 
   if (sheetRoot) {
+    function isSheetClose(target) {
+      var n = target;
+      if (n && n.nodeType === 3) n = n.parentNode;
+      while (n && n !== sheetRoot) {
+        if (n.getAttribute && n.hasAttribute("data-sheet-close")) return true;
+        n = n.parentNode;
+      }
+      return false;
+    }
     sheetRoot.addEventListener("click", function (e) {
-      if (e.target.closest && e.target.closest("[data-sheet-close]")) closeClaimSheet();
+      if (isSheetClose(e.target)) closeClaimSheet();
     });
+    // Direct handlers on the X, so it closes even if another listener stops the click on the way up.
+    var closeBtn = sheetRoot.querySelector(".sheet-close");
+    if (closeBtn) {
+      closeBtn.addEventListener("click", function (e) { e.preventDefault(); closeClaimSheet(); });
+    }
+
+    // Swipe down on the drag handle or header to close (phones)
+    var drag = { on: false, y0: 0, dy: 0 };
+    function dragStart(e) {
+      if (!e.touches || e.touches.length !== 1) return;
+      if (window.innerWidth >= 640) return;
+      var t = e.target;
+      if (!(t.closest && t.closest("[data-sheet-drag], .sheet-head")) || (t.closest && t.closest(".sheet-close"))) return;
+      drag.on = true; drag.y0 = e.touches[0].clientY; drag.dy = 0;
+      sheetEl.style.transition = "none";
+    }
+    function dragMove(e) {
+      if (!drag.on) return;
+      drag.dy = Math.max(0, e.touches[0].clientY - drag.y0);
+      sheetEl.style.transform = "translateY(" + drag.dy + "px)";
+    }
+    function dragEnd() {
+      if (!drag.on) return;
+      drag.on = false;
+      sheetEl.style.transition = "";
+      sheetEl.style.transform = "";
+      if (drag.dy > 80) closeClaimSheet();
+    }
+    sheetEl.addEventListener("touchstart", dragStart, { passive: true });
+    sheetEl.addEventListener("touchmove", dragMove, { passive: true });
+    sheetEl.addEventListener("touchend", dragEnd, { passive: true });
+    sheetEl.addEventListener("touchcancel", dragEnd, { passive: true });
     claimForm.addEventListener("change", function (e) {
       if (e.target && e.target.name === "claim-type") setClaimMode(e.target.value);
     });
@@ -889,7 +1019,7 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     document.getElementById("claim-done-title").textContent = mode === "claim" ? "Claim request received" : "Update request received";
     document.getElementById("claim-done-copy").textContent = mode === "claim"
       ? "We will message you on WhatsApp or email to verify you run " + gName + " and link future updates to you."
-      : "We will message you on WhatsApp or email to confirm you run " + gName + ", then publish your update.";
+      : "We will check it and update your page within 24 hours, then let you know on WhatsApp or email.";
     var rows = [
       ["Request", mode === "claim" ? "Claim this listing" : "Update details"],
       ["Group", groupLine(g)]
@@ -949,6 +1079,99 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
   /* Runs after this whole script has set up the form (deferred scripts run before DOMContentLoaded). */
   window.setTimeout(applyLinkParams, 0);
 
+  /* Leave a review (members with their personal link only) */
+  function rvBox(el) { return el.closest(".rv-leave"); }
+  document.addEventListener("click", function (e) {
+    var open = e.target.closest ? e.target.closest("[data-rv-open]") : null;
+    if (open) {
+      var box = rvBox(open);
+      var f = box.querySelector("[data-rv-form]");
+      f.hidden = false;
+      open.hidden = true;
+      open.setAttribute("aria-expanded", "true");
+      var ta = f.querySelector("textarea");
+      if (ta) ta.focus({ preventScroll: true });
+      return;
+    }
+    var cancel = e.target.closest ? e.target.closest("[data-rv-cancel]") : null;
+    if (cancel) {
+      var box2 = rvBox(cancel);
+      var f2 = box2.querySelector("[data-rv-form]");
+      var btn2 = box2.querySelector("[data-rv-open]");
+      f2.reset();
+      f2.hidden = true;
+      btn2.hidden = false;
+      btn2.setAttribute("aria-expanded", "false");
+      btn2.focus({ preventScroll: true });
+    }
+  });
+  document.addEventListener("submit", function (e) {
+    var f = e.target;
+    if (!f || !f.hasAttribute || !f.hasAttribute("data-rv-form")) return;
+    e.preventDefault();
+    var section = f.closest(".reviews");
+    var slug = section ? section.getAttribute("data-review-slug") : "";
+    var g = findGroupBySlug(slug);
+    var ta = f.querySelector("textarea");
+    var err = f.querySelector(".error");
+    var text = ta.value.trim();
+    if (text.length < 3) {
+      ta.setAttribute("aria-invalid", "true");
+      err.textContent = "Write a few words about your experience.";
+      err.hidden = false;
+      ta.focus({ preventScroll: true });
+      return;
+    }
+    ta.removeAttribute("aria-invalid");
+    err.hidden = true;
+    var sel = f.querySelector("select");
+    var honey = f.querySelector('input[name="botcheck"]');
+    var isBot = !!(honey && honey.value.length);
+    var gName = g ? String(g.name || "") : slug;
+    var now = new Date();
+    var payload = {
+      access_key: WEB3FORMS_KEY,
+      subject: "[Review] " + gName,
+      from_name: "Pamoni Website",
+      request_type: "member review",
+      group_name: gName,
+      group_slug: slug,
+      member_id: f.getAttribute("data-member-id") || "",
+      member_first_name: f.getAttribute("data-member-name") || "Not given",
+      package: sel ? sel.value : "Not given",
+      month: now.toLocaleString("en-NG", { timeZone: "Africa/Lagos", month: "short", year: "numeric" }),
+      review: text,
+      botcheck: isBot
+    };
+    payload["Submitted at"] = now.toLocaleString("en-NG", { timeZone: "Africa/Lagos", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) + " WAT";
+    var sendBtn = f.querySelector('button[type="submit"]');
+    var sendErr = f.querySelector(".rv-send-error");
+    sendErr.hidden = true;
+    sendBtn.disabled = true;
+    sendBtn.textContent = "Sending...";
+    function finish(ok) {
+      sendBtn.disabled = false;
+      sendBtn.textContent = "Send review";
+      if (!ok) { sendErr.hidden = false; return; }
+      if (!isBot) track("member_review_sent", { group_slug: slug, group_name: gName });
+      f.hidden = true;
+      var done = rvBox(f).querySelector("[data-rv-done]");
+      done.hidden = false;
+      done.focus({ preventScroll: true });
+    }
+    if (isBot) { finish(true); return; }
+    var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 15000) : null;
+    fetch(FORM_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(payload),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) { return res.ok && data && data.success !== false; });
+    }).then(function (ok) { clearTimeout(timer); finish(ok); }, function () { clearTimeout(timer); finish(false); });
+  });
+
   /* Scroll buttons (demo CTA) */
   document.addEventListener("click", function (e) {
     var t = e.target.closest("[data-scroll]");
@@ -1001,6 +1224,18 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
   document.querySelectorAll(".acc-btn").forEach(function (btn) {
     btn.addEventListener("click", function () {
       var open = btn.getAttribute("aria-expanded") === "true";
+      if (!open) {
+        var group = btn.closest(".accordion") || document;
+        group.querySelectorAll('.acc-btn[aria-expanded="true"]').forEach(function (other) {
+          if (other === btn) return;
+          other.setAttribute("aria-expanded", "false");
+          var op = document.getElementById(other.getAttribute("aria-controls"));
+          if (!op) return;
+          op.classList.remove("is-open");
+          op.setAttribute("aria-hidden", "true");
+          op.setAttribute("inert", "");
+        });
+      }
       btn.setAttribute("aria-expanded", String(!open));
       var panel = document.getElementById(btn.getAttribute("aria-controls"));
       if (!panel) return;

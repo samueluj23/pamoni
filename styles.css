@@ -1028,3 +1028,49 @@ body.sheet-open{overflow:hidden}
 .pt-status-share{margin-top:10px}
 .pt-status-share:not(:has(.pt-status-panel:not([hidden]))){margin-top:0}
 .pt-status-title{font-size:1rem}
+
+/* ---------- Update or claim sheet: keep the close button above the scroll area, photo email link ---------- */
+.sheet-close{z-index:3;touch-action:manipulation}
+.sheet-close svg{pointer-events:none}
+.sheet-grip[data-sheet-drag]{position:relative}
+.sheet-grip[data-sheet-drag]::before{content:"";position:absolute;left:-30px;right:-30px;top:-10px;bottom:-8px}
+.sheet-head,.sheet-grip{touch-action:none}
+@media (min-width:640px){.sheet-head,.sheet-grip{touch-action:auto}}
+.sheet-photos{margin:-4px 0 18px}
+.sheet-photos[hidden]{display:none}
+.sheet-photo-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:9px 16px;border:1px solid var(--line-strong);border-radius:10px;background:var(--white);color:var(--pine);font-family:var(--display);font-weight:700;font-size:.9375rem;text-decoration:none;cursor:pointer}
+.sheet-photo-btn:hover{background:var(--sand)}
+.sheet-photo-btn .icon{width:18px;height:18px}
+.sheet-photos .field-help{margin-top:6px}
+
+/* ---------- What members say ---------- */
+.reviews{margin:0 0 22px;padding-top:16px;border-top:1px solid #EAE1CE}
+.rv-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;margin-bottom:12px}
+.rv-title{margin-bottom:0}
+.rv-avg{display:flex;align-items:center;gap:6px;margin:0;font-size:.8125rem;color:var(--slate)}
+.rv-stars{display:inline-flex;gap:1px}
+.rv-star{width:15px;height:15px;fill:none;stroke:#8A918C;stroke-width:1.6;stroke-linejoin:round}
+.rv-star.is-on{fill:var(--gold);stroke:#B8860B}
+.rv-avg-num{font-weight:700;color:var(--night)}
+.rv-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.rv-item{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--cream)}
+.rv-quote{margin:0}
+.rv-quote p{margin:0;font-size:.9375rem;line-height:1.5;color:var(--ink)}
+.rv-meta{margin:6px 0 0;font-size:.8125rem;color:var(--slate)}
+.rv-reply{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--white);border:1px solid var(--line)}
+.rv-reply-label{margin:0 0 2px;font-size:.75rem;font-weight:600;color:var(--leaf)}
+.rv-reply-text{margin:0;font-size:.875rem;line-height:1.5;color:var(--ink)}
+.rv-leave{margin-top:12px}
+.rv-open[hidden]{display:none}
+.rv-form{margin-top:4px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--white)}
+.rv-form[hidden],.rv-done[hidden]{display:none}
+.rv-form .field{margin-bottom:14px}
+.rv-form textarea{min-height:84px}
+.rv-form-intro{margin:0 0 12px;font-size:.875rem;line-height:1.5;color:var(--ink)}
+.rv-actions{display:flex;flex-wrap:wrap;gap:10px}
+.rv-actions .btn{flex:1 1 140px}
+.rv-send-error{margin:0 0 12px}
+.rv-done{padding:12px 14px;border-radius:12px;background:var(--cream);border:1px solid var(--line);outline:none}
+.rv-done p{margin:0;font-size:.875rem;line-height:1.5;color:var(--ink)}
+.rv-done .rv-done-title{font-weight:700;color:var(--night);margin-bottom:2px}
+.dc-deliveries{color:var(--slate);font-weight:500}

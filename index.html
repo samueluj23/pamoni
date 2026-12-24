@@ -35,11 +35,11 @@
 <link rel="apple-touch-icon" href="assets/favicon-180.png">
 <link rel="preload" href="assets/jakarta-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=20261224d">
-<script src="data/groups.js?v=20261224d" defer></script>
-<script src="data/trackers.js?v=20261224d" defer></script>
-<script src="app.js?v=20261224d" defer></script>
-<script src="tracker.js?v=20261224d" defer></script>
+<link rel="stylesheet" href="styles.css?v=20261224e">
+<script src="data/groups.js?v=20261224e" defer></script>
+<script src="data/trackers.js?v=20261224e" defer></script>
+<script src="app.js?v=20261224e" defer></script>
+<script src="tracker.js?v=20261224e" defer></script>
 </head>
 <body id="top">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -610,7 +610,7 @@
 <div class="sheet-root" id="claim-sheet" hidden>
   <div class="sheet-backdrop" data-sheet-close></div>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="claim-sheet-title" aria-describedby="claim-sheet-sub" tabindex="-1">
-    <div class="sheet-grip" aria-hidden="true"></div>
+    <div class="sheet-grip" data-sheet-drag aria-hidden="true"></div>
     <button class="sheet-close" type="button" data-sheet-close aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     <div class="sheet-scroll">
       <div class="sheet-head">
@@ -631,6 +631,10 @@
           <label for="claim-changes" id="claim-changes-label">What would you like to update?</label>
           <textarea id="claim-changes" name="changes" rows="3" maxlength="1000" placeholder="For example, a new price, updated items or a new photo" aria-describedby="e-claim-changes"></textarea>
           <p class="error" id="e-claim-changes" hidden></p>
+        </div>
+        <div class="sheet-photos" id="claim-photos">
+          <a class="sheet-photo-btn" id="claim-photo-mail" href="mailto:hello@usepamoni.com?subject=New%20photos%20for%20my%20group" aria-describedby="claim-photos-help"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg><span>Send photos by email</span></a>
+          <p class="field-help" id="claim-photos-help">Opens your email app with a message to hello@usepamoni.com ready. Attach up to 5 photos and send.</p>
         </div>
         <div class="field">
           <label for="claim-phone">Your WhatsApp number</label>
