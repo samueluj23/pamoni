@@ -26,7 +26,7 @@
       // id: short code for the member's personal link (?group=mimi&m=ID). Keep it steady.
       // name: first name or initials.  package: must match a package name on the listing.
       // paid: how many payments this member has made.
-      { id: "abc123", name: "First name", package: "Essential", paid: 2 }
+      { id: "abc123", name: "First name", package: "Basic", paid: 2 }
     ]
   }
 */

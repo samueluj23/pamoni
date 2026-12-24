@@ -257,6 +257,7 @@ h1{margin-top:14px;font-size:clamp(1.625rem,5vw,2.25rem);font-weight:800;letter-
 .demo-rv-reply{margin-top:10px;padding:10px 12px;border-radius:10px;background:#fff;border:1px solid rgba(11,59,46,.09)}
 .demo-rv-reply p{margin:0;font-size:.875rem;line-height:1.5}
 .demo-rv-reply .demo-rv-reply-label{font-size:.75rem;font-weight:600;color:#14664A;margin-bottom:2px}
+.demo-group{margin:10px 0 0;font-weight:600;color:var(--pine);font-size:.9375rem}
 .demo-rv-note{margin:12px 0 0;font-size:.8125rem;line-height:1.5;color:#5E6761}
 @media (min-width:640px){.demo-reviews{padding:24px}}
 </style>
@@ -276,6 +277,7 @@ h1{margin-top:14px;font-size:clamp(1.625rem,5vw,2.25rem);font-weight:800;letter-
   <div class="intro">
     <p class="sample-label"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>Sample tracker using example data</p>
     <h1>Member Payment Tracker</h1>
+    <p class="demo-group">Sample Food Savings Group, Ibadan</p>
     <p class="lead">Members check which months they have paid without messaging the Organizer. Organizers see who has paid, who is overdue, send a reminder on WhatsApp in one tap, and share a weekly summary with the group.</p>
   </div>
 
@@ -296,7 +298,7 @@ h1{margin-top:14px;font-size:clamp(1.625rem,5vw,2.25rem);font-weight:800;letter-
         <p class="quick-label" id="quick-label">Or tap a sample member</p>
         <div class="quick-list" id="quick-list"></div>
       </div>
-      <p class="no-match" id="no-match" hidden>No sample member matches that. Try Adaeze, Chidi, Tope, or the last 4 digits 4821, 7390 or 2156.</p>
+      <p class="no-match" id="no-match" hidden>No sample member matches that. Try Amaka, Kunle, Bisi, or the last 4 digits 4821, 7390 or 2156.</p>
     </div>
 
     <article class="card record" id="record" aria-live="polite" hidden>
@@ -378,8 +380,8 @@ h1{margin-top:14px;font-size:clamp(1.625rem,5vw,2.25rem);font-weight:800;letter-
     <p class="sample-label">Sample reviews using example data</p>
     <h2 id="demo-rv-title">What members say</h2>
     <ul class="demo-rv-list">
-      <li><p class="demo-rv-text">Got my full package on time.</p><p class="demo-rv-meta">Tope, Premium Family, Dec 2026</p><div class="demo-rv-reply"><p class="demo-rv-reply-label">Reply from the Organizer</p><p>Thank you, Tope. Glad everything arrived well.</p></div></li>
-      <li><p class="demo-rv-text">The items were complete and well packed.</p><p class="demo-rv-meta">Adaeze, Essential, Dec 2026</p></li>
+      <li><p class="demo-rv-text">Got my full package on time.</p><p class="demo-rv-meta">Bisi, Big Family, Dec 2026</p><div class="demo-rv-reply"><p class="demo-rv-reply-label">Reply from the Organizer</p><p>Thank you, Bisi. Glad everything arrived well.</p></div></li>
+      <li><p class="demo-rv-text">The items were complete and well packed.</p><p class="demo-rv-meta">Amaka, Basic, Dec 2026</p></li>
     </ul>
     <p class="demo-rv-note">On a live group page, only members with their personal link can leave a review, and it shows after Pamoni checks it.</p>
   </section>
@@ -407,20 +409,20 @@ h1{margin-top:14px;font-size:clamp(1.625rem,5vw,2.25rem);font-weight:800;letter-
   var MONTH_FULL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November"];
   var CURRENT = 5; // June in the sample cycle
   var PACKAGES = {
-    "Essential": { monthly: 12000, items: ["1 Bag of Rice (25kg)", "1 Live Chicken", "2 Litres Groundnut Oil", "3 Tins Tomato Paste", "1 Carton Noodles", "1 Sachet Seasoning Cubes", "1 Sachet Salt", "7 Packs Spaghetti", "3 Tins Sardine", "15 Pieces IBAT Fish", "1 Medium Detergent"] },
-    "Family": { monthly: 15500, items: ["1 Bag of Rice (50kg)", "1 Live Chicken", "2 Litres Groundnut Oil", "4 Tins Tomato Paste", "1 Carton Noodles", "2 Sachets Seasoning Cubes", "1 Sachet Salt", "10 Packs Spaghetti", "3 Tins Sardine", "20 Pieces IBAT Fish", "1 Sachet Milk", "1 Medium Detergent"] },
-    "Premium Family": { monthly: 20000, items: ["1 Bag of Rice (50kg)", "2 Live Chickens", "3 Litres Groundnut Oil", "5 Tins Tomato Paste", "1 Carton Noodles", "2 Sachets Seasoning Cubes", "2 Sachets Salt", "1 Carton Spaghetti", "5 Tins Sardine", "25 Pieces IBAT Fish", "1 Sachet Milk", "1 Sachet Sugar", "1 Big Detergent"] }
+    "Basic": { monthly: 10000, items: ["50kg Bag of Rice", "5 Litres Vegetable Oil", "1 Carton of Indomie", "5kg Bag of Beans", "5kg Bag of Garri", "3 Litres Palm Oil", "1 Roll Tomato Paste (sachets)", "1 Pack Seasoning Cubes", "5 Packs Spaghetti", "1kg Bag of Salt"] },
+    "Family": { monthly: 15000, items: ["50kg Bag of Rice", "10 Litres Vegetable Oil", "1 Carton of Indomie", "10kg Bag of Beans", "10kg Bag of Garri", "5 Litres Palm Oil", "2 Rolls Tomato Paste (sachets)", "2 Packs Seasoning Cubes", "2 Packs of Spaghetti (20 pieces)", "1 Crate of Eggs", "2kg Bag of Salt"] },
+    "Big Family": { monthly: 25000, items: ["2 Bags of Rice (50kg each)", "10 Litres Vegetable Oil", "2 Cartons of Indomie", "10kg Bag of Beans", "1 Bag of Garri (25kg)", "5 Litres Palm Oil", "1 Carton Tomato Paste", "3 Packs Seasoning Cubes", "3 Packs of Spaghetti (20 pieces each)", "2 Crates of Eggs", "1 Bucket of Titus Fish", "1 Bag of Semovita (10kg)"] }
   };
   // paid = number of months paid from January, in order
   var MEMBERS = [
-    { id: "adaeze", name: "Adaeze O.", last4: "4821", pkg: "Essential", paid: 6, quick: true },
-    { id: "chidi", name: "Chidi N.", last4: "7390", pkg: "Family", paid: 4, quick: true },
-    { id: "tope", name: "Tope B.", last4: "2156", pkg: "Premium Family", paid: 6, quick: true },
-    { id: "ngozi", name: "Ngozi E.", last4: "6642", pkg: "Family", paid: 5 },
-    { id: "emeka", name: "Emeka U.", last4: "0917", pkg: "Essential", paid: 6 },
-    { id: "halima", name: "Halima S.", last4: "3385", pkg: "Premium Family", paid: 3 },
-    { id: "ibrahim", name: "Ibrahim M.", last4: "5208", pkg: "Essential", paid: 5 },
-    { id: "blessing", name: "Blessing A.", last4: "7734", pkg: "Family", paid: 6 }
+    { id: "amaka", name: "Amaka J.", last4: "4821", pkg: "Basic", paid: 6, quick: true },
+    { id: "kunle", name: "Kunle A.", last4: "7390", pkg: "Family", paid: 4, quick: true },
+    { id: "bisi", name: "Bisi T.", last4: "2156", pkg: "Big Family", paid: 6, quick: true },
+    { id: "fatima", name: "Fatima Y.", last4: "6642", pkg: "Family", paid: 5 },
+    { id: "segun", name: "Segun O.", last4: "0917", pkg: "Basic", paid: 6 },
+    { id: "yetunde", name: "Yetunde K.", last4: "3385", pkg: "Big Family", paid: 3 },
+    { id: "musa", name: "Musa D.", last4: "5208", pkg: "Basic", paid: 5 },
+    { id: "grace", name: "Grace E.", last4: "7734", pkg: "Family", paid: 6 }
   ];
 
   function naira(n) { return "\u20A6" + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
