@@ -145,6 +145,9 @@
   var empty = document.getElementById("price-empty");
   var report = document.getElementById("price-report");
   if (report) report.hidden = !rows.length;
+  var alertBox = document.getElementById("price-alert");
+  if (alertBox) alertBox.hidden = !!rows.length;
+  setupAlert(city, page);
   if (!rows.length) {
     if (filled) filled.hidden = true;
     if (empty) empty.hidden = false;
@@ -174,5 +177,67 @@
     });
     box.innerHTML = cards.join("");
     if (wrap) wrap.hidden = !cards.length;
+  }
+
+  function setupAlert(city, slug) {
+    var form = document.getElementById("alert-form");
+    if (!form) return;
+    var input = document.getElementById("alert-wa"), err = document.getElementById("e-alert-wa");
+    var done = document.getElementById("alert-done"), fail = document.getElementById("alert-fail");
+    var btn = document.getElementById("alert-btn");
+    function setErr(msg) {
+      if (msg) { input.setAttribute("aria-invalid", "true"); err.textContent = msg; err.hidden = false; }
+      else { input.removeAttribute("aria-invalid"); err.hidden = true; err.textContent = ""; }
+    }
+    function phoneOk(v) {
+      var d = String(v || "").replace(/[\s\-().]/g, "");
+      if (d.charAt(0) === "+") d = d.slice(1);
+      return /^234[789]\d{9}$/.test(d) || /^0[789]\d{9}$/.test(d);
+    }
+    input.addEventListener("input", function () { if (input.getAttribute("aria-invalid") === "true" && phoneOk(input.value)) setErr(""); });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var phone = input.value.trim();
+      if (!phoneOk(phone)) { setErr("Enter a valid WhatsApp number, like 0803 000 0000."); input.focus({ preventScroll: true }); return; }
+      setErr("");
+      fail.hidden = true;
+      var honey = document.getElementById("alert-honey");
+      var isBot = honey && honey.value.length > 0;
+      var fd = new FormData();
+      fd.append("access_key", "65df9c75-1080-4b23-8cbc-e96f34219c7c");
+      fd.append("subject", "Price alert");
+      fd.append("from_name", "Pamoni Website");
+      fd.append("form_type", "price_alert");
+      fd.append("City", city.name);
+      fd.append("WhatsApp", phone);
+      fd.append("Submitted at", new Date().toLocaleString("en-NG", { timeZone: "Africa/Lagos", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) + " WAT");
+      var label = btn.textContent;
+      btn.disabled = true; btn.textContent = "Sending...";
+      form.setAttribute("aria-busy", "true");
+      var send;
+      if (isBot) send = Promise.resolve(true);
+      else if (!window.fetch || !window.FormData) send = Promise.resolve(false);
+      else {
+        var ctrl = window.AbortController ? new AbortController() : null;
+        var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 20000);
+        send = fetch("https://api.web3forms.com/submit", { method: "POST", headers: { "Accept": "application/json" }, body: fd, signal: ctrl ? ctrl.signal : undefined }).then(function (res) {
+          clearTimeout(timer);
+          if (!res.ok) return false;
+          return res.text().then(function (t) { try { return JSON.parse(t).success === true; } catch (x) { return false; } });
+        }, function () { clearTimeout(timer); return false; });
+      }
+      send.then(function (ok) {
+        btn.disabled = false; btn.textContent = label; form.removeAttribute("aria-busy");
+        if (ok) {
+          form.hidden = true;
+          done.textContent = "You are on the list. We will message you on WhatsApp as soon as " + city.name + " prices go live.";
+          done.hidden = false;
+          done.focus({ preventScroll: true });
+          if (!isBot) track("price_alert_signup", { city: slug });
+        } else {
+          fail.hidden = false;
+        }
+      });
+    });
   }
 })();

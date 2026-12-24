@@ -672,7 +672,7 @@ body.single-group-mode main > section:not(.single-group){display:none}
 .sheet-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--sand);border-radius:12px}
 .sheet-seg-opt{position:relative;display:block;cursor:pointer}
 .sheet-seg-opt input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
-.sheet-seg-opt span{display:flex;align-items:center;justify-content:center;min-height:42px;padding:8px 10px;border-radius:9px;font-family:var(--display);font-weight:700;font-size:.875rem;color:var(--slate);text-align:center;transition:background-color .15s ease,color .15s ease}
+.sheet-seg-opt span{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 10px;border-radius:9px;font-family:var(--display);font-weight:700;font-size:.875rem;color:var(--slate);text-align:center;transition:background-color .15s ease,color .15s ease}
 .sheet-seg-opt input:checked + span{background:var(--white);color:var(--pine);box-shadow:0 1px 2px rgba(6,36,28,.08),0 2px 8px -4px rgba(6,36,28,.18)}
 .sheet-seg-opt input:focus-visible + span{outline:3px solid var(--leaf);outline-offset:2px}
 .sheet-help{margin:12px 0 18px;font-size:.875rem;line-height:1.5;color:var(--ink)}
@@ -1420,3 +1420,73 @@ p:has(> a):not(.hero-find), li:has(> a), .legal-switch, .find-privacy{line-heigh
   .form-card:has(#apply-form){padding:20px 16px}
 }
 [hidden]{display:none!important}
+
+.offer-dark .offer-note{color:rgba(251,247,238,.86);border-top-color:rgba(251,247,238,.18);margin-top:16px}
+
+/* ---------- Price alert signup on empty city pages ---------- */
+.price-alert{margin:16px 0 0;padding:18px 18px 20px;border:1px solid var(--line);border-radius:16px;background:var(--white)}
+.price-alert h2{margin:0 0 6px;font-size:1.125rem;line-height:1.3;color:var(--night)}
+.price-alert > p{margin:0 0 14px;font-size:.9375rem;line-height:1.5;color:var(--slate)}
+.price-alert .field{margin-bottom:12px}
+.alert-done{display:flex;gap:8px;margin:0;padding:12px 14px;border-radius:10px;background:var(--sand);color:var(--pine);font-weight:600;line-height:1.45;outline:none}
+.alert-fail{margin:12px 0 0;font-size:.9375rem;line-height:1.5;color:#9B2C2C}
+.alert-fail a{color:var(--pine);font-weight:700}
+
+/* ---------- Listing: Before you pay box and report link ---------- */
+.before-pay{margin:18px 0 0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--sand)}
+.before-pay-title{margin:0 0 8px;font-family:var(--display);font-size:1rem;font-weight:700;line-height:1.3;color:var(--night)}
+.before-pay-list{margin:0;padding:0 0 0 18px;display:grid;gap:4px;font-size:.9375rem;line-height:1.45;color:var(--ink)}
+.before-pay-verified{display:flex;align-items:center;gap:6px;margin:10px 0 0;font-size:.875rem;font-weight:600;color:var(--pine)}
+.before-pay-verified .verified-seal{width:18px;height:18px;flex:none}
+.listing .claim-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 18px}
+.listing .claim-row .report-link{display:inline-flex;align-items:center;min-height:44px;color:var(--slate);text-decoration:underline;text-underline-offset:3px}
+.report-for{font-weight:600;color:var(--night)}
+
+/* ---------- Analytics consent bar ---------- */
+.consent-bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom, 0px) + var(--wa-bar-h, 0px));z-index:70;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;max-width:560px;margin:0 auto;padding:8px 10px 8px 14px;border:1px solid rgba(11,59,46,.16);border-radius:14px;background:#FBF7EE;color:#1B211E;box-shadow:0 8px 28px -10px rgba(11,59,46,.35);font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+.consent-bar *,.consent-bar *::before,.consent-bar *::after{box-sizing:border-box}
+.consent-bar .consent-text{flex:1 1 170px;margin:0;font-size:.875rem;line-height:1.4;color:#1B211E}
+.consent-text a{display:inline-flex;align-items:center;min-height:32px;margin:-6px 0;padding:0 2px;color:#0B3B2E;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.consent-text a:focus-visible{outline:3px solid #14664A;outline-offset:2px;border-radius:4px}
+.consent-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none;margin-left:auto}
+.consent-btn{min-height:44px;min-width:80px;padding:0 14px;border-radius:10px;border:1.5px solid #0B3B2E;background:#FFFFFF;color:#0B3B2E;font-family:'Plus Jakarta Sans','Inter',system-ui,sans-serif;font-weight:700;font-size:.9375rem;line-height:1;cursor:pointer}
+.consent-btn:hover{background:#F1EADB}
+.consent-btn:focus-visible{outline:3px solid #14664A;outline-offset:2px}
+body.has-consent{padding-bottom:calc(var(--consent-h, 0px) + 24px)}
+body.has-consent.wa-bar-on{padding-bottom:calc(var(--consent-h, 0px) + var(--wa-bar-h, 76px) + 24px)}
+body.wa-bar-on{--wa-bar-h:calc(76px + env(safe-area-inset-bottom, 0px))}
+@media (min-width:768px){body.wa-bar-on{--wa-bar-h:0px}}
+body.has-consent .pt-toast,body.has-consent .toast{bottom:calc(var(--consent-h, 0px) + 24px + var(--wa-bar-h, 0px))}
+
+/* ---------- Seller form: More chip, collapsed category for market errands ---------- */
+.chip-more{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1.5px dashed var(--line-strong);border-radius:10px;background:transparent;color:var(--pine);font-family:var(--display);font-weight:700;font-size:.875rem;cursor:pointer}
+.chip-more:hover{border-color:var(--pine);background:var(--sand)}
+.chip-more:focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
+.cat-picked{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:4px 4px 4px 14px;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--sand);font-weight:600;color:var(--night)}
+.cat-change{min-height:44px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:var(--pine);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.cat-change:focus-visible{outline:3px solid var(--leaf);outline-offset:1px}
+.chip-opt[hidden],.chip-more[hidden],.chip-grid[hidden]{display:none!important}
+@media (max-width:639px){
+  .form-card:has(#apply-form){padding:16px 14px}
+  #apply-form .role-switch{margin-bottom:14px}
+  #apply-form .field{margin-bottom:12px}
+  #apply-form .do-field{margin-bottom:12px}
+  #apply-form .do-grid{gap:6px}
+  #apply-form .do-opt span{min-height:48px;padding:8px 14px}
+  #apply-form .loc-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+  #apply-form .loc-row .field{margin-bottom:12px}
+  #apply-form .loc-row label{font-size:.8125rem}
+  #apply-form .chip-opt span{padding:8px 9px}
+  #apply-form .chip-more{padding:8px 10px}
+  #apply-form .chip-grid{gap:6px}
+}
+
+/* ---------- Seller form step 1: closer to one phone screen ---------- */
+@media (max-width:639px){
+  .form-card:has(#apply-form){padding:14px 14px}
+  #apply-form .role-switch{margin-bottom:12px}
+  #apply-form .field{margin-bottom:10px}
+  #apply-form .do-field{margin-bottom:10px}
+  #apply-form .do-opt span{min-height:44px;padding:6px 14px}
+  #apply-form .form-fine{margin-top:10px}
+}

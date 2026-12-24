@@ -286,6 +286,13 @@ function groupPage(home, g, slug) {
     '<a class="btn btn-outline more-secondary" href="../#groups">Find sellers and groups</a>' +
     '</div></section>';
   html = html.replace(/<div class="single-group-links">[\s\S]*?<\/div>/, moreHTML);
+  /* Standalone listing page: drop the hidden home page sections and the find sheet, keep the listing, claim and verify sheets */
+  var heroAt = html.indexOf('\n  <section class="hero"');
+  var mainEnd = html.indexOf('</main>');
+  if (heroAt > -1 && mainEnd > heroAt) html = html.slice(0, heroAt) + '\n' + html.slice(mainEnd);
+  var fsAt = html.indexOf('<div class="sheet-root" id="find-sheet"');
+  var vsAt = html.indexOf('<div class="sheet-root" id="verify-sheet"');
+  if (fsAt > -1 && vsAt > fsAt) html = html.slice(0, fsAt) + html.slice(vsAt);
   return "<!-- Built by scripts/build-group-pages.js from data/groups.js and index.html. Edit those, then rebuild. -->\n" + html;
 }
 
@@ -382,6 +389,7 @@ function priceShell(opts) {
   L.push('  <nav class="footer-nav" aria-label="Footer">');
   L.push('    <a href="' + root + 'prices/">Prices</a><a href="' + root + '#groups">Find sellers and groups</a><a href="' + root + 'verify/">How we verify</a><a href="' + root + 'terms/">Terms</a><a href="' + root + 'privacy/">Privacy</a>');
   L.push('    <a href="https://x.com/usepamoni" target="_blank" rel="noopener">@usepamoni</a>');
+  L.push('    <a href="mailto:hello@usepamoni.com">hello@usepamoni.com</a>');
   L.push("  </nav></div>");
   L.push('  <div class="container footer-bottom"><p>&copy; 2026 Pamoni</p></div>');
   L.push("</footer></body></html>");
@@ -402,6 +410,29 @@ function cityLinkList(except, prefix) {
   return '<ul class="city-cards" id="city-cards">' + (PRICES.cities || []).filter(function (c) { return c.slug !== except; }).map(function (c) {
     return '<li><a class="city-card" href="' + prefix + esc(c.slug) + '/"><strong>Food prices in ' + esc(c.name) + '</strong><span>' + esc(cityState(c.slug).rows ? "See prices" : "Prices are coming in") + '</span></a></li>';
   }).join("") + "</ul>";
+}
+
+/* Buyer price alert signup, shown only while a city has no prices */
+function alertHTML(city, st) {
+  var n = esc(city.name);
+  var wa = "https://wa.me/2348036230712?text=" + encodeURIComponent("Hi Pamoni, please send me " + city.name + " food prices when they go live.");
+  return [
+    '<section class="price-alert" id="price-alert" aria-labelledby="price-alert-title"' + (st.rows ? " hidden" : "") + '>',
+    '  <h2 id="price-alert-title">Want ' + n + ' prices on WhatsApp?</h2>',
+    '  <p>Leave your WhatsApp number and we will message you the morning ' + n + ' prices go live.</p>',
+    '  <form class="alert-form" id="alert-form" novalidate>',
+    '    <input class="hp-field" type="text" name="botcheck" id="alert-honey" tabindex="-1" autocomplete="off" aria-hidden="true">',
+    '    <div class="field">',
+    '      <label for="alert-wa">WhatsApp number</label>',
+    '      <input id="alert-wa" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="0803 000 0000" required aria-describedby="e-alert-wa">',
+    '      <p class="error" id="e-alert-wa" hidden></p>',
+    '    </div>',
+    '    <button class="btn btn-pine btn-block" type="submit" id="alert-btn">Notify me on WhatsApp</button>',
+    '  </form>',
+    '  <p class="alert-done" id="alert-done" role="status" tabindex="-1" hidden></p>',
+    '  <p class="alert-fail" id="alert-fail" role="alert" hidden>We could not sign you up right now. <a href="' + wa + '" target="_blank" rel="noopener" data-alert-wa>Ask on WhatsApp instead</a></p>',
+    '</section>'
+  ].join("\n    ");
 }
 
 function cityPage(city) {
@@ -426,6 +457,7 @@ function cityPage(city) {
     "  <p>Sell foodstuff or run market errands in " + esc(city.name) + "? Send your prices and get your name on this page, free.</p>",
     joinButtons(city.name, root),
     "</div>",
+    alertHTML(city, st),
     '<p class="price-report" id="price-report"' + (st.rows ? '' : ' hidden') + '><a href="https://wa.me/2348036230712?text=' + encodeURIComponent("Hi Pamoni, I want to report a price on the " + city.name + " prices page.") + '" target="_blank" rel="noopener">Report a wrong price</a></p>',
     '<div class="prices-block"><h2>Other cities</h2>' + cityLinkList(city.slug, "../") + "</div>"
   ].join("\n    ");

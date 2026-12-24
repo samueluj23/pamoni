@@ -251,7 +251,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
           '<div class="field"><label for="' + fid + '-pkg">Your package</label>' +
           '<select id="' + fid + '-pkg" name="package">' + plans.map(function (n) { return '<option value="' + esc(n) + '"' + (n === pkg ? " selected" : "") + ">" + esc(n) + "</option>"; }).join("") + "</select></div>" +
           '<input class="hp-field" type="text" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">' +
-          '<p class="sheet-error rv-send-error" role="alert" hidden>We could not send your review. Check your connection and try again, or message <a href="https://x.com/usepamoni" target="_blank" rel="noopener">@usepamoni</a> on X.</p>' +
+          '<p class="sheet-error rv-send-error" role="alert" hidden>We could not send your review right now. Try again, or message Pamoni on <a class="rv-error-wa" href="https://wa.me/' + PAMONI_WHATSAPP + '" target="_blank" rel="noopener">WhatsApp</a>.</p>' +
           '<div class="rv-actions"><button class="btn btn-gold" type="submit">Send review</button><button class="btn btn-outline" type="button" data-rv-cancel>Cancel</button></div>' +
         "</form>" +
         '<div class="rv-done" data-rv-done role="status" tabindex="-1" hidden><p class="rv-done-title">Thank you, your review was sent</p><p>It will show here after we check it.</p></div>' +
@@ -507,11 +507,31 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
         howItWorksHTML(g, id) +
         (g.terms && String(g.terms).trim() ? '<div class="details"><p class="detail-copy"><span class="detail-title">Terms</span> ' + esc(g.terms) + '</p></div>' : '') +
         reviewsHTML(g, id, isExample) +
+        (PAGE_GROUP && groupSlug(g) === PAGE_GROUP && !isExample ? beforePayHTML(g, isPreview) : '') +
         '<div class="action-row">' + cta + shareBtn + '</div>' +
         '<p class="listing-foot">Payments go directly to the group.</p>' +
         claimHTML(g, isExample) +
       '</div></article>';
   }
+
+  function beforePayHTML(g, isPreview) {
+    var date = String(g.verifiedDate || "").trim();
+    var who = /organi[sz]er/i.test(String(g.category || "") + " " + String(g.tag || "")) ? "the Organizer" : "the seller or Organizer";
+    return '<section class="before-pay" aria-labelledby="before-pay-title">' +
+      '<h2 class="before-pay-title" id="before-pay-title">Before you pay</h2>' +
+      '<ul class="before-pay-list">' +
+      '<li>Confirm the bank account name matches ' + who + '.</li>' +
+      '<li>Start with a smaller package if this is your first order.</li>' +
+      '<li>Keep your transfer receipt and WhatsApp messages until delivery.</li>' +
+      '</ul>' +
+      (isPreview ? '' : '<p class="before-pay-verified">' + shield + '<span>Verified by Pamoni' + (date ? ', ' + esc(date) : '') + '</span></p>') +
+      '</section>';
+  }
+
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest ? e.target.closest("[data-report]") : null;
+    if (a) track("report_problem_click", { group_slug: a.getAttribute("data-report") });
+  });
 
   function claimHTML(g, isExample) {
     if (isExample) return "";
@@ -523,7 +543,10 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
       q.set("claim", slug);
       href = location.pathname + "?" + q.toString();
     } catch (err) {}
-    return '<p class="claim-row"><a class="claim-link" href="' + esc(href) + '" data-claim="' + esc(slug) + '" aria-haspopup="dialog">Update or claim listing</a></p>';
+    var report = PAGE_GROUP && slug === PAGE_GROUP && !isExample
+      ? '<a class="report-link" href="' + ROOT + 'verify/?group=' + encodeURIComponent(slug) + '#report" data-report="' + esc(slug) + '">Report a problem with this listing</a>'
+      : '';
+    return '<p class="claim-row"><a class="claim-link" href="' + esc(href) + '" data-claim="' + esc(slug) + '" aria-haspopup="dialog">Update or claim listing</a>' + report + '</p>';
   }
 
   /* Directory: location filter built only from live groups */
@@ -747,7 +770,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
         : (state.q.trim() || state.cat !== "All") ? "No groups match these filters" : (state.city !== "All" ? "No groups in " + esc(state.city) + " yet" : "No groups listed yet");
       html = '<div class="empty"><h3>' + title + '</h3>' +
         '<p>' + (catOnly ? "Run one? Get listed free and let new customers find you." : "Be the first to list here.") + '</p>' +
-        '<div class="empty-actions"><a class="btn btn-gold" href="?find=1" data-find-open="' + esc(state.cat !== "All" ? state.cat : "") + '" aria-haspopup="dialog">Find me a group</a>' +
+        '<div class="empty-actions"><a class="btn btn-gold" href="?find=1" data-find-open="' + esc(state.cat !== "All" ? state.cat : "") + '" aria-haspopup="dialog">Find me a seller or group</a>' +
         '<a class="btn btn-outline" href="#list-group" data-intent="founding" data-empty-cat="' + esc(state.cat) + '">List yours free</a></div></div>';
     }
     if (exampleShown) {
@@ -1490,11 +1513,42 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     if (input) input.checked = true;
     syncDoes();
   }
+  /* Category chips: show the six most common, a More chip for the rest.
+     Market runners picking "I run market errands" get that category preselected and the chips collapsed. */
+  var CAT_MAIN = ["Fresh produce sellers", "Meat and protein shares", "Farm direct", "Bulk buying", "Foodstuff savings", "Food marts and wholesalers"];
+  var catExpanded = false;
+  var catOpenedByUser = false;
+  function syncCats() {
+    var box = document.getElementById("f-cat");
+    if (!box) return;
+    var picked = catVal("f-cat");
+    var collapsed = does() === "errands" && picked === "Market runners" && !catOpenedByUser;
+    var field = box.parentElement;
+    var label = document.getElementById("f-cat-label");
+    var pickedRow = document.getElementById("f-cat-picked");
+    box.hidden = collapsed;
+    if (label) label.hidden = collapsed;
+    if (pickedRow) pickedRow.hidden = !collapsed;
+    if (field) field.classList.toggle("is-collapsed", collapsed);
+    var more = document.getElementById("f-cat-more");
+    var showAll = catExpanded;
+    Array.prototype.forEach.call(box.querySelectorAll(".chip-opt"), function (opt) {
+      var v = opt.querySelector("input").value;
+      var main = CAT_MAIN.indexOf(v) !== -1;
+      opt.hidden = !(main || showAll || v === picked);
+    });
+    if (more) {
+      var anyHidden = Array.prototype.some.call(box.querySelectorAll(".chip-opt"), function (o) { return o.hidden; });
+      more.hidden = showAll || !anyHidden;
+      more.setAttribute("aria-expanded", showAll ? "true" : "false");
+    }
+  }
   function syncDoes() {
     var org2 = document.getElementById("org-step2");
     if (org2) org2.hidden = !isGroupRunner();
     var err = document.getElementById("e-do");
     if (does() && err) { err.hidden = true; err.textContent = ""; }
+    syncCats();
   }
   function setRole(v) {
     if (!form) return;
@@ -1512,12 +1566,33 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     form.querySelectorAll('input[name="intent"]').forEach(function (r) { r.addEventListener("change", function () { setIntent(r.value); }); });
     form.querySelectorAll('input[name="does"]').forEach(function (r) {
       r.addEventListener("change", function () {
+        catOpenedByUser = false;
+        if (r.value === "errands") {
+          if (!catVal("f-cat") || catVal("f-cat") === "Market runners") setCat("f-cat", "Market runners");
+        } else if (catVal("f-cat") === "Market runners" && r.getAttribute("data-auto-cat") !== "keep") {
+          /* keep a choice the person made themselves */
+        }
         syncDoes();
-        if (r.value === "errands" && !catVal("f-cat")) setCat("f-cat", "Market runners");
       });
     });
     var catBox = document.getElementById("f-cat");
     if (catBox) catBox.addEventListener("change", function () { setErr("f-cat", "e-cat", ""); });
+    if (catBox) catBox.addEventListener("change", function () { syncCats(); });
+    var moreBtn = document.getElementById("f-cat-more");
+    if (moreBtn) moreBtn.addEventListener("click", function () {
+      catExpanded = true;
+      syncCats();
+      var first = Array.prototype.filter.call(catBox.querySelectorAll(".chip-opt"), function (o) { return CAT_MAIN.indexOf(o.querySelector("input").value) === -1; })[0];
+      if (first) first.querySelector("input").focus({ preventScroll: true });
+    });
+    var changeBtn = document.getElementById("f-cat-change");
+    if (changeBtn) changeBtn.addEventListener("click", function () {
+      catOpenedByUser = true;
+      syncCats();
+      var cur = catBox.querySelector("input:checked") || catBox.querySelector("input");
+      if (cur) cur.focus({ preventScroll: true });
+    });
+    syncCats();
     setIntent(intent());
     setRole(role());
   }
@@ -1742,12 +1817,14 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
       ? "We'll message you on WhatsApp when sellers and groups open near you."
       : (added ? "We'll message you on WhatsApp to set up your page." : "We'll message you on WhatsApp to set up your page. You can send prices, photos or anything else there.");
     document.getElementById("copy-btn").hidden = true;
+    var waHide = document.getElementById("fallback-wa");
+    if (waHide) waHide.hidden = true;
     document.getElementById("again-btn").hidden = false;
     document.getElementById("edit-btn").hidden = true;
     var backTop = document.getElementById("confirm-back");
     if (backTop) backTop.hidden = false;
     var xBtn = document.getElementById("x-link");
-    if (xBtn) xBtn.textContent = "Follow @usepamoni on X";
+    if (xBtn) { xBtn.textContent = "Follow @usepamoni on X"; xBtn.hidden = false; }
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     form.hidden = true;
     box.hidden = false;
@@ -1761,15 +1838,17 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     var box = confirmBox;
     box.classList.add("is-fallback");
     summaryEl.textContent = lines.join("\n");
-    document.getElementById("confirm-title").textContent = "Could not send directly";
-    document.getElementById("confirm-copy").textContent = "Could not send directly. Copy your summary below and send it to @usepamoni on X.";
+    document.getElementById("confirm-title").textContent = "We could not send your form";
+    document.getElementById("confirm-copy").textContent = "We could not send your form right now. Tap below to send the same details on WhatsApp instead.";
+    var waBtn = document.getElementById("fallback-wa");
+    if (waBtn) { waBtn.href = "https://wa.me/" + PAMONI_WHATSAPP + "?text=" + encodeURIComponent(lines.join("\n")); waBtn.hidden = false; }
     document.getElementById("copy-btn").hidden = false;
     document.getElementById("again-btn").hidden = true;
     document.getElementById("edit-btn").hidden = false;
     var backTop = document.getElementById("confirm-back");
     if (backTop) backTop.hidden = true;
     var xBtn = document.getElementById("x-link");
-    if (xBtn) xBtn.textContent = "Message @usepamoni on X";
+    if (xBtn) xBtn.hidden = true;
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     form.hidden = true;
     box.hidden = false;
@@ -2404,7 +2483,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
   });
 })();
 
-/* Find me a group (members) and What Verified means sheets */
+/* Find me a seller or group (members) and What Verified means sheets */
 (function () {
   var FORM_URL = "https://api.web3forms.com/submit";
   var KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
@@ -2515,7 +2594,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     trackEvent("verified_info_open", {});
   });
 
-  /* Find me a group sheet */
+  /* Find me a seller or group sheet */
   var fs = makeSheet("find-sheet", "data-find-close");
   var findForm = document.getElementById("find-form");
   var FIND_FIELDS = [["find-cat", "e-find-cat"], ["find-state", "e-find-state"], ["find-budget", "e-find-budget"], ["find-name", "e-find-name"], ["find-phone", "e-find-phone"]];
@@ -2537,8 +2616,14 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
 
   function prefillFromPage(cat) {
     var catSel = document.getElementById("find-cat");
+    var FIND_MAP = {
+      "Fresh produce sellers": "Fresh produce or market runner", "Market runners": "Fresh produce or market runner", "Farm direct": "Fresh produce or market runner",
+      "Foodstuff savings": "Foodstuff savings group", "Bulk buying": "Bulk foodstuff or grains", "Food marts and wholesalers": "Bulk foodstuff or grains",
+      "Meat and protein shares": "Meat or fish seller", "Festive hampers and packages": "Festive hamper", "Soup and kitchen prep": "Other"
+    };
     if (cat && catSel) {
-      for (var i = 0; i < catSel.options.length; i++) { if (catSel.options[i].value === cat) catSel.value = cat; }
+      var want = FIND_MAP[cat] || cat;
+      for (var i = 0; i < catSel.options.length; i++) { if (catSel.options[i].value === want) catSel.value = want; }
     }
     var stSel = document.getElementById("find-state");
     var pressed = document.querySelector('#city-filters .chip[aria-pressed="true"]');
@@ -2604,7 +2689,6 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
       function check(inputId, errId, msg, ok) { setFieldErr(inputId, errId, ok ? "" : msg); if (!ok && !firstBad) firstBad = document.getElementById(inputId); }
       check("find-cat", "e-find-cat", "Choose what you are looking for.", !!cat);
       check("find-state", "e-find-state", "Choose your state.", !!state);
-      check("find-budget", "e-find-budget", "Choose a monthly budget.", !!budget);
       check("find-name", "e-find-name", "Enter your first name.", name.length >= 2);
       check("find-phone", "e-find-phone", "Enter a valid WhatsApp number, like 0803 000 0000.", ngPhoneOk(phone));
       if (firstBad) { firstBad.focus({ preventScroll: true }); firstBad.scrollIntoView({ block: "center" }); return; }
@@ -2612,13 +2696,13 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
       var isBot = valOf("find-honey").length > 0;
       var payload = {
         access_key: KEY,
-        subject: "Find me a group: " + cat + ", " + state,
+        subject: "Find me a seller or group: " + cat + ", " + state,
         from_name: "Pamoni Website",
-        request_type: "Find me a group",
+        request_type: "Find me a seller or group",
         category: cat,
         state: state,
         area_or_city: area || "Not given",
-        monthly_budget: budget,
+        monthly_budget: budget || "Not given",
         first_name: name,
         whatsapp: phone,
         note: note || "Not given",
@@ -2641,7 +2725,8 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
         document.getElementById("find-done-copy").textContent = "Thanks, " + name + ". We will match you with Verified Organizers near you and message you on WhatsApp within 48 hours.";
         var rows = [["Looking for", cat], ["State", state]];
         if (area) rows.push(["Area or city", area]);
-        rows.push(["Monthly budget", budget], ["WhatsApp", phone]);
+        if (budget) rows.push(["Budget", budget]);
+        rows.push(["WhatsApp", phone]);
         if (note) rows.push(["Note", note]);
         document.getElementById("find-summary").innerHTML = rows.map(function (r) { return "<dt>" + escHtml(r[0]) + "</dt><dd>" + escHtml(r[1]) + "</dd>"; }).join("");
         findForm.hidden = true;

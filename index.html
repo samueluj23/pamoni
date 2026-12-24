@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <!-- Google Analytics 4 (Pamoni), loaded by analytics.js unless this browser is excluded -->
-<script src="analytics.js?v=20261224v"></script>
+<script src="analytics.js?v=20261224w"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pamoni | Fresh food, prices and sellers near you</title>
@@ -57,13 +57,13 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="styles.css?v=20261224v">
-<script src="data/groups.js?v=20261224v" defer></script>
-<script src="data/trackers.js?v=20261224v" defer></script>
-<script src="data/prices.js?v=20261224v" defer></script>
-<script src="prices-view.js?v=20261224v" defer></script>
-<script src="app.js?v=20261224v" defer></script>
-<script src="tracker.js?v=20261224v" defer></script>
+<link rel="stylesheet" href="styles.css?v=20261224w">
+<script src="data/groups.js?v=20261224w" defer></script>
+<script src="data/trackers.js?v=20261224w" defer></script>
+<script src="data/prices.js?v=20261224w" defer></script>
+<script src="prices-view.js?v=20261224w" defer></script>
+<script src="app.js?v=20261224w" defer></script>
+<script src="tracker.js?v=20261224w" defer></script>
 </head>
 <body id="top">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -179,7 +179,7 @@
         <p class="eyebrow">Directory</p>
         <h2 id="groups-title">Verified food sellers and groups by location</h2>
         <p class="section-lead" id="groups-lead">Verified sellers and groups you can reach on WhatsApp.</p>
-        <p class="groups-find"><a class="btn btn-outline" href="?find=1" data-find-open aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>Find me a group</a><span>Tell us what you want and we will match you with Verified sellers and Organizers near you.</span></p>
+        <p class="groups-find"><a class="btn btn-outline" href="?find=1" data-find-open aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>Find me a seller or group</a><span>Tell us what you want and we will match you with Verified sellers and Organizers near you.</span></p>
       </div>
 
       <div class="filters">
@@ -253,7 +253,7 @@
             <li><strong>We speak to the Organizer.</strong> We talk with the person who runs the group and confirm their WhatsApp number.</li>
             <li><strong>Past deliveries.</strong> Photos or records from earlier cycles.</li>
             <li><strong>Upfront terms.</strong> Prices, dates, items, and rules shown before you join.</li>
-            <li><strong>Organizer sign-off.</strong> Each organizer approves their preview before it goes public.</li>
+            <li><strong>Organizer sign-off.</strong> Each Organizer approves their preview before it goes public.</li>
           </ul>
         </div>
         <div class="trust-col" id="trust-panel-pay" role="tabpanel" aria-labelledby="trust-tab-pay">
@@ -292,14 +292,14 @@
         </article>
         <article class="offer offer-dark">
           <p class="offer-kicker">Organizer Tools</p>
-          <h3 class="offer-price">Optional <span>launching later</span></h3>
+          <h3 class="offer-price">Free <span>for founding Organizers</span></h3>
           <ul class="check-list">
             <li>Featured city placement</li>
             <li>Self-serve listing updates</li>
             <li>Payment tracking and digital receipts</li>
             <li>WhatsApp payment reminders</li>
-            <li>Protected group accounts with a licensed banking partner</li>
           </ul>
+          <p class="offer-note">Payment tracking and member pages are free for founding Organizers. You keep running your group on WhatsApp and send your payment list once a week.</p>
           <a class="btn btn-onDark btn-block" href="#list-group" data-intent="tools">Register interest</a>
           <a class="offer-sample-link" href="./tracker-demo/">See sample payment tracker</a>
         </article>
@@ -348,16 +348,18 @@
               <span class="field-label" id="f-cat-label">What do you sell?</span>
               <div class="chip-grid" role="radiogroup" aria-labelledby="f-cat-label" id="f-cat">
                 <label class="chip-opt"><input type="radio" name="category" value="Fresh produce sellers"><span>Fresh produce</span></label>
-                <label class="chip-opt"><input type="radio" name="category" value="Market runners"><span>Market errands</span></label>
-                <label class="chip-opt"><input type="radio" name="category" value="Meat and protein shares"><span>Meat and protein shares</span></label>
                 <label class="chip-opt"><input type="radio" name="category" value="Farm direct"><span>Farm direct</span></label>
                 <label class="chip-opt"><input type="radio" name="category" value="Bulk buying"><span>Bulk buying</span></label>
                 <label class="chip-opt"><input type="radio" name="category" value="Foodstuff savings"><span>Foodstuff savings</span></label>
                 <label class="chip-opt"><input type="radio" name="category" value="Food marts and wholesalers"><span>Food marts and wholesale</span></label>
+                <label class="chip-opt"><input type="radio" name="category" value="Meat and protein shares"><span>Meat and protein shares</span></label>
+                <label class="chip-opt"><input type="radio" name="category" value="Market runners"><span>Market errands</span></label>
                 <label class="chip-opt"><input type="radio" name="category" value="Festive hampers and packages"><span>Hampers and packages</span></label>
                 <label class="chip-opt"><input type="radio" name="category" value="Soup and kitchen prep"><span>Soup and kitchen prep</span></label>
                 <label class="chip-opt"><input type="radio" name="category" value="Other"><span>Other</span></label>
+                <button type="button" class="chip-more" id="f-cat-more" aria-expanded="false" aria-controls="f-cat">More</button>
               </div>
+              <p class="cat-picked" id="f-cat-picked" hidden><span>Market errands</span><button type="button" class="cat-change" id="f-cat-change">Change</button></p>
               <p class="error" id="e-cat" hidden></p>
             </div>
             <div class="field-row loc-row">
@@ -369,8 +371,8 @@
                 <p class="error" id="e-state" hidden></p>
               </div>
               <div class="field">
-                <label for="f-market">Area or market <span class="opt">(optional)</span></label>
-                <input id="f-market" name="market" type="text" maxlength="80" placeholder="For example, Mile 12">
+                <label for="f-market">Area or market</label>
+                <input id="f-market" name="market" type="text" maxlength="80" placeholder="e.g. Mile 12" aria-label="Area or market, optional">
               </div>
             </div>
             <div class="field">
@@ -524,7 +526,8 @@
           <p class="confirm-copy" id="confirm-copy">Copy it, then send it to @usepamoni on X in a direct message.</p>
           <pre class="summary" id="summary"></pre>
           <div class="confirm-actions">
-            <button class="btn btn-gold" type="button" id="copy-btn">Copy summary</button>
+            <a class="btn btn-wa" id="fallback-wa" href="https://wa.me/2348036230712" target="_blank" rel="noopener" hidden>Send on WhatsApp</a>
+            <button class="btn btn-outline" type="button" id="copy-btn" hidden>Copy summary</button>
             <a class="btn btn-outline" id="x-link" href="https://x.com/usepamoni" target="_blank" rel="noopener">Message @usepamoni on X</a>
             <button class="btn btn-outline" type="button" id="again-btn" hidden>Submit another</button>
           </div>
@@ -625,6 +628,7 @@
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l7.2 9.3L4.4 20h2.2l5.6-5.6L16.8 20H20l-7.5-9.7L18.9 4h-2.2l-5.1 5.2L7.2 4H4z"/></svg>
         @usepamoni
       </a>
+      <a href="mailto:hello@usepamoni.com">hello@usepamoni.com</a>
     </nav>
   </div>
   <div class="container footer-bottom">
@@ -644,7 +648,7 @@
     <button class="sheet-close" type="button" data-find-close aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     <div class="sheet-scroll">
       <div class="sheet-head">
-        <h2 id="find-sheet-title">Find me a group</h2>
+        <h2 id="find-sheet-title">Find me a seller or group</h2>
         <p class="sheet-sub" id="find-sheet-sub">Tell us what you want. We will match you with Verified Organizers near you and message you on WhatsApp.</p>
       </div>
 
@@ -655,9 +659,13 @@
           <label for="find-cat">What are you looking for?</label>
           <select id="find-cat" name="category" aria-describedby="e-find-cat">
             <option value="" disabled selected>Choose one</option>
-            <option value="Fresh produce sellers">Fresh produce sellers</option><option value="Market runners">Market runners</option><option value="Meat and protein shares">Meat and protein shares</option><option value="Farm direct">Farm direct</option><option value="Bulk buying">Bulk buying</option><option value="Foodstuff savings">Foodstuff savings</option><option value="Food marts and wholesalers">Food marts and wholesalers</option><option value="Festive hampers and packages">Festive hampers and packages</option><option value="Soup and kitchen prep">Soup and kitchen prep</option>
-            <option value="Not sure yet">Not sure yet</option>
-          </select>
+            <option value="Fresh produce or market runner">Fresh produce or market runner</option>
+            <option value="Foodstuff savings group">Foodstuff savings group</option>
+            <option value="Bulk foodstuff or grains">Bulk foodstuff or grains</option>
+            <option value="Meat or fish seller">Meat or fish seller</option>
+            <option value="Festive hamper">Festive hamper</option>
+            <option value="Other">Other</option>
+            </select>
           <p class="error" id="e-find-cat" hidden></p>
         </div>
 
@@ -676,9 +684,9 @@
         </div>
 
         <div class="field">
-          <label for="find-budget">Monthly budget</label>
+          <label for="find-budget">Budget <span class="opt">(optional)</span></label>
           <select id="find-budget" name="budget" aria-describedby="e-find-budget">
-            <option value="" disabled selected>Choose a range</option>
+            <option value="" selected>Choose a range</option>
             <option value="Under &#8358;10,000">Under &#8358;10,000</option>
             <option value="&#8358;10,000 to &#8358;25,000">&#8358;10,000 to &#8358;25,000</option>
             <option value="&#8358;25,000 to &#8358;50,000">&#8358;25,000 to &#8358;50,000</option>
@@ -802,7 +810,7 @@
           </div>
         </div>
 
-        <p class="sheet-error" id="claim-send-error" role="alert" hidden>We could not send your request. Check your connection and try again, or message <a href="https://x.com/usepamoni" target="_blank" rel="noopener">@usepamoni</a> on X.</p>
+        <p class="sheet-error" id="claim-send-error" role="alert" hidden>We could not send your request right now. Try again, or message Pamoni on <a class="claim-error-wa" href="https://wa.me/2348036230712" target="_blank" rel="noopener">WhatsApp</a>.</p>
 
 
       </form>

@@ -118,8 +118,15 @@
   var skip = isOwner() || isAutomated();
   window.PAMONI_ANALYTICS_OFF = skip;
 
-  /* 3. Load GA4 only when this visit should count. */
-  if (!skip) {
+  /* 3. Analytics consent (NDPA 2023): GA4 loads only after the visitor taps Accept.
+     The owner opt-out (?me) and automated visits never load GA and never see the bar. */
+  var CONSENT_KEY = "pamoni_consent";
+  var consent = lsGet(CONSENT_KEY);
+  window.PAMONI_CONSENT = consent || "";
+
+  function loadGA() {
+    if (skip || window.PAMONI_GA_LOADED) return;
+    window.PAMONI_GA_LOADED = true;
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { dataLayer.push(arguments); };
     var s = document.createElement("script");
@@ -128,18 +135,72 @@
     (document.head || document.documentElement).appendChild(s);
     window.gtag("js", new Date());
     window.gtag("config", MID);
+    if (tagged) setTimeout(stripTags, 1500);
+  }
+  function stripTags() {
+    var p = params();
+    if (!p) return;
+    p.delete("utm_source"); p.delete("utm_medium"); p.delete("utm_campaign");
+    cleanUrl(p);
   }
 
-  /* 4. Once GA has read the tagged URL, take the utm values back out of the address bar. */
-  if (tagged) {
-    var strip = function () {
-      var p = params();
-      if (!p) return;
-      p.delete("utm_source"); p.delete("utm_medium"); p.delete("utm_campaign");
-      cleanUrl(p);
-    };
-    if (skip) strip();
-    else setTimeout(strip, 1500);
+  function privacyHref() {
+    var a = document.querySelector('script[src*="analytics.js"]');
+    var src = a ? a.getAttribute("src") : "analytics.js";
+    return src.replace(/analytics\.js.*$/, "") + "privacy/";
+  }
+
+  var CONSENT_CSS = ".consent-bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom, 0px) + var(--wa-bar-h, 0px));z-index:70;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;max-width:560px;margin:0 auto;padding:8px 10px 8px 14px;border:1px solid rgba(11,59,46,.16);border-radius:14px;background:#FBF7EE;color:#1B211E;box-shadow:0 8px 28px -10px rgba(11,59,46,.35);font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}\n.consent-bar *,.consent-bar *::before,.consent-bar *::after{box-sizing:border-box}\n.consent-bar .consent-text{flex:1 1 170px;margin:0;font-size:.875rem;line-height:1.4;color:#1B211E}\n.consent-text a{display:inline-flex;align-items:center;min-height:32px;margin:-6px 0;padding:0 2px;color:#0B3B2E;font-weight:700;text-decoration:underline;text-underline-offset:3px}\n.consent-text a:focus-visible{outline:3px solid #14664A;outline-offset:2px;border-radius:4px}\n.consent-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none;margin-left:auto}\n.consent-btn{min-height:44px;min-width:80px;padding:0 14px;border-radius:10px;border:1.5px solid #0B3B2E;background:#FFFFFF;color:#0B3B2E;font-family:'Plus Jakarta Sans','Inter',system-ui,sans-serif;font-weight:700;font-size:.9375rem;line-height:1;cursor:pointer}\n.consent-btn:hover{background:#F1EADB}\n.consent-btn:focus-visible{outline:3px solid #14664A;outline-offset:2px}\nbody.has-consent{padding-bottom:calc(var(--consent-h, 0px) + 24px)}\nbody.has-consent.wa-bar-on{padding-bottom:calc(var(--consent-h, 0px) + var(--wa-bar-h, 76px) + 24px)}\nbody.wa-bar-on{--wa-bar-h:calc(76px + env(safe-area-inset-bottom, 0px))}\n@media (min-width:768px){body.wa-bar-on{--wa-bar-h:0px}}\nbody.has-consent .pt-toast,body.has-consent .toast{bottom:calc(var(--consent-h, 0px) + 24px + var(--wa-bar-h, 0px))}";
+  function consentStyles() {
+    if (document.getElementById("pamoni-consent-style")) return;
+    if (document.querySelector('link[href*="styles.css"]')) return;
+    var st = document.createElement("style");
+    st.id = "pamoni-consent-style";
+    st.textContent = CONSENT_CSS;
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  function consentBar() {
+    if (document.getElementById("pamoni-consent")) return;
+    consentStyles();
+    var bar = document.createElement("div");
+    bar.id = "pamoni-consent";
+    bar.className = "consent-bar";
+    bar.setAttribute("role", "region");
+    bar.setAttribute("aria-label", "Analytics cookies");
+    bar.innerHTML = '<p class="consent-text">We use cookies to count visits and improve Pamoni. <a href="' + privacyHref() + '">Privacy</a></p>' +
+      '<div class="consent-actions"><button type="button" class="consent-btn" data-consent="declined">Decline</button><button type="button" class="consent-btn" data-consent="accepted">Accept</button></div>';
+    function place() {
+      document.body.appendChild(bar);
+      syncOffset();
+    }
+    function syncOffset() {
+      var h = bar.offsetHeight || 0;
+      document.documentElement.style.setProperty("--consent-h", h ? h + "px" : "0px");
+      document.body.classList.toggle("has-consent", h > 0);
+    }
+    bar.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("[data-consent]") : null;
+      if (!b) return;
+      var v = b.getAttribute("data-consent");
+      lsSet(CONSENT_KEY, v);
+      window.PAMONI_CONSENT = v;
+      bar.parentNode.removeChild(bar);
+      document.body.classList.remove("has-consent");
+      document.documentElement.style.setProperty("--consent-h", "0px");
+      if (v === "accepted") loadGA();
+      else if (tagged) stripTags();
+    });
+    window.addEventListener("resize", syncOffset);
+    if (document.body) place(); else document.addEventListener("DOMContentLoaded", place);
+  }
+
+  if (!skip) {
+    if (consent === "accepted") loadGA();
+    else if (consent === "declined") { if (tagged) stripTags(); }
+    else consentBar();
+  } else if (tagged) {
+    stripTags();
   }
 
   if (ownerNotice) toast(ownerNotice);
