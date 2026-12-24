@@ -6,11 +6,11 @@
 
   {
     name: "Group name",
-    slug: "group-name",        // Optional. Short link name used in ?group=slug. Leave out to build one from the name.
+    slug: "group-name",        // Optional. Page name used in /slug/ (and old ?group=slug links). Leave out to build one from the name.
     tag: "Founding Group",
     status: "Open",            // Open, Filling fast, Waitlist or Closed
     open: true,
-    category: "Foodstuff savings",  // Foodstuff savings, Meat and cow sharing, Bulk buying, Market runners, Food marts and wholesalers, or Christmas and Easter hampers
+    category: "Foodstuff savings",  // one of the nine names in PAMONI_CATEGORIES below
     city: "Calabar",
     location: "Calabar, Cross River State",
     coverage: "Cross River State",
@@ -51,6 +51,10 @@
       // { text: "Short review in the member's words", name: "First name", package: "Basic", month: "Dec 2026", stars: 5, reply: "Optional reply from the Organizer" }
     ],
 
+    // Optional, for sellers: sellsTo ("Individuals", "Groups" or "Both"), market ("Mile 12"),
+    // priceSource (true if this seller sends prices for the city price page), nextShareDate ("2027-01-06").
+    // sellsTo shows a small line on the directory card. Leave any of them out when unknown.
+
     // Optional. Past delivery or haul photos. Leave out to show nothing extra.
     photos: [
       { src: "assets/groups/group-name-1.jpg", alt: "Packed foodstuff parcels", caption: "December delivery" },
@@ -64,7 +68,29 @@
     coverage is "Single state", "Multiple states" (list every state in states) or "Nationwide".
     Outside Nigeria use country, city (city or region) and coverage.
 */
-window.PAMONI_CATEGORIES = ["Foodstuff savings", "Meat and cow sharing", "Bulk buying", "Market runners", "Food marts and wholesalers", "Christmas and Easter hampers"];
+window.PAMONI_CATEGORIES = [
+  "Fresh produce sellers", "Market runners", "Meat and protein shares",
+  "Farm direct", "Bulk buying", "Foodstuff savings",
+  "Food marts and wholesalers", "Festive hampers and packages", "Soup and kitchen prep"
+];
+/* Short labels for the category chips. Cards, pages and forms use the full names above. */
+window.PAMONI_CATEGORY_CHIPS = {
+  "Fresh produce sellers": "Fresh produce",
+  "Market runners": "Market runners",
+  "Meat and protein shares": "Protein shares",
+  "Farm direct": "Farm direct",
+  "Bulk buying": "Bulk buying",
+  "Foodstuff savings": "Food savings",
+  "Food marts and wholesalers": "Food marts",
+  "Festive hampers and packages": "Hampers",
+  "Soup and kitchen prep": "Soup prep"
+};
+/* Older category names, still understood in links and data */
+window.PAMONI_CATEGORY_ALIASES = {
+  "Food savings": "Foodstuff savings",
+  "Meat and cow sharing": "Meat and protein shares",
+  "Christmas and Easter hampers": "Festive hampers and packages"
+};
 window.PAMONI_CITIES = ["Lagos", "Abuja", "Port Harcourt", "Calabar", "Uyo", "Ibadan", "Enugu"];
 
 window.LIVE_GROUPS = [
