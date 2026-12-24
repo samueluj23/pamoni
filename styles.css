@@ -1544,3 +1544,15 @@ p.tracker-demo-links a::after{content:"";position:absolute;left:-4px;right:-4px;
 /* On phones the icons and email always get their own row under the footer links. */
 @media (max-width:767px){.footer-contact{flex-basis:100%}}
 @media (min-width:768px){.footer-contact{gap:4px}}
+
+/* Closing band under the FAQ on the home page */
+.closing-band{padding:64px 0;border-bottom:1px solid rgba(251,247,238,.1)}
+.closing-inner{display:flex;flex-direction:column;align-items:center;text-align:center}
+.closing-band .section-lead{margin-top:12px;max-width:48ch}
+.closing-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:28px}
+.closing-band .btn-onDark{border-color:rgba(251,247,238,.4)}
+.closing-band .btn-gold{color:var(--night)}
+.closing-band .btn-gold:hover{color:var(--night)}
+.closing-band :focus-visible{outline-color:var(--gold)}
+@media (max-width:639px){.closing-actions{flex-direction:column;align-self:stretch}.closing-actions .btn{width:100%}}
+@media (min-width:960px){.closing-band{padding:88px 0}}
