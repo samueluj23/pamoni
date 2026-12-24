@@ -340,7 +340,7 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
       '<div class="listing-body">' +
         '<div class="listing-top"><span class="listing-tags"><span class="tag">' + esc(g.tag || "Founding Group") + '</span>' +
         (catOf(g) ? '<span class="cat-pill">' + esc(catOf(g)) + '</span>' : '') +
-        '<a class="verified-link verified-badge" href="#trust">' + shield + '<span>Verified by Pamoni</span></a></span>' +
+        '<button type="button" class="verified-link verified-badge verify-open" data-verify-open aria-haspopup="dialog">' + shield + '<span>Verified by Pamoni</span></button></span>' +
         '<span class="status ' + st.cls + '">' + esc(st.label) + '</span></div>' +
         '<div class="listing-id">' + avatarHTML(g) + '<div class="listing-id-text">' +
         '<h3 class="listing-name">' + esc(g.name) + '</h3>' +
@@ -535,7 +535,7 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
     if (plans.length) stats.push('<div class="dc-stat"><span class="dc-stat-label">' + esc(w.plansLabel) + '</span><span class="dc-stat-value">' + plans.length + '</span></div>');
     if (g.cycle) stats.push('<div class="dc-stat"><span class="dc-stat-label">' + esc((Array.isArray(g.facts) && g.facts[0] && g.facts[0].label) || w.facts[0][0]) + '</span><span class="dc-stat-value">' + esc(g.cycle) + '</span></div>');
     var meta = [];
-    if (!g.example) meta.push('<span class="dc-checked">' + shield + '<span>Verified by Pamoni</span></span>');
+    if (!g.example) meta.push('<button type="button" class="dc-checked verify-open" data-verify-open aria-haspopup="dialog" aria-label="Verified by Pamoni. See what Verified means">' + shield + '<span>Verified by Pamoni</span></button>');
     var done = Number(g.deliveriesDone);
     if (!g.example && done >= 1) meta.push('<span class="dc-deliveries">' + done + (done === 1 ? " delivery done" : " deliveries done") + "</span>");
     if (catOf(g)) meta.push('<span class="dc-cat">' + esc(catOf(g)) + '</span>');
@@ -586,7 +586,8 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
         : (state.q.trim() || state.cat !== "All") ? "No groups match these filters" : (state.city !== "All" ? "No groups in " + esc(state.city) + " yet" : "No groups listed yet");
       html = '<div class="empty"><h3>' + title + '</h3>' +
         '<p>' + (catOnly ? "Run one? Get listed free and let new customers find you." : "Be the first to list here.") + '</p>' +
-        '<a class="btn btn-pine" href="#list-group" data-intent="founding" data-empty-cat="' + esc(state.cat) + '">List your group free</a></div>';
+        '<div class="empty-actions"><a class="btn btn-gold" href="?find=1" data-find-open="' + esc(state.cat !== "All" ? state.cat : "") + '" aria-haspopup="dialog">Find me a group</a>' +
+        '<a class="btn btn-outline" href="#list-group" data-intent="founding" data-empty-cat="' + esc(state.cat) + '">List your group free</a></div></div>';
     }
     if (exampleShown) {
       html += '<div class="example-block">' + cardHTML(example, { lazy: true }) +
@@ -2001,4 +2002,267 @@ var WEB3FORMS_KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
       if (n !== null) { e.preventDefault(); select(n, true); }
     });
   });
+})();
+
+/* Find me a group (members) and What Verified means sheets */
+(function () {
+  var FORM_URL = "https://api.web3forms.com/submit";
+  var KEY = "a6d20e1f-03ae-4dcf-9559-080636bca405";
+  var PAMONI_WA = "2348036230712";
+  function trackEvent(name, params) { if (typeof window.gtag === "function") { window.gtag("event", name, params || {}); } }
+  function escHtml(v) {
+    return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function ngPhoneOk(v) {
+    var d = String(v || "").replace(/[\s\-().]/g, "");
+    if (d.charAt(0) === "+") d = d.slice(1);
+    return /^234[789]\d{9}$/.test(d) || /^0[789]\d{9}$/.test(d);
+  }
+  function valOf(id) { var el = document.getElementById(id); return el ? String(el.value || "").trim() : ""; }
+  function setFieldErr(inputId, errId, msg) {
+    var input = document.getElementById(inputId), err = document.getElementById(errId);
+    if (!input || !err) return;
+    if (msg) { input.setAttribute("aria-invalid", "true"); err.textContent = msg; err.hidden = false; }
+    else { input.removeAttribute("aria-invalid"); err.hidden = true; err.textContent = ""; }
+  }
+  var scrollY = 0;
+  function lock() { scrollY = window.scrollY || window.pageYOffset || 0; document.body.classList.add("sheet-open"); }
+  function unlock() { document.body.classList.remove("sheet-open"); window.scrollTo(0, scrollY); }
+
+  function makeSheet(rootId, closeAttr) {
+    var root = document.getElementById(rootId);
+    if (!root) return null;
+    var panel = root.querySelector(".sheet");
+    var st = { opener: null, open: false };
+    function focusables() {
+      return Array.prototype.slice.call(panel.querySelectorAll('button, input, textarea, select, a[href]'))
+        .filter(function (el) { return !el.disabled && el.tabIndex !== -1 && el.offsetParent !== null; });
+    }
+    function close() {
+      if (!st.open) return;
+      st.open = false;
+      root.hidden = true;
+      unlock();
+      var opener = st.opener;
+      if (opener && document.contains(opener)) opener.focus({ preventScroll: true });
+    }
+    function open(opener, focusEl) {
+      st.opener = opener || null;
+      st.open = true;
+      panel.style.transform = "";
+      root.hidden = false;
+      lock();
+      window.setTimeout(function () {
+        var touch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+        (touch || !focusEl ? panel : focusEl).focus({ preventScroll: true });
+      }, 30);
+    }
+    function isClose(target) {
+      var n = target;
+      if (n && n.nodeType === 3) n = n.parentNode;
+      while (n && n !== root) {
+        if (n.getAttribute && n.hasAttribute(closeAttr)) return true;
+        n = n.parentNode;
+      }
+      return false;
+    }
+    root.addEventListener("click", function (e) { if (isClose(e.target)) close(); });
+    var drag = { on: false, y0: 0, dy: 0 };
+    panel.addEventListener("touchstart", function (e) {
+      if (!e.touches || e.touches.length !== 1 || window.innerWidth >= 640) return;
+      var t = e.target;
+      if (!(t.closest && t.closest("[data-sheet-drag], .sheet-head")) || (t.closest && t.closest(".sheet-close"))) return;
+      drag.on = true; drag.y0 = e.touches[0].clientY; drag.dy = 0;
+      panel.style.transition = "none";
+    }, { passive: true });
+    panel.addEventListener("touchmove", function (e) {
+      if (!drag.on) return;
+      drag.dy = Math.max(0, e.touches[0].clientY - drag.y0);
+      panel.style.transform = "translateY(" + drag.dy + "px)";
+    }, { passive: true });
+    function endDrag() {
+      if (!drag.on) return;
+      drag.on = false;
+      panel.style.transition = "";
+      panel.style.transform = "";
+      if (drag.dy > 80) close();
+    }
+    panel.addEventListener("touchend", endDrag, { passive: true });
+    panel.addEventListener("touchcancel", endDrag, { passive: true });
+    document.addEventListener("keydown", function (e) {
+      if (!st.open) return;
+      if (e.key === "Escape") { e.preventDefault(); close(); return; }
+      if (e.key !== "Tab") return;
+      var f = focusables();
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === panel)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+    return { root: root, panel: panel, open: open, close: close, isOpen: function () { return st.open; } };
+  }
+
+  /* Verified sheet */
+  var vs = makeSheet("verify-sheet", "data-verify-close");
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("[data-verify-open]") : null;
+    if (!b || !vs) return;
+    e.preventDefault();
+    e.stopPropagation();
+    vs.open(b, null);
+    trackEvent("verified_info_open", {});
+  });
+
+  /* Find me a group sheet */
+  var fs = makeSheet("find-sheet", "data-find-close");
+  var findForm = document.getElementById("find-form");
+  var FIND_FIELDS = [["find-cat", "e-find-cat"], ["find-state", "e-find-state"], ["find-budget", "e-find-budget"], ["find-name", "e-find-name"], ["find-phone", "e-find-phone"]];
+  var sending = false;
+
+  function resetFind() {
+    if (!findForm) return;
+    findForm.reset();
+    FIND_FIELDS.forEach(function (p) { setFieldErr(p[0], p[1], ""); });
+    document.getElementById("find-send-error").hidden = true;
+    var btn = document.getElementById("find-submit");
+    btn.disabled = false;
+    btn.textContent = "Send my request";
+    findForm.hidden = false;
+    document.getElementById("find-done").hidden = true;
+    document.getElementById("find-foot-form").hidden = false;
+    document.getElementById("find-foot-done").hidden = true;
+  }
+
+  function prefillFromPage(cat) {
+    var catSel = document.getElementById("find-cat");
+    if (cat && catSel) {
+      for (var i = 0; i < catSel.options.length; i++) { if (catSel.options[i].value === cat) catSel.value = cat; }
+    }
+    var stSel = document.getElementById("find-state");
+    var pressed = document.querySelector('#city-filters .chip[aria-pressed="true"]');
+    var loc = pressed ? pressed.getAttribute("data-city") : "";
+    if (stSel && loc && loc !== "All") {
+      for (var j = 0; j < stSel.options.length; j++) { if (stSel.options[j].value === loc) stSel.value = loc; }
+    }
+  }
+
+  function openFind(opener, cat, source) {
+    if (!fs) return;
+    var claim = document.getElementById("claim-sheet");
+    if (claim && !claim.hidden) return;
+    resetFind();
+    prefillFromPage(cat);
+    fs.open(opener, document.getElementById("find-cat"));
+    trackEvent("member_request_start", { source: source || "link" });
+  }
+
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest ? e.target.closest("[data-find-open]") : null;
+    if (!a) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+    e.preventDefault();
+    openFind(a, a.getAttribute("data-find-open") || "", a.closest(".empty") ? "empty_state" : (a.closest(".hero") ? "hero" : "groups"));
+  });
+
+  function stripFindParam() {
+    try {
+      var q = new URLSearchParams(location.search);
+      if (!q.has("find") || !window.history || !history.replaceState) return;
+      q.delete("find");
+      var qs = q.toString();
+      history.replaceState(history.state, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
+    } catch (err) {}
+  }
+  window.setTimeout(function () {
+    try {
+      var q = new URLSearchParams(location.search);
+      if (q.has("find") || location.hash === "#find-group") {
+        var cat = q.get("find");
+        openFind(null, cat && cat !== "1" ? cat : "", "url");
+        stripFindParam();
+      }
+    } catch (err) {}
+  }, 0);
+
+  if (findForm) {
+    FIND_FIELDS.forEach(function (p) {
+      var el = document.getElementById(p[0]);
+      if (!el) return;
+      el.addEventListener(el.tagName === "SELECT" ? "change" : "input", function () {
+        if (el.getAttribute("aria-invalid") === "true" && String(el.value || "").trim()) setFieldErr(p[0], p[1], "");
+      });
+    });
+
+    findForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (sending) return;
+      var cat = valOf("find-cat"), state = valOf("find-state"), area = valOf("find-area"), budget = valOf("find-budget");
+      var name = valOf("find-name"), phone = valOf("find-phone"), note = valOf("find-note");
+      var firstBad = null;
+      function check(inputId, errId, msg, ok) { setFieldErr(inputId, errId, ok ? "" : msg); if (!ok && !firstBad) firstBad = document.getElementById(inputId); }
+      check("find-cat", "e-find-cat", "Choose what you are looking for.", !!cat);
+      check("find-state", "e-find-state", "Choose your state.", !!state);
+      check("find-budget", "e-find-budget", "Choose a monthly budget.", !!budget);
+      check("find-name", "e-find-name", "Enter your first name.", name.length >= 2);
+      check("find-phone", "e-find-phone", "Enter a valid WhatsApp number, like 0803 000 0000.", ngPhoneOk(phone));
+      if (firstBad) { firstBad.focus({ preventScroll: true }); firstBad.scrollIntoView({ block: "center" }); return; }
+
+      var isBot = valOf("find-honey").length > 0;
+      var payload = {
+        access_key: KEY,
+        subject: "Find me a group: " + cat + ", " + state,
+        from_name: "Pamoni Website",
+        request_type: "Find me a group",
+        category: cat,
+        state: state,
+        area_or_city: area || "Not given",
+        monthly_budget: budget,
+        first_name: name,
+        whatsapp: phone,
+        note: note || "Not given",
+        botcheck: isBot
+      };
+      payload["Submitted at"] = new Date().toLocaleString("en-NG", { timeZone: "Africa/Lagos", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) + " WAT";
+      var btn = document.getElementById("find-submit");
+      var errBox = document.getElementById("find-send-error");
+      errBox.hidden = true;
+      sending = true;
+      btn.disabled = true;
+      btn.textContent = "Sending...";
+
+      function finish(ok) {
+        sending = false;
+        btn.disabled = false;
+        btn.textContent = "Send my request";
+        if (!ok) { errBox.hidden = false; errBox.scrollIntoView({ block: "nearest" }); return; }
+        if (!isBot) trackEvent("member_request", { category: cat, state: state, budget: budget });
+        document.getElementById("find-done-copy").textContent = "Thanks, " + name + ". We will match you with Verified Organizers near you and message you on WhatsApp within 48 hours.";
+        var rows = [["Looking for", cat], ["State", state]];
+        if (area) rows.push(["Area or city", area]);
+        rows.push(["Monthly budget", budget], ["WhatsApp", phone]);
+        if (note) rows.push(["Note", note]);
+        document.getElementById("find-summary").innerHTML = rows.map(function (r) { return "<dt>" + escHtml(r[0]) + "</dt><dd>" + escHtml(r[1]) + "</dd>"; }).join("");
+        findForm.hidden = true;
+        document.getElementById("find-foot-form").hidden = true;
+        document.getElementById("find-foot-done").hidden = false;
+        var done = document.getElementById("find-done");
+        done.hidden = false;
+        fs.panel.querySelector(".sheet-scroll").scrollTop = 0;
+        done.focus({ preventScroll: true });
+      }
+      if (isBot) { finish(true); return; }
+      var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 15000) : null;
+      fetch(FORM_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(payload),
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (data) { return res.ok && data && data.success !== false; });
+      }).then(function (ok) { clearTimeout(timer); finish(ok); }, function () { clearTimeout(timer); finish(false); });
+    });
+  }
 })();

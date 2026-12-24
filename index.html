@@ -35,11 +35,11 @@
 <link rel="apple-touch-icon" href="assets/favicon-180.png">
 <link rel="preload" href="assets/jakarta-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=20261224g">
-<script src="data/groups.js?v=20261224g" defer></script>
-<script src="data/trackers.js?v=20261224g" defer></script>
-<script src="app.js?v=20261224g" defer></script>
-<script src="tracker.js?v=20261224g" defer></script>
+<link rel="stylesheet" href="styles.css?v=20261224h">
+<script src="data/groups.js?v=20261224h" defer></script>
+<script src="data/trackers.js?v=20261224h" defer></script>
+<script src="app.js?v=20261224h" defer></script>
+<script src="tracker.js?v=20261224h" defer></script>
 </head>
 <body id="top">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -73,7 +73,7 @@
     <div class="single-group-inner">
       <div class="single-group-card" id="single-group-card"></div>
       <div class="single-group-foot">
-        <p class="single-group-note"><svg class="verified-seal" viewBox="0 0 24 24" aria-hidden="true"><path class="seal-shape" d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path class="seal-check" d="m9 12 2 2 4-4"/></svg><span>Verified by Pamoni before listing. Payments go directly to the organizer, never to Pamoni.</span></p>
+        <p class="single-group-note"><svg class="verified-seal" viewBox="0 0 24 24" aria-hidden="true"><path class="seal-shape" d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path class="seal-check" d="m9 12 2 2 4-4"/></svg><span><button type="button" class="verify-open verify-inline" data-verify-open aria-haspopup="dialog">Verified</button> by Pamoni before listing. Payments go directly to the Organizer, never to Pamoni.</span></p>
         <div class="single-group-links">
           <a href="./#groups">Browse all groups on Pamoni</a>
           <a href="./#list-group" data-intent="founding">List your group free</a>
@@ -92,6 +92,7 @@
           <a class="btn btn-gold btn-lg" href="#groups">Browse groups</a>
           <a class="btn btn-outline btn-lg" href="#list-group" data-intent="founding">List your group</a>
         </div>
+        <p class="hero-find">Can't see the right group near you? <a href="?find=1" data-find-open aria-haspopup="dialog">Find me a group</a></p>
       </div>
 
       <div class="hero-visual">
@@ -104,17 +105,21 @@
             <span class="hp-city is-on">Cross River</span>
           </div>
           <div class="hp-rows">
-            <a class="hp-row" href="?group=mimi" data-open-group="mimi" style="text-decoration:none;color:inherit;">
+            <div class="hp-row hp-row-live">
+            <a class="hp-row-link" href="?group=mimi" data-open-group="mimi" style="text-decoration:none;color:inherit;">
               <img class="hp-avatar hp-avatar-photo" src="assets/mimi/mimi-haul-1.jpg" alt="MIMI Foodstuff Savings Club past delivery" width="40" height="40" decoding="async">
               <div class="hp-main">
                 <div class="hp-line"><span class="hp-name">MIMI Foodstuff Savings Club</span><span class="status st-open">Open</span></div>
                 <div class="hp-meta"><span class="cat-pill">Foodstuff savings</span><span>Calabar</span></div>
               </div>
-              <div class="hp-side">
-                <span class="hp-price">From &#8358;12,000<span>/mo</span></span>
-                <span class="checked"><svg class="verified-seal" viewBox="0 0 24 24" aria-hidden="true"><path class="seal-shape" d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path class="seal-check" d="m9 12 2 2 4-4"/></svg>Verified</span>
-              </div>
             </a>
+
+            <div class="hp-side">
+              <span class="hp-price">From &#8358;12,000<span>/mo</span></span>
+              <button type="button" class="checked verify-open" data-verify-open aria-haspopup="dialog" aria-label="Verified. See what Verified means"><svg class="verified-seal" viewBox="0 0 24 24" aria-hidden="true"><path class="seal-shape" d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path class="seal-check" d="m9 12 2 2 4-4"/></svg>Verified</button>
+            </div>
+            </div>
+
             <a class="hp-row" href="#list-group" data-intent="founding" style="text-decoration:none;color:inherit;">
               <span class="hp-avatar hp-avatar-alt">+</span>
               <div class="hp-main">
@@ -134,6 +139,7 @@
         <p class="eyebrow">Directory</p>
         <h2 id="groups-title">Verified food Organizers by location</h2>
         <p class="section-lead" id="groups-lead">Verified groups currently open for members.</p>
+        <p class="groups-find"><a class="btn btn-outline" href="?find=1" data-find-open aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>Find me a group</a><span>Tell us what you want and we will match you with Verified Organizers near you.</span></p>
       </div>
 
       <div class="filters">
@@ -194,7 +200,7 @@
       <div class="section-head">
         <p class="eyebrow">Trust and safety</p>
         <h2 id="trust-title">What we verify, and how to stay safe</h2>
-        <p class="section-lead">Every organizer is verified before listing. Payments go directly to the group, and verification is not a financial guarantee.</p>
+        <p class="section-lead">Every organizer is verified before listing. Payments go directly to the group, and verification is not a financial guarantee. <a href="verify/">See how we verify</a>.</p>
       </div>
       <div class="trust-tabs" role="tablist" aria-label="Trust and safety">
         <button class="trust-tab" type="button" role="tab" id="trust-tab-list" aria-controls="trust-panel-list" aria-selected="true">Before we list</button>
@@ -204,7 +210,7 @@
         <div class="trust-col" id="trust-panel-list" role="tabpanel" aria-labelledby="trust-tab-list">
           <h3 class="trust-col-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>Before we list</h3>
           <ul class="trust-list">
-            <li><strong>Active history.</strong> Business page, social profile, and WhatsApp contact.</li>
+            <li><strong>We speak to the Organizer.</strong> We talk with the person who runs the group and confirm their WhatsApp number.</li>
             <li><strong>Past deliveries.</strong> Photos or records from earlier cycles.</li>
             <li><strong>Upfront terms.</strong> Prices, dates, items, and rules shown before you join.</li>
             <li><strong>Organizer sign-off.</strong> Each organizer approves their preview before it goes public.</li>
@@ -533,7 +539,7 @@
             </div>
             <div class="acc-item">
               <h3><button class="acc-btn" type="button" aria-expanded="false" aria-controls="mf-2" id="mf-b2"><span>How does Pamoni verify organizers before listing them?</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h3>
-              <div class="acc-panel" id="mf-2" role="region" aria-labelledby="mf-b2" hidden><p>We look at each organizer's active social or WhatsApp history, past delivery proof where available, and their terms. Each organizer approves their preview before it goes live. See <a href="#trust">Trust and safety</a> for details.</p></div>
+              <div class="acc-panel" id="mf-2" role="region" aria-labelledby="mf-b2" hidden><p>We speak to each Organizer, check photos or posts of their past deliveries, and confirm their WhatsApp number and that they run the group. Each Organizer approves their preview before it goes live. Verified does not mean Pamoni holds or guarantees money, because members pay the Organizer directly. See <a href="verify/">How we verify</a> for details.</p></div>
             </div>
             <div class="acc-item">
               <h3><button class="acc-btn" type="button" aria-expanded="false" aria-controls="mf-3" id="mf-b3"><span>Do I need an account or app to use Pamoni?</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h3>
@@ -545,7 +551,7 @@
             </div>
             <div class="acc-item">
               <h3><button class="acc-btn" type="button" aria-expanded="false" aria-controls="mf-5" id="mf-b5"><span>What if I spot a problem with a listed group?</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h3>
-              <div class="acc-panel" id="mf-5" role="region" aria-labelledby="mf-b5" hidden><p>Message <a href="https://x.com/usepamoni" target="_blank" rel="noopener">@usepamoni</a> on X with the group name and details. We review reported listings and remove any where an organizer breaks trust.</p></div>
+              <div class="acc-panel" id="mf-5" role="region" aria-labelledby="mf-b5" hidden><p>Message Pamoni on <a href="https://wa.me/2348036230712" target="_blank" rel="noopener">WhatsApp</a> or email <a href="mailto:hello@usepamoni.com">hello@usepamoni.com</a> with the group name and details. We review reported listings and remove any where an Organizer breaks trust. See <a href="verify/">How we verify</a>.</p></div>
             </div>
           </div>
         </div>
@@ -607,11 +613,129 @@
   <div class="container footer-bottom">
     <p>&copy; 2026 Pamoni</p>
     <nav class="footer-legal" aria-label="Legal">
+      <a href="verify/">How we verify</a>
       <a href="terms/">Terms</a>
       <a href="privacy/">Privacy</a>
     </nav>
   </div>
 </footer>
+
+<div class="sheet-root" id="find-sheet" hidden>
+  <div class="sheet-backdrop" data-find-close></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="find-sheet-title" aria-describedby="find-sheet-sub" tabindex="-1">
+    <div class="sheet-grip" data-sheet-drag aria-hidden="true"></div>
+    <button class="sheet-close" type="button" data-find-close aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+    <div class="sheet-scroll">
+      <div class="sheet-head">
+        <h2 id="find-sheet-title">Find me a group</h2>
+        <p class="sheet-sub" id="find-sheet-sub">Tell us what you want. We will match you with Verified Organizers near you and message you on WhatsApp.</p>
+      </div>
+
+      <form id="find-form" novalidate>
+        <input class="hp-field" type="text" name="botcheck" id="find-honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+        <div class="field">
+          <label for="find-cat">What are you looking for?</label>
+          <select id="find-cat" name="category" aria-describedby="e-find-cat">
+            <option value="" disabled selected>Choose one</option>
+            <option value="Foodstuff savings">Foodstuff savings</option><option value="Meat and cow sharing">Meat and cow sharing</option><option value="Bulk buying">Bulk buying</option><option value="Market runners">Market runners</option><option value="Food marts and wholesalers">Food marts and wholesalers</option><option value="Christmas and Easter hampers">Christmas and Easter hampers</option>
+            <option value="Not sure yet">Not sure yet</option>
+          </select>
+          <p class="error" id="e-find-cat" hidden></p>
+        </div>
+
+        <div class="field-row sheet-row find-row">
+          <div class="field">
+            <label for="find-state">State</label>
+            <select id="find-state" name="state" data-loc-states aria-describedby="e-find-state">
+              <option value="" disabled selected>Select state</option>
+            </select>
+            <p class="error" id="e-find-state" hidden></p>
+          </div>
+          <div class="field">
+            <label for="find-area">Area or city <span class="opt">(optional)</span></label>
+            <input id="find-area" name="area" type="text" maxlength="80" autocomplete="address-level2" placeholder="For example, Ikeja">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="find-budget">Monthly budget</label>
+          <select id="find-budget" name="budget" aria-describedby="e-find-budget">
+            <option value="" disabled selected>Choose a range</option>
+            <option value="Under &#8358;10,000">Under &#8358;10,000</option>
+            <option value="&#8358;10,000 to &#8358;25,000">&#8358;10,000 to &#8358;25,000</option>
+            <option value="&#8358;25,000 to &#8358;50,000">&#8358;25,000 to &#8358;50,000</option>
+            <option value="Over &#8358;50,000">Over &#8358;50,000</option>
+            <option value="Not sure yet">Not sure yet</option>
+          </select>
+          <p class="error" id="e-find-budget" hidden></p>
+        </div>
+
+        <div class="field-row sheet-row find-row">
+          <div class="field">
+            <label for="find-name">First name</label>
+            <input id="find-name" name="first_name" type="text" maxlength="60" autocomplete="given-name" aria-describedby="e-find-name">
+            <p class="error" id="e-find-name" hidden></p>
+          </div>
+          <div class="field">
+            <label for="find-phone">WhatsApp number</label>
+            <input id="find-phone" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="0800 000 0000" aria-describedby="e-find-phone">
+            <p class="error" id="e-find-phone" hidden></p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="find-note">Anything else? <span class="opt">(optional)</span></label>
+          <textarea id="find-note" name="note" rows="2" maxlength="500" placeholder="For example, the items you want or when you want to start"></textarea>
+        </div>
+
+        <p class="find-privacy">We only use your number to connect you with an Organizer. See our <a href="privacy/">Privacy Policy</a>.</p>
+        <p class="sheet-error" id="find-send-error" role="alert" hidden>We could not send your request. Check your connection and try again, or message Pamoni on <a id="find-error-wa" href="https://wa.me/2348036230712" target="_blank" rel="noopener">WhatsApp</a>.</p>
+      </form>
+
+      <div class="sheet-done" id="find-done" hidden tabindex="-1" aria-live="polite">
+        <div class="sheet-done-head">
+          <span class="sheet-done-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>
+          <h3 id="find-done-title">Request received</h3>
+        </div>
+        <p class="sheet-done-copy" id="find-done-copy"></p>
+        <dl class="sheet-summary" id="find-summary"></dl>
+      </div>
+    </div>
+    <div class="sheet-foot" id="find-foot-form">
+      <div class="sheet-actions">
+        <button class="btn btn-gold" type="submit" id="find-submit" form="find-form">Send my request</button>
+        <button class="btn btn-outline" type="button" data-find-close>Cancel</button>
+      </div>
+    </div>
+    <div class="sheet-foot" id="find-foot-done" hidden>
+      <div class="sheet-actions">
+        <button class="btn btn-pine" type="button" data-find-close>Done</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="sheet-root" id="verify-sheet" hidden>
+  <div class="sheet-backdrop" data-verify-close></div>
+  <div class="sheet sheet-sm" role="dialog" aria-modal="true" aria-labelledby="verify-sheet-title" tabindex="-1">
+    <div class="sheet-grip" data-sheet-drag aria-hidden="true"></div>
+    <button class="sheet-close" type="button" data-verify-close aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+    <div class="sheet-scroll">
+      <div class="sheet-head verify-sheet-head">
+        <h2 id="verify-sheet-title"><svg class="verified-seal" viewBox="0 0 24 24" aria-hidden="true"><path class="seal-shape" d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path class="seal-check" d="m9 12 2 2 4-4"/></svg><span>What Verified means</span></h2>
+      </div>
+      <p class="verify-sheet-lead">Before listing an Organizer, Pamoni checks three things:</p>
+      <ul class="verify-sheet-list">
+        <li>We spoke to the Organizer.</li>
+        <li>We checked photos or posts of their past deliveries.</li>
+        <li>We confirmed their WhatsApp number and that they run the group.</li>
+      </ul>
+      <p class="verify-sheet-note">Verified is not a guarantee. Pamoni does not hold or guarantee money, and you pay the Organizer directly.</p>
+      <a class="verify-sheet-link" href="verify/">Read how we verify</a>
+    </div>
+  </div>
+</div>
 
 <div class="sheet-root" id="claim-sheet" hidden>
   <div class="sheet-backdrop" data-sheet-close></div>
