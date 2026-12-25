@@ -1599,3 +1599,18 @@ p.tracker-demo-links a::after{content:"";position:absolute;left:-4px;right:-4px;
 body.single-group-mode .header-find{display:none}
 /* Narrow phones: tighter Find food button so it keeps a clear gap from the Pamoni wordmark (390px and up unchanged) */
 @media (max-width:375px){.header-find{padding:0 10px;font-size:.875rem}}
+
+/* Festive announcement bar (homepage, above the header; shown by the inline head script until Jan 8, 2027) */
+.festive-bar{display:none;position:relative;align-items:center;justify-content:center;min-height:40px;padding:7px 44px;background:var(--pine);color:var(--cream)}
+html.festive-xmas .festive-bar,html.festive-ny .festive-bar,html.festive-xmas .festive-bar[hidden],html.festive-ny .festive-bar[hidden]{display:flex!important}
+.festive-text{margin:0;text-align:center;font-size:.8125rem;line-height:1.4;font-weight:500;color:var(--cream);text-wrap:balance}
+.festive-xmas-msg,.festive-ny-msg{display:none}
+html.festive-xmas .festive-xmas-msg,html.festive-ny .festive-ny-msg{display:inline}
+.festive-link{position:relative;color:var(--gold);font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;white-space:nowrap;border-radius:3px}
+.festive-link:hover{color:#FFCB5C}
+.festive-link::after{content:"";position:absolute;left:-6px;right:-6px;top:50%;height:44px;transform:translateY(-50%)}
+.festive-close{position:absolute;right:4px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;background:transparent;color:rgba(251,247,238,.82);font-size:1.25rem;line-height:1;cursor:pointer;border-radius:8px}
+.festive-close:hover{color:var(--cream)}
+.festive-bar :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (min-width:480px){.festive-text{font-size:.875rem}}
+.festive-nowrap{white-space:nowrap}

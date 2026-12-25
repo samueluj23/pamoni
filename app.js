@@ -2960,3 +2960,24 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     });
   }
 })();
+
+/* Festive announcement bar: the head script already chose the message; here we expose it, wire close and the click event */
+(function () {
+  var bar = document.getElementById("festive-bar");
+  if (!bar) return;
+  var root = document.documentElement;
+  function variant() { return root.classList.contains("festive-ny") ? "new_year" : root.classList.contains("festive-xmas") ? "christmas" : ""; }
+  if (variant()) bar.hidden = false;
+  var close = bar.querySelector(".festive-close");
+  if (close) close.addEventListener("click", function () {
+    try { sessionStorage.setItem("pamoni_festive_closed", "1"); } catch (e) {}
+    bar.hidden = true;
+    root.classList.remove("festive-xmas", "festive-ny");
+    var brand = document.querySelector(".site-header .brand");
+    if (brand) brand.focus({ preventScroll: true });
+  });
+  var link = bar.querySelector(".festive-link");
+  if (link) link.addEventListener("click", function () {
+    if (typeof window.gtag === "function") window.gtag("event", "festive_banner_click", { banner_variant: variant() });
+  });
+})();

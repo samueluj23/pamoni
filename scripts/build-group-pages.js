@@ -204,6 +204,9 @@ function citySlugFor(g) {
 
 function groupPage(home, g, slug) {
   var html = rebase(home, 1);
+  /* The festive announcement bar is for the homepage only */
+  html = html.replace(/<script>\n\/\* Festive announcement bar[\s\S]*?<\/script>\n/, "");
+  html = html.replace(/<div class="festive-bar"[\s\S]*?<\/div>\n\n/, "");
   var preview = !!g.preview;
   var url = SITE + slug + "/";
   var title = g.name + (g.city ? ", " + g.city : "") + " on Pamoni";
