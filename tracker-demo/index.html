@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<meta charset="utf-8">
 <!-- Google Analytics 4 (Pamoni), loaded by analytics.js unless this browser is excluded -->
-<script src="../analytics.js?v=20261224zk"></script>
-<meta charset="UTF-8">
+<script src="../analytics.js?v=20261224zl" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>Sample Member Payment Tracker | Pamoni</title>
@@ -424,7 +424,9 @@ h1{margin-top:14px;font-size:clamp(1.625rem,5vw,2.25rem);font-weight:800;letter-
 (function () {
   "use strict";
   function track(name, params) { if (typeof window.gtag === "function") window.gtag("event", name, params || {}); }
-  track("tracker_demo_view", { page: "tracker-demo" });
+  /* analytics.js is deferred, so count this view once deferred scripts have run */
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { track("tracker_demo_view", { page: "tracker-demo" }); });
+  else track("tracker_demo_view", { page: "tracker-demo" });
 
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov"];
   var MONTH_FULL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November"];

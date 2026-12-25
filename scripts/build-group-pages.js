@@ -339,10 +339,10 @@ function priceShell(opts) {
   var url = SITE + opts.path;
   var L = [
     "<!DOCTYPE html>", '<html lang="en">', "<head>",
+    '<meta charset="utf-8">',
     "<!-- Built by scripts/build-group-pages.js. Edit data/prices.js, then rebuild. -->",
     "<!-- Google Analytics 4 (Pamoni), loaded by analytics.js unless this browser is excluded -->",
-    '<script src="' + root + 'analytics.js?v=' + v + '"><\/script>',
-    '<meta charset="UTF-8">',
+    '<script src="' + root + 'analytics.js?v=' + v + '" defer><\/script>',
     '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
     '<meta name="color-scheme" content="light">',
     "<title>" + esc(opts.title) + "</title>",

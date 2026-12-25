@@ -151,6 +151,26 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     src = String(src || "");
     return rootUrl(STRIP_THUMBS[src] || src);
   }
+  /* Directory cards show these photos at most 148 x 78 CSS px, so a 300 px wide copy (2x) is enough there.
+     The srcset keeps the 330 px copy for very high density screens. Group page photo strips keep the 330 px copy. */
+  var DIR_THUMBS = {
+    "assets/mimi/mimi-haul-1.jpg": "assets/thumbs/mimi-haul-1-300.webp",
+    "assets/mimi/mimi-haul-2.jpg": "assets/thumbs/mimi-haul-2-300.webp",
+    "assets/mimi/mimi-haul-3.jpg": "assets/thumbs/mimi-haul-3-300.webp",
+    "assets/mimi/mimi-haul-4.jpg": "assets/thumbs/mimi-haul-4-300.webp",
+    "assets/groups/rewagold-sharing-1.jpg": "assets/thumbs/rewagold-sharing-1-300.webp",
+    "assets/groups/honeypot-flyer.jpg": "assets/thumbs/honeypot-flyer-300.webp",
+    "assets/groups/vee-flyer.jpg": "assets/thumbs/vee-flyer-300.webp"
+  };
+  function dirPhotoAttrs(src) {
+    src = String(src || "");
+    var small = DIR_THUMBS[src];
+    if (!small) return ' src="' + esc(stripSrc(src)) + '"';
+    var big = STRIP_THUMBS[src];
+    var attrs = ' src="' + esc(rootUrl(small)) + '"';
+    if (big) attrs += ' srcset="' + esc(rootUrl(small)) + ' 300w, ' + esc(rootUrl(big)) + ' 330w" sizes="148px"';
+    return attrs;
+  }
   function avatarSrc(src) {
     src = String(src || "");
     if (!src) return "";
@@ -706,7 +726,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     return '<div class="dc-photos">' + shown.map(function (p, i) {
       var more = extra > 0 && i === shown.length - 1;
       return '<a class="dc-photo" href="' + esc(groupHref(g)) + '" tabindex="-1" aria-hidden="true">' +
-        '<img src="' + esc(stripSrc(p.src)) + '" alt="" width="120" height="80" loading="lazy" decoding="async">' +
+        '<img' + dirPhotoAttrs(p.src) + ' alt="" width="120" height="80" loading="lazy" decoding="async">' +
         (more ? '<span class="dc-more">+' + extra + '</span>' : '') + '</a>';
     }).join("") + '</div>';
   }

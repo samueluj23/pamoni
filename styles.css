@@ -1584,3 +1584,16 @@ p.tracker-demo-links a::after{content:"";position:absolute;left:-4px;right:-4px;
   .hp-row-live .hp-side button.checked{margin-left:auto}
   .hp-meta{flex-wrap:wrap;row-gap:6px}
 }
+
+
+/* Hero headline: the H1 holds only "Find fresh food near you"; the rotating line is a visual copy hidden from assistive tech */
+.rot-line{font-family:var(--display);color:var(--night);margin:0;font-weight:800;letter-spacing:-.035em;font-size:clamp(2.25rem,5.2vw,3.75rem);line-height:1.06}
+@media (max-width:767px){.rot-line{font-size:2.125rem;line-height:1.1}}
+@media (max-width:380px){.rot-line{font-size:1.9375rem}}
+@media (min-width:960px){.rot-line{font-size:clamp(2.75rem,4.4vw,3.375rem)}}
+
+/* Header "Find food" button, same look as the prices page header button */
+.header-find{display:inline-flex;align-items:center;min-height:44px;margin-left:auto;padding:0 16px;border-radius:10px;border:1px solid var(--line-strong);color:var(--pine);font-family:var(--display);font-weight:700;font-size:.9375rem;text-decoration:none;white-space:nowrap;transition:background-color .15s ease,border-color .15s ease}
+.header-find:hover{background:var(--sand);border-color:var(--pine)}
+@media (min-width:861px){.header-find{display:none}}
+body.single-group-mode .header-find{display:none}
