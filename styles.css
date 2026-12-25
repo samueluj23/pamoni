@@ -1597,3 +1597,5 @@ p.tracker-demo-links a::after{content:"";position:absolute;left:-4px;right:-4px;
 .header-find:hover{background:var(--sand);border-color:var(--pine)}
 @media (min-width:861px){.header-find{display:none}}
 body.single-group-mode .header-find{display:none}
+/* Narrow phones: tighter Find food button so it keeps a clear gap from the Pamoni wordmark (390px and up unchanged) */
+@media (max-width:375px){.header-find{padding:0 10px;font-size:.875rem}}
