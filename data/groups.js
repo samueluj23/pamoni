@@ -127,7 +127,7 @@ window.LIVE_GROUPS = [
       ] }
     ],
     defaultPlan: 0,
-    packagesNote: "Each package contains essential foodstuffs. Tap any package to compare items, or message MIMI on WhatsApp for full details.",
+    packagesNote: "Each package has basic food items. Tap any package to compare items. You can also message MIMI on WhatsApp for full details.",
     terms: "Free registration, foodstuff only, no cash payouts",
     verification: "Verified by Pamoni.",
     whatsapp: "07064721718",
@@ -198,7 +198,7 @@ window.LIVE_GROUPS = [
       { label: "Refunds", text: "All payments are non-refundable. Read the rules before your first payment." },
       { label: "Referral bonus", text: "There is a referral bonus for eligible members." }
     ],
-    packagesNote: "Each package shows its daily, weekly and monthly price. Tap any package to see what is inside, or message Rewagold Food Hub on WhatsApp for full details.",
+    packagesNote: "Each package shows its daily, weekly and monthly price. Tap any package to see what is inside. You can also message Rewagold Food Hub on WhatsApp for full details.",
     whatsapp: "08132514517",
     whatsappDisplay: "0813 251 4517",
     whatsappText: "Hi Rewagold Food Hub, I found your group on Pamoni and would like to join.",
@@ -244,7 +244,7 @@ window.LIVE_GROUPS = [
       ] }
     ],
     defaultPlan: 0,
-    packagesNote: "Motto: Little Contributions, Greater Blessings. Tap the package to see what members get, or message Vee Foodstuffs on WhatsApp for full details.",
+    packagesNote: "Motto: Little Contributions, Greater Blessings. Tap the package to see what members get. You can also message Vee Foodstuffs on WhatsApp for full details.",
     howItWorksTitle: "How it works",
     howItWorks: [
       { label: "Payment", text: "Pay \u20A64,000 weekly, on Monday or Sunday. Payment is by transfer only." },

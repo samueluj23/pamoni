@@ -677,7 +677,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     if (lead) {
       var any = showLoc || showCat || showSearch;
       lead.textContent = any
-        ? (showLoc || showCat ? "Founding groups are onboarding now. Filter by location or category." : "Founding groups are onboarding now. Search by group name or city.")
+        ? (showLoc || showCat ? "Founding groups are joining now. Filter by location or category." : "Founding groups are joining now. Search by group name or city.")
         : "Verified groups currently open for members.";
     }
   }

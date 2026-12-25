@@ -1,0 +1,28 @@
+# Pamoni
+
+> Pamoni helps people across Nigeria find fresh food, trusted sellers, food groups (foodstuff savings groups) and market runners near them, and chat with them on WhatsApp. No app is needed.
+
+Organizers, sellers and market runners can list on Pamoni for free. Each Organizer approves a preview of their page before it goes live.
+
+Payments go directly to the seller or Organizer, never to Pamoni. Before listing, Pamoni speaks to the Organizer, checks photos or posts of past deliveries, and confirms their WhatsApp number. Verified does not mean Pamoni holds or guarantees money.
+
+The Payment Tracker is a tool for Organizers. It shows members what they have paid and gives them receipts. Your group page is free. The Payment Tracker is free for our first 10 Organizers until 31 March 2027, then ₦3,000 a month. After the first 10, it is ₦5,000 a month. Members never pay Pamoni.
+
+## Find food
+
+- [Pamoni home](https://usepamoni.com/): Find fresh food, trusted sellers, food groups and market runners near you.
+- [Find sellers and groups](https://usepamoni.com/#groups): Verified food sellers and groups you can reach on WhatsApp.
+- [List what you sell](https://usepamoni.com/#list-group): Free listing for sellers, market runners and food group Organizers.
+- [Food prices by city](https://usepamoni.com/prices/): Food prices sent by sellers and market runners, with a WhatsApp link to the seller.
+
+## Groups listed now
+
+- [MIMI Foodstuff Savings Club](https://usepamoni.com/mimi/): Foodstuff savings group in Calabar, Cross River State.
+- [Rewagold Food Hub](https://usepamoni.com/rewagold/): Foodstuff savings group in Abuja.
+- [Vee Foodstuffs](https://usepamoni.com/vee-foodstuffs/): Foodstuff savings group in Lagos.
+
+## Trust and policies
+
+- [How we verify](https://usepamoni.com/verify/): What Verified means, what it does not mean, and how to report a problem.
+- [Terms](https://usepamoni.com/terms/): Terms of service.
+- [Privacy](https://usepamoni.com/privacy/): Privacy policy.
