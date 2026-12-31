@@ -168,7 +168,7 @@ function staticListing(g) {
   var loc = g.location || g.city || "";
   if (loc) h.push('<p class="listing-loc">' + esc(loc) + '</p>');
   h.push('</div></div>');
-  if (catOf(g)) h.push('<p>' + esc(catOf(g)) + (g.preview ? "" : ". Verified by Pamoni") + '</p>');
+  if (catOf(g)) h.push('<p>' + esc(catOf(g)) + (g.preview || g.verified === false ? "" : ". Verified by Pamoni") + '</p>');
   var facts = [];
 
   if (Array.isArray(g.facts)) g.facts.forEach(function (f) { if (f && f.label && f.value) facts.push([f.label, f.value]); });
@@ -286,6 +286,9 @@ function groupPage(home, g, slug) {
   var crumbHTML = '<nav class="crumbs group-crumbs" aria-label="Breadcrumb"><a href="../">Pamoni<span class="crumb-sep" aria-hidden="true"></span></a><a href="../#groups">Find sellers and groups<span class="crumb-sep" aria-hidden="true"></span></a><span class="crumb-item"><span aria-current="page">' + esc(g.name) + '</span></span></nav>';
   html = html.replace('<div class="single-group-inner">', '<div class="single-group-inner">\n      ' + crumbHTML);
   html = html.replace('<div class="single-group-card" id="single-group-card"></div>', '<div class="single-group-card" id="single-group-card">' + staticListing(g) + '</div>');
+  if (g.verified === false) {
+    html = html.replace(/<p class="single-group-note">[\s\S]*?<\/p>/, '<p class="single-group-note"><span>Payments go directly to the Organizer, never to Pamoni.</span></p>');
+  }
   var LUCIDE = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
   var ICON_USERS = '<svg class="more-icon" ' + LUCIDE + '><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
   var ICON_TAG = '<svg class="more-icon" ' + LUCIDE + '><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg>';

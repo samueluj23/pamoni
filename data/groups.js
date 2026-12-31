@@ -255,6 +255,55 @@ window.LIVE_GROUPS = [
     photos: [
       { src: "assets/groups/vee-flyer.jpg", alt: "VEE 2027 Foodstuffs Contributions flyer with the \u20A64,000 weekly package and the list of items members get" }
     ]
+  },
+  {
+    "name": "Merit Agrofoods",
+    "slug": "merit",
+    "verified": false,
+    "ogDescription": "Merit Agrofoods, Independence Layout, Enugu. 2027 weekly foodstuff contribution from ₦3,500 a week.",
+    "tag": "Founding Group",
+    "category": "Foodstuff savings",
+    "city": "Enugu",
+    "country": "Nigeria",
+    "state": "Enugu",
+    "coverage": "Single state",
+    "states": [
+      "Enugu"
+    ],
+    "location": "No 1 Ibusa Avenue, beside Psalms Hotel, Independence Layout, Enugu",
+    "facts": [
+      {
+        "label": "Duration",
+        "value": "1 Jan to 31 Dec 2027"
+      },
+      {
+        "label": "Nov and Dec",
+        "value": "Pay by 10 Nov 2027"
+      }
+    ],
+    "plansTitle": "Foodstuff contribution",
+    "priceUnit": "weekly",
+    "plans": [
+      {
+        "name": "Plan A Premium",
+        "monthly": "₦12,500",
+        "total": "₦657,000 yearly"
+      },
+      {
+        "name": "Plan B Standard Family",
+        "monthly": "₦7,000",
+        "total": "₦365,000 yearly"
+      },
+      {
+        "name": "Plan C Basic",
+        "monthly": "₦3,500",
+        "total": "₦182,500 yearly"
+      }
+    ],
+    "whatsapp": "09033899907",
+    "whatsappDisplay": "0903 389 9907",
+    "whatsappText": "Hi Merit Agrofoods, I found your group on Pamoni and would like to join.",
+    "reviews": []
   }
 ];
 
@@ -424,55 +473,6 @@ window.PREVIEW_GROUPS = [
     "whatsapp": "08131058239",
     "whatsappDisplay": "0813 105 8239",
     "whatsappText": "Hi S.T Food, I found your group on Pamoni and would like to join.",
-    "reviews": []
-  },
-  {
-    "name": "Merit Agrofoods",
-    "slug": "merit",
-    "preview": true,
-    "ogDescription": "Preview page for Merit Agrofoods, Independence Layout, Enugu. 2027 weekly foodstuff contribution.",
-    "tag": "Preview",
-    "category": "Foodstuff savings",
-    "city": "Enugu",
-    "country": "Nigeria",
-    "state": "Enugu",
-    "coverage": "Single state",
-    "states": [
-      "Enugu"
-    ],
-    "location": "No 1 Ibusa Avenue, beside Psalms Hotel, Independence Layout, Enugu",
-    "facts": [
-      {
-        "label": "Duration",
-        "value": "1 Jan to 31 Dec 2027"
-      },
-      {
-        "label": "Nov and Dec",
-        "value": "Pay by 10 Nov 2027"
-      }
-    ],
-    "plansTitle": "Foodstuff contribution",
-    "priceUnit": "weekly",
-    "plans": [
-      {
-        "name": "Plan A Premium",
-        "monthly": "₦12,500",
-        "total": "₦657,000 yearly"
-      },
-      {
-        "name": "Plan B Standard Family",
-        "monthly": "₦7,000",
-        "total": "₦365,000 yearly"
-      },
-      {
-        "name": "Plan C Basic",
-        "monthly": "₦3,500",
-        "total": "₦182,500 yearly"
-      }
-    ],
-    "whatsapp": "09033899907",
-    "whatsappDisplay": "0903 389 9907",
-    "whatsappText": "Hi Merit Agrofoods, I found your group on Pamoni and would like to join.",
     "reviews": []
   },
   {

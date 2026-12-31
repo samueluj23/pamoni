@@ -1837,3 +1837,12 @@ body[data-page-group="rukkies"] .plan-note{display:block;margin-top:3px;color:va
 @media (max-width:639px){
  body[data-page-group="rukkies"] .listing-detail .plan.plan-price-only[aria-pressed="true"]{padding-right:30px}
 }
+/* Merit's long address gets the full width of its directory card on phones */
+@media (max-width:639px){
+ .dir-card[data-group="merit"] .dc-head{grid-template-rows:auto auto;align-items:center;row-gap:8px;column-gap:10px}
+ .dir-card[data-group="merit"] .dc-id{display:contents}
+ .dir-card[data-group="merit"] .dc-head .avatar{grid-column:1;grid-row:1}
+ .dir-card[data-group="merit"] .dc-name{grid-column:2;grid-row:1}
+ .dir-card[data-group="merit"] .dc-head .status{grid-column:3;grid-row:1;margin-top:0}
+ .dir-card[data-group="merit"] .dc-loc{grid-column:1 / -1;grid-row:2;margin:0}
+}

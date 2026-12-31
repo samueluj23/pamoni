@@ -20,6 +20,7 @@ The Payment Tracker is a tool for Organizers. It shows members what they have pa
 - [MIMI Foodstuff Savings Club](https://usepamoni.com/mimi/): Foodstuff savings group in Calabar, Cross River State.
 - [Rewagold Food Hub](https://usepamoni.com/rewagold/): Foodstuff savings group in Abuja.
 - [Vee Foodstuffs](https://usepamoni.com/vee-foodstuffs/): Foodstuff savings group in Lagos.
+- [Merit Agrofoods](https://usepamoni.com/merit/): Foodstuff savings group in Enugu.
 
 ## Trust and policies
 

@@ -353,9 +353,11 @@
   /* ---------- Share to Status ---------- */
   function statusText(g, slug) {
     var low = lowestMonthly(g);
-    var lines = [g.name + (g.city ? " in " + g.city : "") + " is now Verified on Pamoni."];
-    if (low) lines.push("Packages start from " + naira(low) + " a month.");
-    lines.push("See packages, prices and past deliveries here: " + groupLink(slug));
+    var pending = g.verified === false;
+    var lines = [g.name + (g.city ? " in " + g.city : "") + (pending ? " is now on Pamoni." : " is now Verified on Pamoni.")];
+    var period = pending && g.priceUnit === "weekly" ? " a week." : pending && g.priceUnit === "daily" ? " a day." : " a month.";
+    if (low) lines.push("Packages start from " + naira(low) + period);
+    lines.push((pending ? "See packages and prices here: " : "See packages, prices and past deliveries here: ") + groupLink(slug));
     return lines.join("\n");
   }
   function statusShareHTML(g, slug) {
@@ -422,6 +424,23 @@
         drawCover(ctx, photo, 0, 0, W, photoH); ctx.restore();
       } else {
         ctx.fillStyle = "#0B3B2E"; ctx.fillRect(0, 0, W, photoH);
+        if (g.verified === false) {
+          ctx.textBaseline = "alphabetic";
+          ctx.fillStyle = "#FBF7EE"; ctx.font = "800 58px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillText("Foodstuff contribution 2027", 80, 150);
+          plansOf(g).slice(0, 3).forEach(function (p, i) {
+            var top = 205 + i * 165;
+            ctx.fillStyle = "#FBF7EE"; roundRect(ctx, 80, top, W - 160, 140, 22); ctx.fill();
+            ctx.fillStyle = "#06241C"; ctx.font = "700 38px 'Plus Jakarta Sans', sans-serif";
+            ctx.fillText(p.displayName || p.name, 112, top + 58);
+            ctx.fillStyle = "#14664A"; ctx.font = "700 36px 'Inter', sans-serif";
+            ctx.fillText(p.monthly + " " + (p.unit != null ? p.unit : g.priceUnit || ""), 112, top + 108);
+            if (p.total) {
+              ctx.fillStyle = "#5E6761"; ctx.font = "600 32px 'Inter', sans-serif";
+              ctx.fillText(p.total, W - 112 - ctx.measureText(p.total).width, top + 108);
+            }
+          });
+        }
       }
 
       var footTop = H - 150;
@@ -429,6 +448,7 @@
       ctx.font = "800 72px 'Plus Jakarta Sans', sans-serif";
       var nameLines = wrapText(ctx, g.name, W - 112).slice(0, 2);
       var place = g.location || g.city || "";
+      if (g.verified === false && place && g.city) place = g.city + (g.state && g.state !== g.city ? ", " + g.state : "");
       var low = lowestMonthly(g);
       // Stack the text block so it always ends above the link bar
       var blockH = nameLines.length * 84 + (place ? 64 : 0) + 92 + (low ? 56 : 0);
@@ -444,18 +464,32 @@
         y += 64;
       }
 
-      var badgeText = "Verified by Pamoni";
-      ctx.font = "700 36px 'Plus Jakarta Sans', sans-serif";
-      var bw = ctx.measureText(badgeText).width + 100;
-      ctx.fillStyle = "#E4F1E9"; roundRect(ctx, 56, y - 46, bw, 68, 34); ctx.fill();
-      ctx.strokeStyle = "#14664A"; ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.lineJoin = "round";
-      ctx.beginPath(); ctx.moveTo(84, y - 12); ctx.lineTo(96, y); ctx.lineTo(120, y - 26); ctx.stroke();
-      ctx.fillStyle = "#14664A"; ctx.fillText(badgeText, 134, y + 1);
-      y += 92;
+      if (g.verified === false) {
+        var founding = g.tag || "";
+        if (founding) {
+          ctx.font = "700 36px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillStyle = "#F1EADB"; roundRect(ctx, 56, y - 46, ctx.measureText(founding).width + 56, 68, 16); ctx.fill();
+          ctx.fillStyle = "#06241C"; ctx.fillText(founding, 84, y + 1);
+        }
+        y += 92;
+      } else {
+        var badgeText = "Verified by Pamoni";
+        ctx.font = "700 36px 'Plus Jakarta Sans', sans-serif";
+        var bw = ctx.measureText(badgeText).width + 100;
+        ctx.fillStyle = "#E4F1E9"; roundRect(ctx, 56, y - 46, bw, 68, 34); ctx.fill();
+        ctx.strokeStyle = "#14664A"; ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.lineJoin = "round";
+        ctx.beginPath(); ctx.moveTo(84, y - 12); ctx.lineTo(96, y); ctx.lineTo(120, y - 26); ctx.stroke();
+        ctx.fillStyle = "#14664A"; ctx.fillText(badgeText, 134, y + 1);
+        y += 92;
+      }
 
       if (low) {
         ctx.fillStyle = "#1B211E"; ctx.font = "600 42px 'Inter', sans-serif";
-        ctx.fillText(plansOf(g).length + " packages from " + naira(low) + " a month", 56, y);
+        if (g.verified === false && !photo) {
+          ctx.fillText("1 Jan to 31 Dec 2027", 56, y);
+        } else {
+          ctx.fillText(plansOf(g).length + " packages from " + naira(low) + (g.verified === false && g.priceUnit === "weekly" ? " a week" : g.verified === false && g.priceUnit === "daily" ? " a day" : " a month"), 56, y);
+        }
       }
 
       // Bottom bar: Pamoni brand on the left, page link on the right
@@ -473,6 +507,7 @@
       ctx.fillStyle = "#FBF7EE"; ctx.font = "800 52px 'Plus Jakarta Sans', sans-serif";
       ctx.fillText("Pamoni", markX + mark + 24, footTop + barH / 2 + 2);
       var link = groupLink(slug).replace(/^https?:\/\//, "");
+      if (g.verified === false) link = link.replace(/\/+$/, "");
       ctx.fillStyle = "#F8CF63"; ctx.font = "700 44px 'Plus Jakarta Sans', sans-serif";
       var linkW = ctx.measureText(link).width;
       ctx.fillText(link, W - 56 - linkW, footTop + barH / 2 + 2);
