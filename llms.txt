@@ -23,6 +23,7 @@ The Payment Tracker is a tool for Organizers. It shows members what they have pa
 - [Merit Agrofoods](https://usepamoni.com/merit/): Foodstuff savings group in Enugu.
 - [Rukkies Food Bank 2027](https://usepamoni.com/rukkies/): Foodstuff savings group on Udu Road, Delta.
 - [Victory Foodstuff Ventures](https://usepamoni.com/victory/): Foodstuff seller in Lagos with nationwide delivery.
+- [AMVY Shopping Plaza](https://usepamoni.com/amvy/): Foodstuff savings group in Owerri, Imo.
 
 ## Trust and policies
 

@@ -456,6 +456,85 @@ window.LIVE_GROUPS = [
       { src: "assets/groups/victory-ogbono.jpg", alt: "A bowl of ogbono seeds" },
       { src: "assets/groups/victory-egusi.jpg", alt: "Egusi seeds held in a hand" }
     ]
+  },
+  {
+    "name": "AMVY Shopping Plaza",
+    "slug": "amvy",
+    "updatedAt": "2026-12-31T12:38:00+01:00",
+    "verified": false,
+    "ogDescription": "AMVY Shopping Plaza is a foodstuff savings group at Polytechnic Nekede, Owerri, Imo. Daily contribution plans from ₦400.",
+    "tag": "Founding Group",
+    "category": "Foodstuff savings",
+    "city": "Owerri",
+    "country": "Nigeria",
+    "state": "Imo",
+    "coverage": "Single state",
+    "states": [
+      "Imo"
+    ],
+    "location": "Polytechnic Nekede, Owerri, Imo State",
+    "facts": [
+      {
+        "label": "Payment",
+        "value": "Daily"
+      },
+      {
+        "label": "Yearly registration",
+        "value": "₦800"
+      }
+    ],
+    "plansTitle": "Packages",
+    "priceUnit": "daily",
+    "plans": [
+      {
+        "name": "Yearly plan, ₦400",
+        "displayName": "Yearly plan",
+        "monthly": "₦400",
+        "items": [
+          "50kg rice",
+          "1 carton Indomitable",
+          "1 carton sachet tomatoes",
+          "3 litres Kings oil",
+          "3 litres red oil",
+          "2 packs of Knorr",
+          "2 big salts",
+          "500g milk",
+          "500g Milo",
+          "Half carton of spaghetti",
+          "1 plastic Coke"
+        ]
+      },
+      {
+        "name": "Yearly plan, ₦500",
+        "displayName": "Yearly plan",
+        "monthly": "₦500",
+        "items": [
+          "50kg rice",
+          "1 carton Indomitable",
+          "4 litres palm oil",
+          "5 litres Kings oil",
+          "Half carton tin tomatoes",
+          "2 big salts",
+          "1 paint of crayfish",
+          "1 paint of beans",
+          "Half carton spaghetti",
+          "2 packs of Knorr Maggi",
+          "500g milk",
+          "500g Milo",
+          "1 pack of Coke"
+        ]
+      }
+    ],
+    "whatsapp": "enc:NTI2ODgxNDAxODA=",
+    "whatsappText": "Hi AMVY Shopping Plaza, I found your group on Pamoni and would like to join.",
+    "reviews": [],
+    "photosTitle": "Packed foodstuff",
+    "photos": [
+      {
+        "src": "assets/groups/amvy-packages.jpg",
+        "alt": "Packed foodstuff with rice bags, pots, a gas cylinder and cartons"
+      }
+    ]
   }
 ];
 
