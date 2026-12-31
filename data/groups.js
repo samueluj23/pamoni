@@ -396,19 +396,26 @@ window.PREVIEW_GROUPS = [
     name: "Veeluxe Food Bank",
     slug: "veeluxe",
     preview: true,
-    ogDescription: "Preview page for Veeluxe Food Bank. 2027 Food Bank Savings, \u20A61,000 or \u20A6500 daily, January to November.",
+    ogDescription: "Preview page for Veeluxe Food Bank, Asaba. 2027 Food Bank Savings, \u20A61,000 or \u20A6500 daily, January to November.",
     tag: "Preview",
     category: "Foodstuff savings",
+    city: "Asaba",
     country: "Nigeria",
+    location: "Asaba",
     facts: [
       { label: "Season", value: "January to November" }
     ],
     plansTitle: "2027 Food Bank Savings",
     priceUnit: "daily",
     plans: [
-      { name: "\u20A61,000 plan", monthly: "\u20A61,000", priceOnly: true },
-      { name: "\u20A6500 plan", monthly: "\u20A6500", priceOnly: true }
+      { name: "\u20A61,000 plan", monthly: "\u20A61,000", priceOnly: true, items: [
+        "1 bag of rice", "2 cartons of spaghetti", "2 cartons of Indomitable", "10 litres groundnut oil", "5 litres red oil", "1 full carton of tomato paste", "2 packs of Maggi", "2 paint buckets of beans", "1 basin of garri", "Salt (spices)", "10 tubers of yam", "1 big broiler chicken", "1 big refill pack of Peak milk powder", "1 big refill pack of Milo", "Cornflakes", "Cleaning essentials"
+      ] },
+      { name: "\u20A6500 plan", monthly: "\u20A6500", priceOnly: true, items: [
+        "1 bag of rice", "1 carton of spaghetti", "1 carton of Indomitable", "5 litres groundnut oil", "5 litres red oil", "Half carton of tomato paste", "Maggi", "1 paint bucket of beans", "1 paint bucket of garri"
+      ] }
     ],
+    packagesNote: "Proposed items. More may be added depending on market prices.",
     whatsapp: "09076462828",
     whatsappDisplay: "0907 646 2828",
     whatsappText: "Hi Veeluxe Food Bank, I found your group on Pamoni and would like to join.",

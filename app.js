@@ -362,7 +362,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     if (!panel) return;
     var check = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
     panel.innerHTML = '<div class="contents-panel">' +
-      '<p class="contents-title">' + esc(plan.displayName ? "What's in this package" : "What's in " + plan.name) + (g.example ? ' <span class="contents-flag">Example items</span>' : '') + '</p>' +
+      '<p class="contents-title">' + esc((plan.displayName || plan.priceOnly) ? "What's in this package" : "What's in " + plan.name) + (g.example ? ' <span class="contents-flag">Example items</span>' : '') + '</p>' +
       '<ul class="contents-list">' + plan.items.map(function (it) { return '<li>' + check + '<span>' + esc(it) + '</span></li>'; }).join("") + '</ul>' +
       '<div class="contents-foot"><button class="contents-hide" type="button" data-hide-items>Hide items<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg></button></div>' +
       '</div>';

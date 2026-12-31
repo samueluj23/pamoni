@@ -1764,3 +1764,13 @@ a.email-link::after{content:"";position:absolute;left:50%;top:50%;width:max(100%
 }
 .listing-detail .plan.plan-price-only .plan-price{white-space:nowrap}
 .listing-detail .plan.plan-price-only .plan-price .price-unit{display:inline;margin:0;font-size:.9375rem}
+
+/* Price-only packages that expand to show items, laid out like other package cards */
+.listing-detail .plan.plan-price-only[aria-expanded]{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"price" "view";justify-items:start;align-items:center;justify-content:stretch;text-align:left;gap:3px}
+.listing-detail .plan.plan-price-only[aria-expanded] .plan-price{grid-area:price;text-align:left}
+.listing-detail .plan.plan-price-only[aria-expanded] .plan-view{grid-area:view;margin:3px 0 0}
+@media (max-width:639px){
+ .listing-detail .plan.plan-price-only[aria-expanded]{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"price view";column-gap:12px;padding-right:34px}
+ .listing-detail .plan.plan-price-only[aria-expanded] .plan-view{margin:0}
+ .listing-detail .plan.plan-price-only[aria-pressed="true"][aria-expanded]{padding-right:34px}
+}
