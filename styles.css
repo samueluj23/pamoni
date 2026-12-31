@@ -1536,15 +1536,6 @@ p.tracker-demo-links a::after{content:"";position:absolute;left:-4px;right:-4px;
 .spots-fill{display:block;height:100%;border-radius:999px;background:#F8CF63}
 .spots[hidden]{display:none}
 
-/* Organizer Tools: included now, then Coming soon (same rows, softer clock icon because not live yet) */
-.offer-dark .spots{margin:-6px 0 24px}
-.offer-dark .offer-launch{margin-bottom:24px}
-.offer-dark .check-list{margin-bottom:0}
-.coming-soon{margin:24px 0 0;padding-top:24px;border-top:1px solid rgba(251,247,238,.14)}
-.coming-soon-label{margin:0 0 14px;font-family:var(--display);font-weight:700;font-size:.875rem;line-height:1.4;color:#B9D3C9}
-.coming-soon-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-.coming-soon-list li{position:relative;padding-left:30px;font-size:.9375rem;color:#B9D3C9}
-.coming-soon-list li::before{content:"";position:absolute;left:0;top:3px;width:20px;height:20px;border-radius:50%;background:rgba(251,247,238,.06) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B9D3C9' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpolyline points='12 6 12 12 16 14'/%3E%3C/svg%3E") center/13px no-repeat}
 .offer-dark .offer-note{margin-top:24px;padding-top:20px;text-wrap:balance}
 @media (max-width:374px){.offer-dark{padding-left:16px;padding-right:16px}}
 @media (min-width:768px) and (max-width:899px){.offer-dark{padding-left:22px;padding-right:22px}}
@@ -1642,5 +1633,18 @@ html.festive-xmas .festive-xmas-msg,html.festive-ny .festive-ny-msg{display:inli
 .groups-find-after{margin:20px 0 0;font-size:.9375rem;color:var(--slate)}
 .groups-find-after a{display:inline-flex;align-items:center;min-height:24px;position:relative;color:var(--leaf);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .groups-find-after a::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:44px;transform:translateY(-50%)}
-.offer-trust{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:6px}
-.offer-trust li{font-size:.875rem;line-height:1.5;color:rgba(251,247,238,.86)}
+/* Organizer Tools card: compact */
+.plans-grid .offer-dark .offer-kicker{margin-bottom:4px}
+.plans-grid .offer-dark .offer-price{margin-bottom:8px}
+.plans-grid .offer-dark .offer-launch{margin:0;line-height:1.45;text-wrap:pretty}
+.plans-grid .offer-dark .spots{margin:16px 0 0}
+.plans-grid .offer-dark .spots[hidden]{display:none}
+.plans-grid .offer-dark .spots-text{margin-bottom:6px}
+.plans-grid .offer-dark .check-list{margin:16px 0 0;gap:8px}
+.plans-grid .offer-dark .check-list li{line-height:1.4}
+.plans-grid .offer-dark .offer-trust{margin:12px 0 16px;font-size:.875rem;line-height:1.45;color:rgba(251,247,238,.86)}
+.plans-grid .offer-dark > .btn{margin-top:auto}
+.plans-grid .offer-dark .offer-sample-link{display:flex;margin:2px 0 -12px}
+.plans-grid .offer-dark .check-list li::before{top:1px}
+@media (max-width:767px){.plans-grid .offer-dark{padding:22px 20px 24px}}
+@media (min-width:360px) and (max-width:767px){.plans-grid .offer-dark .offer-price{font-size:1.75rem;line-height:1.15}}
