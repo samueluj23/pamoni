@@ -1,3 +1,5 @@
+const DEFAULT_ALLOWED_HOSTS = "usepamoni.com,www.usepamoni.com,pamoni.usepamoni.workers.dev";
+
 const COMMON = {
   "Strict-Transport-Security": "max-age=31536000",
   "X-Frame-Options": "DENY",
@@ -12,8 +14,10 @@ function secure(response, url) {
   if (url.hostname !== "usepamoni.com") out.headers.set("X-Robots-Tag", "noindex, nofollow");
   return out;
 }
-function json(status, success, message) {
-  return new Response(JSON.stringify({ success: success, message: message }), {
+function json(status, success, message, reason) {
+  const payload = { success: success, message: message };
+  if (reason) payload.reason = reason;
+  return new Response(JSON.stringify(payload), {
     status: status,
     headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'" }
   });
@@ -41,17 +45,18 @@ async function readLimited(request, limit) {
 async function forms(request, env, url) {
   if (request.method !== "POST") return json(405, false, "Method not allowed.");
   const origin = request.headers.get("Origin");
-  const hosts = String(env.ALLOWED_HOSTS || "").split(",").map(s => s.trim()).filter(Boolean);
-  if (!origin || origin !== url.origin || !hosts.includes(url.hostname)) return json(403, false, "This request is not allowed.");
-  if (!(request.headers.get("Content-Type") || "").toLowerCase().startsWith("application/json")) return json(415, false, "Unsupported request.");
-  if (!env.TURNSTILE_SECRET) return json(503, false, "Forms are temporarily unavailable.");
+  // Fall back to the known Pamoni hosts if the ALLOWED_HOSTS variable is ever missing from a deployment.
+  const hosts = String(env.ALLOWED_HOSTS || DEFAULT_ALLOWED_HOSTS).split(",").map(s => s.trim()).filter(Boolean);
+  if (!origin || origin !== url.origin || !hosts.includes(url.hostname)) return json(403, false, "This request is not allowed.", "origin");
+  if (!(request.headers.get("Content-Type") || "").toLowerCase().startsWith("application/json")) return json(415, false, "Unsupported request.", "content_type");
+  if (!env.TURNSTILE_SECRET) return json(503, false, "Forms are temporarily unavailable.", "not_configured");
 
   let body;
   try { body = JSON.parse(await readLimited(request, 16384)); }
   catch (e) { return json(e instanceof RangeError ? 413 : 400, false, "Invalid request."); }
   if (!body || typeof body !== "object") return json(400, false, "Invalid request.");
   const token = body.token;
-  if (typeof token !== "string" || !token || token.length > 2048) return json(403, false, "Please complete the security check.");
+  if (typeof token !== "string" || !token || token.length > 2048) return json(403, false, "Please complete the security check.", "missing_token");
 
   try {
     const params = new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: token });
@@ -65,11 +70,17 @@ async function forms(request, env, url) {
     });
     const verified = await check.json();
     if (!check.ok || verified.success !== true || verified.hostname !== url.hostname || verified.action !== "pamoni_form") {
-      return json(403, false, "Please complete the security check again.");
+      // Only Cloudflare's own error codes (e.g. "timeout-or-duplicate"), never secrets or tokens.
+      const codes = Array.isArray(verified["error-codes"]) ? verified["error-codes"].map(c => String(c).slice(0, 40)).slice(0, 5) : [];
+      const reason = !check.ok ? "siteverify_http_" + check.status
+        : verified.success !== true ? "siteverify:" + (codes.join(",") || "failed")
+        : verified.hostname !== url.hostname ? "hostname_mismatch"
+        : "action_mismatch";
+      return json(403, false, "Please complete the security check again.", reason);
     }
     return json(200, true, "Verified.");
   } catch (e) {
-    return json(502, false, "Security check could not be verified. Please try again.");
+    return json(502, false, "Security check could not be verified. Please try again.", "siteverify_unreachable");
   }
 }
 

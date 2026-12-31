@@ -118,6 +118,7 @@
         callback: function (token) {
           state.token = token || "";
           state.message.hidden = true;
+          if (state.token) state.error.hidden = true;
           sync(state.form);
         },
         "before-interactive-callback": function () {
