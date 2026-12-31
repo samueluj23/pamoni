@@ -1726,3 +1726,11 @@ html.festive-xmas .festive-xmas-msg,html.festive-ny .festive-ny-msg{display:inli
 @media (max-width:359px){
  .city-cards{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Hero Live on Pamoni card: natural count badge and uniform status alignment */
+.hp-preview{font-size:.8125rem;letter-spacing:0;text-transform:none;white-space:nowrap}
+.hp-row-live .hp-row-link{align-items:flex-start}
+.hp-row-live .hp-avatar{margin-top:2px}
+.hp-row-live .hp-line{flex-direction:column;align-items:flex-start;gap:4px}
+.hp-row-live .hp-name{line-height:1.25}
+.hp-row-live .hp-meta{margin-top:6px}

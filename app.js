@@ -940,6 +940,22 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
   function heroLocLabel(c) {
     return c === NATIONWIDE ? "See sellers and groups that deliver nationwide" : "See sellers and groups in " + c;
   }
+  function isGroupOpen(g) {
+    if (!g || g.example || g.preview || !g.name) return false;
+    var cls = statusInfo(g).cls;
+    return cls === "st-open" || cls === "st-filling";
+  }
+  function renderHeroCount() {
+    var count = document.querySelector(".hp-preview");
+    if (!count) return;
+    var openCount = groups.filter(isGroupOpen).length;
+    if (openCount > 0) {
+      count.textContent = openCount + (openCount === 1 ? " group open" : " groups open");
+      count.hidden = false;
+    } else {
+      count.hidden = true;
+    }
+  }
   function renderHeroLocations() {
     var el = document.getElementById("hp-locations");
     if (!el) return;
@@ -948,8 +964,6 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
       return '<a class="hp-city" href="' + esc(heroLocHref(c)) + '" data-hp-loc="' + esc(c) + '" aria-label="' + esc(heroLocLabel(c)) + '">' + esc(c) + '</a>';
     }).join("");
     el.hidden = !opts.length;
-    var count = document.querySelector(".hp-preview");
-    if (count && groups.length) count.textContent = groups.length + (groups.length === 1 ? " group open" : " groups open");
   }
 
   /* Hero preview: one row per live group (up to 3), built from the same data as the directory.
@@ -981,7 +995,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
   function renderHeroThumb() {
     var rows = document.querySelector(".hp-rows");
     if (!rows || !groups.length) return;
-    var live = groups.filter(function (g) { return g && !g.example; }).slice(0, 3);
+    var live = groups.filter(function (g) { return g && !g.example && !g.preview && g.name; }).slice(0, 3);
     if (!live.length) return;
     rows.querySelectorAll(".hp-row-live").forEach(function (r) { r.parentNode.removeChild(r); });
     var anchor = rows.querySelector(".hp-row");
@@ -992,10 +1006,11 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
       if (anchor) rows.insertBefore(node, anchor); else rows.appendChild(node);
     });
     var hp = document.querySelector(".hp");
-    if (hp) hp.setAttribute("aria-label", "Live groups on Pamoni: " + live.map(function (g) { return g.name + (g.city ? " in " + g.city : ""); }).join(", ") + ", and open founding spots for new organizers.");
+    if (hp) hp.setAttribute("aria-label", "Live groups on Pamoni: " + live.map(function (g) { return g.name + (g.city ? " in " + g.city : ""); }).join(", ") + ", and open founding spots for new Organizers.");
   }
 
   renderHeroLocations();
+  renderHeroCount();
   renderHeroThumb();
   updateFilterVisibility();
 
