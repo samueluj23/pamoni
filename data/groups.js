@@ -427,6 +427,55 @@ window.PREVIEW_GROUPS = [
     "reviews": []
   },
   {
+    "name": "Merit Agrofoods",
+    "slug": "merit",
+    "preview": true,
+    "ogDescription": "Preview page for Merit Agrofoods, Independence Layout, Enugu. 2027 weekly foodstuff contribution.",
+    "tag": "Preview",
+    "category": "Foodstuff savings",
+    "city": "Enugu",
+    "country": "Nigeria",
+    "state": "Enugu",
+    "coverage": "Single state",
+    "states": [
+      "Enugu"
+    ],
+    "location": "No 1 Ibusa Avenue, beside Psalms Hotel, Independence Layout, Enugu",
+    "facts": [
+      {
+        "label": "Duration",
+        "value": "1 Jan to 31 Dec 2027"
+      },
+      {
+        "label": "Nov and Dec",
+        "value": "Pay by 10 Nov 2027"
+      }
+    ],
+    "plansTitle": "Foodstuff contribution",
+    "priceUnit": "weekly",
+    "plans": [
+      {
+        "name": "Plan A Premium",
+        "monthly": "₦12,500",
+        "total": "₦657,000 yearly"
+      },
+      {
+        "name": "Plan B Standard Family",
+        "monthly": "₦7,000",
+        "total": "₦365,000 yearly"
+      },
+      {
+        "name": "Plan C Basic",
+        "monthly": "₦3,500",
+        "total": "₦182,500 yearly"
+      }
+    ],
+    "whatsapp": "09033899907",
+    "whatsappDisplay": "0903 389 9907",
+    "whatsappText": "Hi Merit Agrofoods, I found your group on Pamoni and would like to join.",
+    "reviews": []
+  },
+  {
     name: "Chilee Foods N More",
     slug: "chilee",
     preview: true,

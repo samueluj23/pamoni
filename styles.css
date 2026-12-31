@@ -1795,3 +1795,25 @@ a.email-link::after{content:"";position:absolute;left:50%;top:50%;width:max(100%
 @media (max-width:339.98px){
  .listing-detail .action-row .cta-btn .icon-wa{display:none}
 }
+
+/* Merit: give the long plan names room on phones and balance the two date facts */
+body[data-page-group="merit"] .listing-detail .info-strip[data-facts="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:639px){
+ body[data-page-group="merit"] .listing-detail .plan{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name name" "price total";row-gap:3px}
+ body[data-page-group="merit"] .listing-detail .plan .plan-price{text-align:left}
+ body[data-page-group="merit"] .listing-detail .plan .plan-price .price-unit{display:inline;margin:0}
+}
+@media (max-width:639px){
+ body[data-page-group="merit"] .listing-detail .info-strip[data-facts="2"]{grid-template-columns:minmax(0,1fr);gap:8px 0}
+ body[data-page-group="merit"] .listing-detail .info-strip .info-item{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:0;border:0}
+ body[data-page-group="merit"] .listing-detail .info-strip .info-label{margin:0}
+ body[data-page-group="merit"] .listing-detail .info-strip .info-value{text-align:right}
+}
+@media (max-width:639px){
+ body[data-page-group="merit"] .listing-detail .plan[aria-pressed="true"]{padding-right:14px}
+ body[data-page-group="merit"] .listing-detail .plan[aria-pressed="true"] .plan-name{padding-right:22px}
+}
+@media (max-width:339.98px){
+ body[data-page-group="merit"] .listing-detail .plan,
+ body[data-page-group="merit"] .listing-detail .plan[aria-pressed="true"]{padding-left:10px;padding-right:10px;column-gap:8px}
+}
