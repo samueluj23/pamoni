@@ -1019,6 +1019,23 @@ if ((PRICES.cities || []).some(function (c) { return cityState(c.slug).indexable
 write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   urls.map(function (u) { return "  <url>\n    <loc>" + esc(u.loc) + "</loc>" + (u.lastmod && /^\d{4}-\d{2}-\d{2}$/.test(u.lastmod) ? "\n    <lastmod>" + u.lastmod + "</lastmod>" : "") + "\n  </url>"; }).join("\n") +
   "\n</urlset>\n");
+/* Recover shared links with stray punctuation or different letter case. */
+(function () {
+  var known = LIVE.map(slugify).filter(function (slug) {
+    return /^[a-z0-9-]+$/.test(slug) && reserved.indexOf(slug) === -1;
+  });
+  ["find", "prices", "verify", "terms", "privacy"].forEach(function (slug) { known.push(slug); });
+  (PRICES.cities || []).forEach(function (c) { known.push("prices/" + c.slug); });
+  known = known.filter(function (slug, i) {
+    return /^[a-z0-9-]+(?:\/[a-z0-9-]+)?$/.test(slug) && known.indexOf(slug) === i && fs.existsSync(path.join(ROOT, slug, "index.html"));
+  });
+  var script = "(function(){\ntry{\nvar known=__KNOWN__;\nvar raw=location.pathname;\nif(raw.charAt(0)!==\"/\")return;\nvar p=raw;\nfor(var i=0;i<3;i++){var d=decodeURIComponent(p);if(d===p)break;p=d;}\nvar parts=p.slice(1).split(\"/\").map(function(part){\nreturn part.replace(/^[\"'\\u201c\\u201d\\u2018\\u2019([{<\\s]+/,\"\").replace(/[\"'\\u201c\\u201d\\u2018\\u2019.,;:!?)\\]}>\\s]+$/,\"\").toLowerCase();\n});\nwhile(parts.length&&parts[parts.length-1]===\"\")parts.pop();\nvar slug=parts.join(\"/\");\nif(known.indexOf(slug)===-1)return;\nvar clean=\"/\"+slug;\nvar original=decodeURIComponent(raw);\nif(original===clean||original===clean+\"/\")return;\nlocation.replace(clean+location.search+location.hash);\n}catch(e){}\n})();".replace("__KNOWN__", function () { return JSON.stringify(known); });
+  var html = read("404.html").replace(/<!-- 404-redirect -->[\s\S]*?<!-- end-404-redirect -->\n?/g, "");
+  var block = "<!-- 404-redirect --><script>" + script + "</script><!-- end-404-redirect -->\n";
+  if (html.indexOf("<!-- end-security-meta -->\n") === -1) throw new Error("Missing security settings in 404.html.");
+  write("404.html", html.replace("<!-- end-security-meta -->\n", function (m) { return m + block; }));
+})();
+
 write("robots.txt", "User-agent: *\nAllow: /\n\nSitemap: " + SITE + "sitemap.xml\n");
 
 console.log("Group pages: " + builtGroups.join(", "));
