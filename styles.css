@@ -1734,3 +1734,15 @@ html.festive-xmas .festive-xmas-msg,html.festive-ny .festive-ny-msg{display:inli
 .hp-row-live .hp-line{flex-direction:column;align-items:flex-start;gap:4px}
 .hp-row-live .hp-name{line-height:1.25}
 .hp-row-live .hp-meta{margin-top:6px}
+
+/* Text links sized to their words, so they do not wrap inside a narrow inline-block */
+.trim-link{width:max-content;max-width:100%}
+.trust-foot .trim-link{white-space:nowrap}
+
+/* Segmented tabs: keep each label on one line when the row has room */
+@media (max-width:767px){
+  .tabs .tab{white-space:nowrap;padding-left:12px;padding-right:12px}
+}
+@media (max-width:359px){
+  .tabs .tab{padding-left:8px;padding-right:8px;font-size:.8125rem}
+}
