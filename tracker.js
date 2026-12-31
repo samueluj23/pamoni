@@ -404,7 +404,178 @@
     ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
     ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
   }
+  /* Separate Status template for sellers. Savings groups keep the plan-card template below. */
+  function sellerStatusPrice(g) {
+    if (g.statusPrice) {
+      var custom = String(g.statusPrice).trim();
+      return /^From\s/i.test(custom) ? custom : "From " + custom;
+    }
+    var list = g.plans || g.packages || g.services || [];
+    var min = 0;
+    list.forEach(function (p) {
+      var n = toNumber(p && (p.price || p.monthly));
+      if (n && (!min || n < min)) min = n;
+    });
+    return min ? "From " + naira(min) : "";
+  }
+  function sellerStatusHeadline(g) {
+    if (g.statusHeadline) return String(g.statusHeadline);
+    var names = (g.plans || g.packages || g.services || []).map(function (p) {
+      return String((p && (p.displayName || p.name)) || "").trim();
+    }).filter(Boolean).slice(0, 3);
+    names = names.map(function (n, i) {
+      return i && /^[A-Z][a-z]/.test(n) ? n.charAt(0).toLowerCase() + n.slice(1) : n;
+    });
+    if (names.length === 3) return names[0] + ", " + names[1] + " and " + names[2];
+    if (names.length === 2) return names[0] + " and " + names[1];
+    if (names.length === 1) return names[0];
+    return String(g.category || "Foodstuff");
+  }
+  function buildSellerStatusImage(g, slug) {
+    var W = 1080, H = 1350, M = 48;
+    var canvas = document.createElement("canvas");
+    canvas.width = W; canvas.height = H;
+    var ctx = canvas.getContext("2d");
+    var source = Array.isArray(g.statusPhotos) && g.statusPhotos.length ? g.statusPhotos : (g.photos || []);
+    var excluded = {};
+    (g.photos || []).forEach(function (p) { if (p && (p.flyer || p.excludeFromStatus || p.watermarked)) excluded[p.src] = true; });
+    var seen = {};
+    var photos = source.map(function (p) { return typeof p === "string" ? { src: p } : p; }).filter(function (p) {
+      if (!p || !p.src || p.flyer || p.excludeFromStatus || p.watermarked || excluded[p.src] || seen[p.src]) return false;
+      seen[p.src] = true; return true;
+    });
+    function url(src) { return /^(https?:|data:|\/)/.test(src) ? src : ROOT + src; }
+    var fontsReady = document.fonts && document.fonts.load ? Promise.all([
+      document.fonts.load("800 88px 'Plus Jakarta Sans'"),
+      document.fonts.load("700 48px 'Plus Jakarta Sans'"),
+      document.fonts.load("600 36px 'Inter'")
+    ]).catch(function () {}) : Promise.resolve();
+
+    return Promise.all([
+      fontsReady,
+      Promise.all(photos.slice(0, 4).map(function (p) {
+        return loadImage(url(p.src)).then(function (im) { return im ? { im: im, p: p } : null; });
+      })),
+      loadImage(basePath() + "assets/pamoni-pfp-1-together-p.svg")
+    ]).then(function (res) {
+      var imgs = res[1].filter(Boolean), logo = res[2];
+      ctx.fillStyle = "#FBF7EE"; ctx.fillRect(0, 0, W, H);
+      ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+
+      function fit(text, weight, size, min, family, max) {
+        while (size > min) {
+          ctx.font = weight + " " + size + "px " + family;
+          if (ctx.measureText(text).width <= max) break;
+          size -= 1;
+        }
+        ctx.font = weight + " " + size + "px " + family;
+        return size;
+      }
+      var J = "'Plus Jakarta Sans', sans-serif", I = "'Inter', sans-serif";
+      var headline = sellerStatusHeadline(g);
+      var hs = imgs.length ? 88 : 112, lines = [];
+      for (; hs >= 48; hs -= 2) {
+        ctx.font = "800 " + hs + "px " + J;
+        lines = wrapText(ctx, headline, W - M * 2);
+        if (lines.length <= (imgs.length ? 2 : 4) && lines.every(function (l) { return ctx.measureText(l).width <= W - M * 2; })) break;
+        if (hs === 48) break;
+      }
+      // Balance two headline lines so the second line is not a single short word.
+      if (lines.length === 2) {
+        var words = headline.split(/\s+/), best = Infinity;
+        for (var k = 1; k < words.length; k++) {
+          var a = words.slice(0, k).join(" "), b = words.slice(k).join(" ");
+          ctx.font = "800 " + hs + "px " + J;
+          var diff = Math.abs(ctx.measureText(a).width - ctx.measureText(b).width);
+          if (Math.max(ctx.measureText(a).width, ctx.measureText(b).width) <= W - M * 2 && diff < best) {
+            best = diff; lines = [a, b];
+          }
+        }
+      }
+      ctx.fillStyle = "#06241C"; ctx.font = "800 " + hs + "px " + J;
+      var lh = Math.round(hs * 1.06);
+      var hy = 42 + Math.round(hs * .78);
+      lines.forEach(function (line, i) { ctx.fillText(line, M, hy + i * lh); });
+
+      var footH = 164, footTop = H - footH;
+      var price = sellerStatusPrice(g);
+      // The price slot stays empty and shows no placeholder until a price exists.
+      var infoTop = footTop - 190;
+      var gridTop = hy + (lines.length - 1) * lh + 54;
+      var gridBottom = infoTop - 4;
+      var gridW = W - M * 2, gridH = gridBottom - gridTop, gap = 12;
+      var cw = (gridW - gap) / 2, ch = (gridH - gap) / 2;
+      var cells = [];
+      if (imgs.length >= 4) {
+        cells = [[M, gridTop, cw, ch], [M + cw + gap, gridTop, cw, ch],
+                 [M, gridTop + ch + gap, cw, ch], [M + cw + gap, gridTop + ch + gap, cw, ch]];
+      } else if (imgs.length === 3) {
+        cells = [[M, gridTop, cw, gridH], [M + cw + gap, gridTop, cw, ch], [M + cw + gap, gridTop + ch + gap, cw, ch]];
+      } else if (imgs.length === 2) {
+        cells = [[M, gridTop, cw, gridH], [M + cw + gap, gridTop, cw, gridH]];
+      } else if (imgs.length === 1) {
+        cells = [[M, gridTop, gridW, gridH]];
+      }
+      if (cells.length) {
+        ctx.save(); roundRect(ctx, M, gridTop, gridW, gridH, 24); ctx.clip();
+        cells.forEach(function (c, i) {
+          var im = imgs[i].im, p = imgs[i].p;
+          var x = c[0], y = c[1], w = c[2], h = c[3];
+          var r = Math.max(w / im.width, h / im.height);
+          var sw = w / r, sh = h / r;
+          var fx = typeof p.focusX === "number" ? p.focusX : .5;
+          var fy = typeof p.focusY === "number" ? p.focusY : .5;
+          ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+          ctx.drawImage(im, (im.width - sw) * fx, (im.height - sh) * fy, sw, sh, x, y, w, h);
+          ctx.restore();
+        });
+        ctx.restore();
+      }
+
+      var nameY = infoTop + 66;
+      ctx.fillStyle = "#06241C";
+      fit(g.name, 700, 52, 36, J, W - M * 2);
+      ctx.fillText(g.name, M, nameY);
+
+      var rowY = nameY + 62;
+      var place = String(g.state && g.state === g.city ? g.state : (g.city || g.state || g.location || ""));
+      ctx.fillStyle = "#3E4842";
+      fit(place, 600, 36, 28, I, 450);
+      ctx.fillText(place, M, rowY);
+      var tx = M + (place ? ctx.measureText(place).width + 24 : 0);
+
+      var tag = g.preview ? "" : String(g.tag || "");
+      if (tag) {
+        ctx.font = "700 29px " + J;
+        var tw = ctx.measureText(tag).width + 36;
+        ctx.fillStyle = "#F1EADB"; roundRect(ctx, tx, rowY - 34, tw, 47, 10); ctx.fill();
+        ctx.fillStyle = "#06241C"; ctx.fillText(tag, tx + 18, rowY);
+
+      }
+      if (price) {
+        ctx.fillStyle = "#14664A";
+        fit(price, 800, 42, 30, J, 330);
+        ctx.textAlign = "right"; ctx.fillText(price, W - M, rowY); ctx.textAlign = "left";
+      }
+
+      ctx.fillStyle = "#0B3B2E"; ctx.fillRect(0, footTop, W, footH);
+      var mark = 92, markY = footTop + (footH - mark) / 2;
+      if (logo) {
+        ctx.save(); roundRect(ctx, M, markY, mark, mark, 20); ctx.clip();
+        ctx.drawImage(logo, M, markY, mark, mark); ctx.restore();
+      }
+      var link = groupLink(slug).replace(/^https?:\/\//, "").replace(/\/+$/, "");
+      var linkX = logo ? M + mark + 28 : M;
+      fit(link, 800, 60, 34, J, W - M - linkX);
+      ctx.fillStyle = "#F8CF63"; ctx.textBaseline = "middle";
+      ctx.fillText(link, linkX, footTop + footH / 2 + 2);
+      ctx.textBaseline = "alphabetic";
+      return canvas;
+    });
+  }
+
   function buildStatusImage(g, slug) {
+    if (g.isSeller) return buildSellerStatusImage(g, slug);
     var W = 1080, H = 1350;
     var canvas = document.createElement("canvas");
     canvas.width = W; canvas.height = H;

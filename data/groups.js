@@ -52,6 +52,11 @@
       // { text: "Short review in the member's words", name: "First name", package: "Basic", month: "Dec 2026", stars: 5, reply: "Optional reply from the Organizer" }
     ],
 
+    // Optional Status picture settings for sellers:
+    //   statusHeadline: short headline saying what the seller sells (otherwise built from the first product names).
+    //   statusPhotos: four real product photos, each { src, focusX, focusY } (focus from 0 to 1). Otherwise the first four photos.
+    //   statusPrice: starting price such as "₦5,000". Otherwise uses the lowest listed product price. Hidden when there is none.
+
     // Optional, for sellers: sellsTo ("Individuals", "Groups" or "Both"), market ("Mile 12"),
     // priceSource (true if this seller sends prices for the city price page), nextShareDate ("2027-01-06").
     // sellsTo shows a small line on the directory card. Leave any of them out when unknown.
@@ -399,6 +404,14 @@ window.LIVE_GROUPS = [
   {
     name: "Victory Foodstuff Ventures",
     slug: "victory",
+    statusHeadline: "Stockfish, prawns, pepper and egusi",
+    statusPrice: "",
+    statusPhotos: [
+      { src: "assets/groups/victory-stockfish-heads-tied.jpg", focusX: .5, focusY: .2 },
+      { src: "assets/groups/victory-dried-prawns.jpg", focusX: .5, focusY: .48 },
+      { src: "assets/groups/victory-ground-pepper.jpg", focusX: .5, focusY: .48 },
+      { src: "assets/groups/victory-egusi.jpg", focusX: .5, focusY: .48 }
+    ],
     verified: false,
     ogDescription: "Victory Foodstuff Ventures is a foodstuff seller in Lagos with nationwide delivery. Stockfish heads, dried fish, periwinkle, dried prawns, crayfish, pepper, egusi and ogbono.",
     tag: "Founding Seller",
