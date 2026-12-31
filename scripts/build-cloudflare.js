@@ -79,15 +79,6 @@ for (const f of walk(OUT)) {
   fs.writeFileSync(p,h);
   const m = /<meta http-equiv="Content-Security-Policy" content="([^"]*)">/.exec(h);
   if (!m) throw new Error("Missing CSP: " + f);
-  const csp = m[1] + "; frame-ancestors 'none'";
-  const routes = f === "index.html" ? ["/","/index.html"] : f === "404.html" ? ["/404.html"] :
-    ["/" + f.slice(0,-10), "/" + f.slice(0,-11), "/" + f];
-  const isPreview = /class="[^"]*preview-group-mode/.test(h);
-  for (const route of routes) {
-    headerLines.push(route, "  Content-Security-Policy: " + csp);
-    if (isPreview) headerLines.push("  X-Robots-Tag: noindex, nofollow", "  Cache-Control: private, no-store");
-    headerLines.push("");
-  }
 }
 function siteNeedsForms(html) { return /(?:app|prices-view)\.js\?/.test(html); }
 
@@ -101,13 +92,16 @@ fs.copyFileSync(path.join(ROOT,"cloudflare","worker.js"),path.join(OUT,"..","wor
 const app = fs.readFileSync(path.join(ROOT,"app.js"),"utf8");
 const key = /var WEB3FORMS_KEY = "([^"]+)";/.exec(app);
 if (!key) throw new Error("Missing public Web3Forms key");
+const staticFiles = walk(OUT).filter(f => !f.endsWith(".html") && !["_headers", "_redirects"].includes(f));
+const workerRoutes = ["/*", ...new Set(staticFiles.map(f => f.startsWith("assets/") ? "!/assets/*" : "!/" + f))];
+if (workerRoutes.length > 100) throw new Error("Too many Worker routing rules.");
 const wrangler = {
   name: cfg.workerName || "pamoni",
   main: "./worker.js",
   compatibility_date: "2026-12-18",
   workers_dev: true,
   preview_urls: false,
-  assets: { directory: "./dist", binding: "ASSETS", html_handling: "auto-trailing-slash", not_found_handling: "404-page", run_worker_first: ["/api/*"] },
+  assets: { directory: "./dist", binding: "ASSETS", html_handling: "auto-trailing-slash", not_found_handling: "404-page", run_worker_first: workerRoutes },
   vars: {
     WEB3FORMS_KEY: key[1],
     ALLOWED_HOSTS: ["usepamoni.com","www.usepamoni.com",cfg.stagingHost].filter(Boolean).join(",")

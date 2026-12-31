@@ -107,22 +107,38 @@ export default {
     } else if (url.pathname.startsWith("/api/")) {
       response = json(404, false, "Not found.");
     } else {
-      const asset = await env.ASSETS.fetch(request);
+      if (request.method !== "GET" && request.method !== "HEAD") {
+        response = json(405, false, "Method not allowed.");
+        response.headers.set("Allow", "GET, HEAD");
+        return secure(response, url);
+      }
+      const assetHeaders = new Headers(request.headers);
+      assetHeaders.delete("If-None-Match");
+      assetHeaders.delete("If-Modified-Since");
+      assetHeaders.delete("Range");
+      const assetRequest = new Request(request.url, {
+        method: "GET",
+        headers: assetHeaders,
+        redirect: "manual"
+      });
+      const asset = await env.ASSETS.fetch(assetRequest);
       response = new Response(asset.body, asset);
       const type = response.headers.get("Content-Type") || "";
       let isPreview = false;
-      if (type.includes("text/html") && request.method !== "HEAD" && asset.status !== 304) {
+      if (type.includes("text/html") && asset.status !== 304) {
         const html = await asset.text();
         isPreview = /<body[^>]*class="[^"]*preview-group-mode/.test(html);
         const match = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]*)">/);
         if (match) response.headers.set("Content-Security-Policy", match[1] + "; frame-ancestors 'none'");
-        response = new Response(html, response);
+        response = new Response(request.method === "HEAD" ? null : html, response);
+      } else if (request.method === "HEAD") {
+        response = new Response(null, response);
       }
       if (isPreview) {
         response.headers.set("X-Robots-Tag", "noindex, nofollow");
         response.headers.set("Cache-Control", "private, no-store");
       }
     }
-    return secure(response, url);
+    return secure(response, new URL(request.url));
   }
 };
