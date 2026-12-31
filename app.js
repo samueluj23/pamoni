@@ -3,8 +3,14 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
 (function () {
   "use strict";
 
-  /* Analytics: safe no-op if Google Analytics is blocked or not loaded */
-  function track(name, params) { if (typeof window.gtag === "function") { window.gtag("event", name, params || {}); } }
+  /* Analytics: forward only the event and listing slug to the cookieless counter. */
+  function track(name, params) {
+    try {
+      if (typeof window.PamoniCount !== "function" || !params) return;
+      if (name === "whatsapp_click") window.PamoniCount("wa-tap", params.group_slug);
+      else if (name === "group_share") window.PamoniCount("share", params.group_slug);
+    } catch (err) {}
+  }
   function trackViewMode() { return document.body.classList.contains("single-group-mode") ? "direct" : "directory"; }
   function trackGroup(g) { return { group_slug: g && !g.example ? groupSlug(g) : "", group_name: g && g.name ? String(g.name) : "" }; }
   function trackSelectedPlan(card, g) {
@@ -315,7 +321,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
   function groupPath(g) { return groupSlug(g).split("/").map(encodeURIComponent).join("/"); }
   function groupUrl(g) {
     var slug = groupPath(g);
-    /* ?from=share lets GA4 tell shared links apart from outreach links */
+    /* ?from=share marks links shared from Pamoni */
     if (location.protocol !== "file:" && location.origin && location.origin !== "null") return location.origin + siteBasePath() + slug + "/?from=share";
     return "https://usepamoni.com/" + slug + "/?from=share";
   }

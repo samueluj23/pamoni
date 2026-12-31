@@ -7,7 +7,22 @@
   var holder = document.getElementById("single-group-card");
   if (!holder) return;
 
-  function track(name, params) { if (typeof window.gtag === "function") window.gtag("event", name, params || {}); }
+  function track(name, params) {
+    try {
+      if (typeof window.PamoniCount !== "function" || !params) return;
+      if (name === "status_share_open") window.PamoniCount("status-open", params.group_slug);
+      else if (name === "status_share_image") window.PamoniCount("status-picture", params.group_slug);
+      else if (name === "status_share_text") window.PamoniCount("status-copy", params.group_slug);
+    } catch (err) {}
+  }
+  document.addEventListener("click", function (e) {
+    try {
+      var dl = e.target && e.target.closest ? e.target.closest("#pt-status-download") : null;
+      if (dl && e.isTrusted && typeof window.PamoniCount === "function") {
+        window.PamoniCount("status-picture", (document.body.getAttribute("data-page-group") || "").trim().toLowerCase());
+      }
+    } catch (err) {}
+  });
   function esc(v) {
     return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -890,7 +905,7 @@
         var open = panel.hidden;
         panel.hidden = !open;
         el.setAttribute("aria-expanded", open ? "true" : "false");
-        track("status_share_open", { group_slug: slug });
+        if (open) track("status_share_open", { group_slug: slug });
         if (open && !state.statusBlob) {
           buildStatusImage(g, slug).then(function (canvas) {
             return canvasBlob(canvas).then(function (blob) {

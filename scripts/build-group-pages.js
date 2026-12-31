@@ -120,7 +120,7 @@ function cspHash(s) {
 }
 var analyticsSource = fs.readFileSync(path.join(ROOT, "analytics.js"), "utf8");
 var analyticsStyleHashes = [];
-[/st\.textContent = ("(?:[^"\\]|\\.)*");/, /var CONSENT_CSS = ("(?:[^"\\]|\\.)*");/].forEach(function (re) {
+[/st\.textContent = ("(?:[^"\\]|\\.)*");/].forEach(function (re) {
   var m = re.exec(analyticsSource);
   if (!m) throw new Error("Could not read analytics styles for the security policy.");
   analyticsStyleHashes.push(cspHash(JSON.parse(m[1])));
@@ -150,11 +150,11 @@ function secureHTML(html) {
   });
   var csp = [
     "default-src 'self'",
-    ("script-src 'self' " + scripts.join(" ") + " https://www.googletagmanager.com").replace(/  +/g, " "),
+    ("script-src 'self' " + scripts.join(" ")).trim().replace(/  +/g, " "),
     "style-src 'self' " + styles.join(" "),
-    "img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com",
+    "img-src 'self' data: blob: https://samuelj.goatcounter.com",
     "font-src 'self'",
-    "connect-src 'self' https://api.web3forms.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
+    "connect-src 'self' https://api.web3forms.com https://samuelj.goatcounter.com",
     "frame-src 'none'",
     "object-src 'none'",
     "base-uri 'self'",
@@ -166,6 +166,9 @@ function secureHTML(html) {
 }
 
 function write(file, text) {
+  if (/\.html$/.test(file)) text = text.replace(/((?:^|[\/"\x27])(analytics|app|tracker)\.js)\?v=[0-9a-z]+/g, function (all, prefix, name) {
+    return prefix + "?v=" + crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, name + ".js"))).digest("hex").slice(0, 12);
+  });
   if (/\.html$/.test(file)) text = secureHTML(addNoScriptContacts(protectContacts(text)));
   var full = path.join(ROOT, file);
   fs.mkdirSync(path.dirname(full), { recursive: true });
@@ -706,7 +709,7 @@ function priceShell(opts) {
     "<!DOCTYPE html>", '<html lang="en">', "<head>",
     '<meta charset="utf-8">',
     "<!-- Built by scripts/build-group-pages.js. Edit data/prices.js, then rebuild. -->",
-    "<!-- Google Analytics 4 (Pamoni), loaded by analytics.js unless this browser is excluded -->",
+    "<!-- Cookieless GoatCounter analytics, loaded by analytics.js -->",
     '<script src="' + root + 'analytics.js?v=' + v + '" defer><\/script>',
     '<script src="' + root + 'contact-email.js?v=' + v + '" defer><\/script>',
     '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',

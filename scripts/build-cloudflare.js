@@ -66,6 +66,12 @@ for (const f of walk(OUT)) {
       (h.includes("styles.css") ? "" : '<link rel="stylesheet" href="/styles.css?v=20261231cf4">\n') + "</head>");
   }
   h = h.replace(/(<meta http-equiv="Content-Security-Policy" content=")([^"]*)(")/, function (all,a,csp,b) {
+    // Allow only the chosen analytics host for visit and tap counts.
+    csp = csp.split(";").map(function (part) {
+      var cleaned = part.trim().split(/\s+/).filter(function (v) { return !/google-analytics\.com|googletagmanager\.com|analytics\.google\.com/.test(v); }).join(" ");
+      if (/^(connect-src|img-src)(?: |$)/.test(cleaned) && cleaned.split(" ").indexOf("https://samuelj.goatcounter.com") === -1) cleaned += " https://samuelj.goatcounter.com";
+      return cleaned;
+    }).join("; ");
     csp = csp.replace("script-src ", "script-src https://challenges.cloudflare.com ")
       .replace("frame-src 'none'", "frame-src https://challenges.cloudflare.com")
       .replace("connect-src 'self'", "connect-src 'self' https://challenges.cloudflare.com")

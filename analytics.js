@@ -1,23 +1,10 @@
-/* Pamoni analytics loader: keeps the owner's own visits and automated tests out of GA4,
-   and turns short ?from= tags on outreach links into proper campaign attribution.
-   Loaded synchronously at the top of every page, before anything else. */
+/* Pamoni analytics: cookieless GoatCounter counts. The owner's own visits and automated tests are excluded. */
 (function () {
   "use strict";
-  var MID = "G-4ZNG1S0WMS";
   var OWNER_TOKEN = "UNr5fdyg1Ldc";
   var KEY = "pamoni_owner";
   var COOKIE_DAYS = 400;
 
-  /* ?from=<tag> on outreach links. Each becomes utm_source, utm_medium and utm_campaign. */
-  var FROM_TAGS = {
-    wa: ["whatsapp", "outreach"],
-    fb: ["facebook", "dm"],
-    ig: ["instagram", "social"],
-    x: ["x", "social"],
-    status: ["whatsapp", "status"],
-    tt: ["tiktok", "social"],
-    share: ["pamoni", "share"]
-  };
 
   /* Link preview crawlers and automation. Most crawlers never run JavaScript anyway. */
   var BOT_UA = /facebookexternalhit|facebot|meta-external|telegrambot|twitterbot|slackbot|discordbot|linkedinbot|skypeuripreview|embedly|pinterest|redditbot|googlebot|bingbot|applebot|bot\b|crawler|spider|headlesschrome|phantomjs|puppeteer|playwright|lighthouse|chrome-lighthouse|pagespeed/i;
@@ -99,109 +86,171 @@
     setOwner(true);
   }
 
-  /* 2. Source tag: ?from=wa becomes utm_source, utm_medium and utm_campaign before GA reads the URL. */
-  var tagged = false;
+  /* Remove old outreach tags from the address bar. */
   if (q && q.has("from")) {
-    var tag = String(q.get("from") || "").trim().toLowerCase();
-    var map = Object.prototype.hasOwnProperty.call(FROM_TAGS, tag) ? FROM_TAGS[tag] : null;
     q.delete("from");
-    if (map && !q.has("utm_source")) {
-      q.set("utm_source", map[0]);
-      q.set("utm_medium", map[1]);
-      q.set("utm_campaign", "outreach");
-      tagged = true;
-    }
-    /* Write the change to the address bar now, so GA reads the utm values (or, for an unknown tag, a clean URL). */
+    ["utm_source","utm_medium","utm_campaign"].forEach(function (k) { q.delete(k); });
     cleanUrl(q);
   }
 
+  /* Remove cookies left by the previous Google Analytics setup. */
+  try {
+    document.cookie.split(";").forEach(function (c) {
+      var name = c.split("=")[0].trim();
+      if (name !== "_ga" && name.indexOf("_ga_") !== 0) return;
+      var expired = name + "=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax";
+      document.cookie = expired;
+      document.cookie = expired + "; domain=" + location.hostname;
+      document.cookie = expired + "; domain=.usepamoni.com";
+    });
+    lsSet("pamoni_consent", null);
+  } catch (e) {}
+
   var skip = isOwner() || isAutomated();
   window.PAMONI_ANALYTICS_OFF = skip;
+  if (ownerNotice) toast(ownerNotice);
 
-  /* 3. Analytics consent (NDPA 2023): GA4 loads only after the visitor taps Accept.
-     The owner opt-out (?me) and automated visits never load GA and never see the bar. */
-  var CONSENT_KEY = "pamoni_consent";
-  var consent = lsGet(CONSENT_KEY);
-  window.PAMONI_CONSENT = consent || "";
+  /* To move Pamoni to its own GoatCounter site, change this code and the CSP host in both build scripts. */
+  var SITE = "samuelj";
+  var HOST = "https://" + SITE + ".goatcounter.com";
+  var VERSION = "20261231gc1";
+  var current = document.currentScript || document.querySelector('script[src*="analytics.js"]');
+  var base = new URL("./", current && current.src ? current.src : location.href);
+  var queue = [];
+  var ready = false;
+  var started = false;
+  var viewed = false;
 
-  function loadGA() {
-    if (skip || window.PAMONI_GA_LOADED) return;
-    window.PAMONI_GA_LOADED = true;
-    window.dataLayer = window.dataLayer || [];
-    window.gtag = function () { dataLayer.push(arguments); };
+  function validSlug(s) {
+    return typeof s === "string" && /^[a-z][a-z0-9-]{0,79}$/.test(s) && !/[0-9]{7,}/.test(s);
+  }
+  function privateSignal() {
+    try {
+      var dnt = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      return dnt === "1" || dnt === "yes" || navigator.globalPrivacyControl === true || lsGet("skipgc") === "t";
+    } catch (e) { return true; }
+  }
+  function blocked() {
+    if (skip || privateSignal()) return true;
+    if (location.hostname !== "usepamoni.com" && location.hostname !== "www.usepamoni.com") return true;
+    var b = document.body;
+    if (/^\/(p|tracker-demo)(\/|$)/.test(location.pathname)) return true;
+    if (b && b.classList.contains("preview-group-mode")) return true;
+    try { if (window.top !== window) return true; } catch (e) { return true; }
+    return false;
+  }
+
+  function send(item) {
+    try {
+      if (blocked() || !ready) return;
+      var gc = window.goatcounter;
+      if (!gc || typeof gc.count !== "function" || gc.filter()) return;
+      gc.count({ path: item.path, title: item.title, event: item.event });
+    } catch (e) { /* Counting must never stop a button from working. */ }
+  }
+  function record(item) {
+    if (!started || blocked()) return;
+    if (!ready) { if (queue.length < 30) queue.push(item); return; }
+    send(item);
+  }
+
+  var LABELS = {
+    "wa-tap": "WhatsApp tap",
+    "share": "Share",
+    "status-open": "Status picture opened",
+    "status-picture": "Status picture shared or saved",
+    "status-copy": "Status text copied"
+  };
+  window.PamoniCount = function (event, slug) {
+    try {
+      if (!Object.prototype.hasOwnProperty.call(LABELS, event) || !validSlug(slug)) return;
+      var live = window.LIVE_GROUPS;
+      if (!Array.isArray(live)) return;
+      var known = live.some(function (g) {
+        if (!g || g.preview || g.example) return false;
+        var own = String(g.slug || g.name || "").trim().toLowerCase();
+        if (!g.slug) own = own.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+        return own === slug;
+      });
+      if (!known) return;
+      record({ path: event + "/" + slug, title: "Pamoni " + LABELS[event] + ": " + slug, event: true });
+    } catch (e) {}
+  };
+
+  function pagePath() {
+    var b = document.body;
+    if (document.title === "Page not found, Pamoni") return "/404";
+    var slug = b ? (b.getAttribute("data-page-group") || "").trim().toLowerCase() : "";
+    if (validSlug(slug)) return "/" + slug;
+    var p = location.pathname.replace(/\/index\.html$/, "/").replace(/\/+$/, "");
+    if (!p) return "/";
+    if (/^\/(find|privacy|terms|verify|prices)$/.test(p)) return p;
+    if (/^\/prices\/(lagos|abuja|port-harcourt|benin-city|calabar|uyo)$/.test(p)) return p;
+    return "/404";
+  }
+
+  function legacyRedirect() {
+    if (!document.body || document.body.hasAttribute("data-page-group") || !document.getElementById("single-group")) return false;
+    var slug = "";
+    try { slug = (new URLSearchParams(location.search).get("group") || "").trim().toLowerCase(); } catch (e) {}
+    if (!slug) return false;
+    return (window.LIVE_GROUPS || []).concat(window.PREVIEW_GROUPS || []).some(function (g) {
+      return g && String(g.slug || "").trim().toLowerCase() === slug;
+    });
+  }
+
+  function view() {
+    if (viewed || blocked()) return;
+    if (document.visibilityState === "prerender") {
+      document.addEventListener("visibilitychange", view, { once: true });
+      return;
+    }
+    viewed = true;
+    var p = pagePath();
+    record({ path: "/pamoni" + p, title: p === "/" ? "Pamoni home" : "Pamoni " + p, event: false });
+  }
+
+  function begin() {
+    if (started || blocked() || legacyRedirect()) return;
+    started = true;
+    window.goatcounter = { no_onload: true, no_events: true };
     var s = document.createElement("script");
     s.async = true;
-    s.src = "https://www.googletagmanager.com/gtag/js?id=" + MID;
-    (document.head || document.documentElement).appendChild(s);
-    window.gtag("js", new Date());
-    window.gtag("config", MID);
-    if (tagged) setTimeout(stripTags, 1500);
-  }
-  function stripTags() {
-    var p = params();
-    if (!p) return;
-    p.delete("utm_source"); p.delete("utm_medium"); p.delete("utm_campaign");
-    cleanUrl(p);
-  }
-
-  function privacyHref() {
-    var a = document.querySelector('script[src*="analytics.js"]');
-    var src = a ? a.getAttribute("src") : "analytics.js";
-    return src.replace(/analytics\.js.*$/, "") + "privacy/";
-  }
-
-  var CONSENT_CSS = ".consent-bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom, 0px) + var(--wa-bar-h, 0px));z-index:70;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;max-width:560px;margin:0 auto;padding:8px 10px 8px 14px;border:1px solid rgba(11,59,46,.16);border-radius:14px;background:#FBF7EE;color:#1B211E;box-shadow:0 8px 28px -10px rgba(11,59,46,.35);font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}\n.consent-bar *,.consent-bar *::before,.consent-bar *::after{box-sizing:border-box}\n.consent-bar .consent-text{flex:1 1 170px;margin:0;font-size:.875rem;line-height:1.4;color:#1B211E}\n.consent-text a{display:inline-flex;align-items:center;min-height:32px;margin:-6px 0;padding:0 2px;color:#0B3B2E;font-weight:700;text-decoration:underline;text-underline-offset:3px}\n.consent-text a:focus-visible{outline:3px solid #14664A;outline-offset:2px;border-radius:4px}\n.consent-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none;margin-left:auto}\n.consent-btn{min-height:44px;min-width:80px;padding:0 14px;border-radius:10px;border:1.5px solid #0B3B2E;background:#FFFFFF;color:#0B3B2E;font-family:'Plus Jakarta Sans','Inter',system-ui,sans-serif;font-weight:700;font-size:.9375rem;line-height:1;cursor:pointer}\n.consent-btn:hover{background:#F1EADB}\n.consent-btn:focus-visible{outline:3px solid #14664A;outline-offset:2px}\nbody.has-consent{padding-bottom:calc(var(--consent-h, 0px) + 24px)}\nbody.has-consent.wa-bar-on{padding-bottom:calc(var(--consent-h, 0px) + var(--wa-bar-h, 76px) + 24px)}\nbody.wa-bar-on{--wa-bar-h:calc(76px + env(safe-area-inset-bottom, 0px))}\n@media (min-width:768px){body.wa-bar-on{--wa-bar-h:0px}}\nbody.has-consent .pt-toast,body.has-consent .toast{bottom:calc(var(--consent-h, 0px) + 24px + var(--wa-bar-h, 0px))}";
-  function consentStyles() {
-    if (document.getElementById("pamoni-consent-style")) return;
-    if (document.querySelector('link[href*="styles.css"]')) return;
-    var st = document.createElement("style");
-    st.id = "pamoni-consent-style";
-    st.textContent = CONSENT_CSS;
-    (document.head || document.documentElement).appendChild(st);
+    s.src = new URL("assets/goatcounter-count.js?v=" + VERSION, base).href;
+    s.setAttribute("data-goatcounter", HOST + "/count");
+    s.onload = function () {
+      try {
+        /* Send only the page or event and its label. Never send query strings, referrers or contact links. */
+        window.goatcounter.get_data = function (vars) {
+          var data = { p: vars.path, t: vars.title, e: !!vars.event };
+          if (vars.event) data.ns = true;
+          return data;
+        };
+        ready = true;
+        var pending = queue;
+        queue = [];
+        pending.forEach(send);
+      } catch (e) { queue = []; }
+    };
+    s.onerror = function () { queue = []; };
+    document.head.appendChild(s);
+    view();
   }
 
-  function consentBar() {
-    if (document.getElementById("pamoni-consent")) return;
-    consentStyles();
-    var bar = document.createElement("div");
-    bar.id = "pamoni-consent";
-    bar.className = "consent-bar";
-    bar.setAttribute("role", "region");
-    bar.setAttribute("aria-label", "Analytics cookies");
-    bar.innerHTML = '<p class="consent-text">We use cookies to count visits and improve Pamoni. <a href="' + privacyHref() + '">Privacy</a></p>' +
-      '<div class="consent-actions"><button type="button" class="consent-btn" data-consent="declined">Decline</button><button type="button" class="consent-btn" data-consent="accepted">Accept</button></div>';
-    function place() {
-      document.body.appendChild(bar);
-      syncOffset();
-    }
-    function syncOffset() {
-      var h = bar.offsetHeight || 0;
-      document.documentElement.style.setProperty("--consent-h", h ? h + "px" : "0px");
-      document.body.classList.toggle("has-consent", h > 0);
-    }
-    bar.addEventListener("click", function (e) {
-      var b = e.target.closest ? e.target.closest("[data-consent]") : null;
-      if (!b) return;
-      var v = b.getAttribute("data-consent");
-      lsSet(CONSENT_KEY, v);
-      window.PAMONI_CONSENT = v;
-      bar.parentNode.removeChild(bar);
-      document.body.classList.remove("has-consent");
-      document.documentElement.style.setProperty("--consent-h", "0px");
-      if (v === "accepted") loadGA();
-      else if (tagged) stripTags();
-    });
-    window.addEventListener("resize", syncOffset);
-    if (document.body) place(); else document.addEventListener("DOMContentLoaded", place);
-  }
+  /* The static listing link works before app.js replaces it. Read no contact details here. */
+  document.addEventListener("click", function (e) {
+    try {
+      var a = e.target && e.target.closest ? e.target.closest("a.cta-btn[data-contact], a.cta-btn[href*='#pamoni-wa=']") : null;
+      if (!a || a.hasAttribute("data-wa") || a.hasAttribute("data-wa-bar")) return;
+      if (a.closest(".listing, .dir-card, form")) return;
+      window.PamoniCount("wa-tap", (document.body.getAttribute("data-page-group") || "").trim().toLowerCase());
+    } catch (err) {}
+  }, true);
 
-  if (!skip) {
-    if (consent === "accepted") loadGA();
-    else if (consent === "declined") { if (tagged) stripTags(); }
-    else consentBar();
-  } else if (tagged) {
-    stripTags();
-  }
-
-  if (ownerNotice) toast(ownerNotice);
+  if (document.readyState !== "complete") {
+    var done = false;
+    var run = function () { if (!done) { done = true; begin(); } };
+    document.addEventListener("DOMContentLoaded", run, { once: true });
+    window.addEventListener("load", run, { once: true });
+  } else begin();
 })();
