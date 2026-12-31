@@ -299,7 +299,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     if (!photos.length) return "";
     return '<div class="photos' + (g.heroPhoto ? ' photos-hero' : '') + '"><div class="block-title">' + esc(wordsFor(g).photosTitle) + '</div><div class="photo-strip">' +
       photos.map(function (p, i) {
-        return '<button class="photo-thumb" type="button" data-card="' + id + '" data-photo="' + i + '" aria-label="View photo ' + (i + 1) + ' of ' + photos.length + (p.caption ? ": " + esc(p.caption) : "") + '">' +
+        return '<button class="photo-thumb' + (p.flyer && photos.some(function (x) { return !x.flyer; }) ? ' photo-thumb-flyer' : '') + '" type="button" data-card="' + id + '" data-photo="' + i + '" aria-label="View photo ' + (i + 1) + ' of ' + photos.length + (p.caption ? ": " + esc(p.caption) : "") + '">' +
           '<img src="' + esc(stripSrc(p.src)) + '" alt="' + esc(p.alt || p.caption || g.name + " past delivery") + '" width="160" height="100"' + (i === 0 && PAGE_GROUP ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async"></button>';
       }).join("") + '</div></div>';
   }
@@ -572,8 +572,10 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     var check = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
     panel.innerHTML = '<div class="contents-panel">' +
       '<p class="contents-title">' + esc((plan.displayName || plan.priceOnly) ? "What's in this package" : "What's in " + plan.name) + (g.example ? ' <span class="contents-flag">Example items</span>' : '') + '</p>' +
-      '<ul class="contents-list">' + plan.items.map(function (it) { return '<li>' + check + '<span>' + esc(it) + '</span></li>'; }).join("") + '</ul>' +
-      '<div class="contents-foot"><button class="contents-hide" type="button" data-hide-items>Hide items<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg></button></div>' +
+      '<ul class="contents-list' + (g.compactPackageItems ? ' contents-list-compact' : '') + '" id="' + esc(panel.id) + '-list">' + plan.items.map(function (it, n) { return '<li' + (g.compactPackageItems && n >= 4 ? ' hidden' : '') + '>' + check + '<span>' + esc(it) + '</span></li>'; }).join("") + '</ul>' +
+      '<div class="contents-foot' + (g.compactPackageItems ? ' contents-foot-compact' : '') + '">' +
+      (g.compactPackageItems && plan.items.length > 4 ? '<button class="contents-hide" type="button" data-all-items="' + plan.items.length + '" aria-expanded="false" aria-controls="' + esc(panel.id) + '-list">See all ' + plan.items.length + ' items</button>' : '') +
+      '<button class="contents-hide" type="button" data-hide-items>Hide items<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg></button></div>' +
       '</div>';
     panel.hidden = false;
     item.classList.add("is-open");
@@ -2511,6 +2513,17 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     } else {
       copyLink();
     }
+  });
+
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-all-items]");
+    if (!btn) return;
+    var panel = btn.closest(".contents-panel");
+    if (!panel) return;
+    var open = btn.getAttribute("aria-expanded") !== "true";
+    panel.querySelectorAll(".contents-list > li").forEach(function (li, n) { li.hidden = !open && n >= 4; });
+    btn.setAttribute("aria-expanded", String(open));
+    btn.textContent = open ? "Show fewer items" : "See all " + btn.getAttribute("data-all-items") + " items";
   });
 
   /* Package selector */

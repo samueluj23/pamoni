@@ -2118,3 +2118,16 @@ a.hp-row{text-decoration:none;color:inherit}
  .pl-row>.pl-side .pl-price{white-space:normal;max-width:100%}
  .pl-row>.pl-side .pl-tag{margin-left:auto}
 }
+
+/* Compact package contents and a flyer alongside other gallery photos */
+.contents-list-compact{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
+.contents-list-compact li[hidden]{display:none}
+.contents-list-compact li{overflow-wrap:anywhere}
+.contents-foot-compact{justify-content:space-between;align-items:center;gap:8px}
+.contents-foot-compact .contents-hide{position:relative;padding:4px 0}
+.contents-foot-compact .contents-hide::before{content:"";position:absolute;inset:-6px -4px}
+.contents-foot-compact .contents-hide:focus-visible{outline:3px solid var(--leaf);outline-offset:3px}
+.listing-detail .photo-thumb-flyer{background:#fff}
+.listing-detail .photo-thumb-flyer img{object-fit:contain}
+@media (max-width:359px){.contents-list-compact{grid-template-columns:1fr}}
+@media (min-width:768px){.contents-list-compact{grid-template-columns:repeat(4,minmax(0,1fr))}}

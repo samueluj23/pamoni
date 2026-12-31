@@ -930,22 +930,90 @@ window.LIVE_GROUPS = [
       {
         "name": "Silver",
         "monthly": "₦270",
-        "total": "or ₦8,370 monthly"
+        "total": "or ₦8,370 monthly",
+        "weekly": "₦1,890",
+        "items": [
+          "25kg of rice",
+          "3 litres of groundnut oil",
+          "2 litres of red oil",
+          "Half carton of spaghetti",
+          "1 carton of sachet tomato paste",
+          "1kg of salt",
+          "1 carton of Indomitable noodles",
+          "5 Viva tablet soaps",
+          "1 pack of Maggi"
+        ]
       },
       {
         "name": "Silver Pro",
         "monthly": "₦750",
-        "total": "or ₦23,250 monthly"
+        "total": "or ₦23,250 monthly",
+        "weekly": "₦5,250",
+        "items": [
+          "1 bag of rice",
+          "5 litres of groundnut oil",
+          "3 litres of red oil",
+          "Half carton of round-tin tomatoes",
+          "Milk 800g",
+          "Milo 800g",
+          "1 paint bucket of crayfish",
+          "2 paint buckets of beans",
+          "3 paint buckets of garri",
+          "1 pack of salt",
+          "1 pack of sugar",
+          "1 carton of noodles",
+          "1 carton of spaghetti",
+          "1 pack of mineral",
+          "5 Viva tablet soaps",
+          "1 pack of Maggi"
+        ]
       },
       {
         "name": "Gold",
         "monthly": "₦880",
-        "total": "or ₦27,280 monthly"
+        "total": "or ₦27,280 monthly",
+        "weekly": "₦6,160",
+        "items": [
+          "2 bags of rice",
+          "5 litres of groundnut oil",
+          "3 litres of red oil",
+          "1 basin of garri",
+          "3 paint buckets of beans",
+          "1 paint bucket of crayfish",
+          "1 pack of mineral",
+          "2 packs of Maggi",
+          "2 packs of salt",
+          "1 carton of spaghetti",
+          "1 carton of tomatoes",
+          "5 Viva tablet soaps",
+          "5 heads of stockfish"
+        ]
       },
       {
         "name": "Platinum",
         "monthly": "₦1,000",
-        "total": "or ₦31,000 monthly"
+        "total": "or ₦31,000 monthly",
+        "weekly": "₦7,000",
+        "items": [
+          "2 bags of rice",
+          "5 litres of groundnut oil",
+          "5 litres of red oil",
+          "1 basin of garri",
+          "5 tubers of yam",
+          "1 crate of malt",
+          "1 carton of spaghetti",
+          "Milk 800g",
+          "Milo 800g",
+          "10 Viva tablet soaps",
+          "2 big salt",
+          "2 packs of Maggi",
+          "1 paint bucket of crayfish",
+          "3 paint buckets of beans",
+          "1 pack of detergent",
+          "1 carton of tomatoes",
+          "8 heads of stockfish",
+          "1 carton of noodles"
+        ]
       }
     ],
     "howItWorksTitle": "How it works",
@@ -959,7 +1027,125 @@ window.LIVE_GROUPS = [
     "whatsappText": "Hi Chilee Foods N More, I found your group on Pamoni and would like to join.",
     "reviews": [],
     "verified": false,
-    "updatedAt": "2026-12-31T17:16:16+01:00"
+    "updatedAt": "2026-12-31T17:43:17+01:00",
+    "compactPackageItems": true,
+    "photosTitle": "Our foodstuff",
+    "photos": [
+      {
+        "src": "assets/groups/chilee-storeroom.jpg",
+        "alt": "Storeroom filled with stacked bags of rice",
+        "caption": "Rice bags in our storeroom",
+        "statusCrop": [
+          0,
+          0.11,
+          1,
+          1.0116
+        ]
+      },
+      {
+        "src": "assets/groups/chilee-packed-packages.jpg",
+        "alt": "Packed food packages with rice bags, bowls, noodles and tomato paste",
+        "caption": "Packed food packages",
+        "statusCrop": [
+          0.0523,
+          0,
+          0.9477,
+          1
+        ]
+      },
+      {
+        "src": "assets/groups/chilee-car-boot.jpg",
+        "alt": "Car boot loaded with Milo, cooking oil, noodles and food cartons",
+        "caption": "Food packages ready to deliver",
+        "statusCrop": [
+          0.1205,
+          0,
+          0.9195,
+          1
+        ]
+      },
+      {
+        "src": "assets/groups/chilee-member-package.jpg",
+        "alt": "One member's food package beside a car, with rice, oil and cartons",
+        "caption": "One member's food package",
+        "statusCrop": [
+          0.0712,
+          0,
+          0.8888,
+          1
+        ]
+      },
+      {
+        "src": "assets/groups/chilee-gas-cylinders.jpg",
+        "alt": "Gas cylinders and a red wheelbarrow",
+        "caption": "Gas cylinders and a wheelbarrow",
+        "excludeFromStatus": true
+      },
+      {
+        "src": "assets/groups/chilee-flyer-2027.jpg",
+        "alt": "Chilee Foods N More 2027 flyer showing four packages, their contents and prices",
+        "caption": "Our 2027 packages flyer",
+        "flyer": true
+      }
+    ],
+    "thumbs": {
+      "avatar": {
+        "assets/groups/chilee-storeroom.jpg": "assets/avatars/chilee-96.webp"
+      },
+      "strip": {
+        "assets/groups/chilee-storeroom.jpg": "assets/thumbs/chilee-storeroom-360.webp",
+        "assets/groups/chilee-packed-packages.jpg": "assets/thumbs/chilee-packed-packages-360.webp",
+        "assets/groups/chilee-car-boot.jpg": "assets/thumbs/chilee-car-boot-360.webp",
+        "assets/groups/chilee-member-package.jpg": "assets/thumbs/chilee-member-package-360.webp",
+        "assets/groups/chilee-gas-cylinders.jpg": "assets/thumbs/chilee-gas-cylinders-360.webp",
+        "assets/groups/chilee-flyer-2027.jpg": "assets/thumbs/chilee-flyer-2027-360.webp"
+      },
+      "dir": {
+        "assets/groups/chilee-storeroom.jpg": "assets/directory/chilee-300.webp"
+      }
+    },
+    "statusLayout": "fullscreen",
+    "statusHeadline": "Foodstuff contribution 2027",
+    "statusPrice": "₦270 a day",
+    "statusShowPackages": true,
+    "statusPhotos": [
+      {
+        "src": "assets/groups/chilee-storeroom.jpg",
+        "statusCrop": [
+          0,
+          0.11,
+          1,
+          1.0116
+        ]
+      },
+      {
+        "src": "assets/groups/chilee-packed-packages.jpg",
+        "statusCrop": [
+          0.0523,
+          0,
+          0.9477,
+          1
+        ]
+      },
+      {
+        "src": "assets/groups/chilee-car-boot.jpg",
+        "statusCrop": [
+          0.1205,
+          0,
+          0.9195,
+          1
+        ]
+      },
+      {
+        "src": "assets/groups/chilee-member-package.jpg",
+        "statusCrop": [
+          0.0712,
+          0,
+          0.8888,
+          1
+        ]
+      }
+    ]
   }
 ];
 

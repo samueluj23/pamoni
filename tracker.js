@@ -404,7 +404,7 @@
       '<button class="pt-status-btn" type="button" data-pt-status="open" aria-expanded="false" aria-controls="pt-status-panel">' + I.image + "<span>Share to Status</span></button>" +
       '<div class="pt-status-panel" id="pt-status-panel" hidden>' +
         '<p class="pt-status-title">Share on WhatsApp Status</p>' +
-        '<div class="pt-status-body"><img class="pt-status-img" id="pt-status-img" alt="Status picture for ' + esc(g.name) + '" width="1080" height="' + (g.isSeller ? 1920 : 1350) + '" hidden>' +
+        '<div class="pt-status-body"><img class="pt-status-img" id="pt-status-img" alt="Status picture for ' + esc(g.name) + '" width="1080" height="' + ((g.isSeller || g.statusLayout === "fullscreen") ? 1920 : 1350) + '" hidden>' +
         '<div class="pt-status-side"><pre class="pt-preview" id="pt-status-text">' + esc(statusText(g, slug)) + "</pre>" +
         '<div class="pt-actions pt-actions-stack">' +
           '<button class="pt-btn pt-btn-pine" type="button" data-pt-status="image">' + I.share + "<span>Share picture</span></button>" +
@@ -621,6 +621,19 @@
         // Keep the seller details directly below the photos, as in the approved four-photo layout.
         infoTop = gridTop + gridH + 20;
       }
+      var showPackages = !!(g.statusShowPackages && imgs.length === 4 && plansOf(g).length);
+      var packageH = 128;
+      if (showPackages) {
+        // Wider tiles keep more of each food photo and leave room for every package.
+        cw = Math.floor((availW - gap) / 2);
+        ch = 580;
+        gridW = cw * 2 + gap; gridH = ch * 2 + gap;
+        gridX = Math.round((W - gridW) / 2);
+        gridTop = (imgs.length ? hy + (lines.length - 1) * lh + Math.round(hs * .24) + 44 : 0);
+        var extra = footTop - 28 - (gridTop + gridH + 20 + packageH + (twoInfoRows ? 164 : 106));
+        if (extra > 0) gridTop += Math.min(12, Math.floor(extra / 2));
+        infoTop = gridTop + gridH + 20 + packageH;
+      }
       var cells = [];
       imgs.slice(0, 4).forEach(function (_, idx) {
         var row = Math.floor(idx / cols), col = idx % cols;
@@ -639,6 +652,25 @@
         ctx.restore();
       });
 
+      if (showPackages) {
+        var statusPlans = plansOf(g);
+        var pkgTop = gridTop + gridH + 20;
+        var pkgW = (gridW - gap * (statusPlans.length - 1)) / statusPlans.length;
+        statusPlans.forEach(function (plan, idx) {
+          var px = gridX + idx * (pkgW + gap);
+          ctx.fillStyle = "#F1EADB"; roundRect(ctx, px, pkgTop, pkgW, packageH, 18); ctx.fill();
+          ctx.textAlign = "center";
+          var pn = String(plan.displayName || plan.name || "");
+          ctx.fillStyle = "#3E4842"; fit(pn, 600, 29, 22, I, pkgW - 20);
+          ctx.fillText(pn, px + pkgW / 2, pkgTop + 46);
+          var pp = String(plan.monthly || plan.price || "");
+          var pu = planUnitOf(g, plan);
+          var pl = pp + (pu ? " " + pu : "");
+          ctx.fillStyle = "#06241C"; fit(pl, 800, 32, 20, J, pkgW - 20);
+          ctx.fillText(pl, px + pkgW / 2, pkgTop + 94);
+          ctx.textAlign = "left";
+        });
+      }
       var nameY = infoTop + 64;
       ctx.fillStyle = "#06241C";
       fit(g.name, 700, 52, 34, J, W - M * 2);
@@ -704,7 +736,7 @@
   }
 
   function buildStatusImage(g, slug) {
-    if (g.isSeller) return buildSellerStatusImage(g, slug);
+    if (g.isSeller || g.statusLayout === "fullscreen") return buildSellerStatusImage(g, slug);
     var W = 1080, H = 1350, M = 56, maxW = W - M * 2;
     var canvas = document.createElement("canvas");
     canvas.width = W; canvas.height = H;

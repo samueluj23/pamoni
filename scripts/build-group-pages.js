@@ -380,7 +380,9 @@ function staticListing(g) {
       var alt = [p.weekly ? p.weekly + " weekly" : "", p.total || ""].filter(Boolean).join(", ");
       if (alt) h.push('<p>' + esc(alt) + '</p>');
       if (p.note) h.push('<p>' + esc(p.note) + '</p>');
-      if (Array.isArray(p.items) && p.items.length) h.push('<ul>' + p.items.map(function (it) { return '<li>' + esc(it) + '</li>'; }).join("") + '</ul>');
+      if (Array.isArray(p.items) && p.items.length && g.compactPackageItems && p.items.length > 4) {
+        h.push('<p>' + esc(p.items.slice(0, 4).join(", ")) + '</p><details><summary>See all ' + p.items.length + ' items</summary><p>' + esc(p.items.slice(4).join(", ")) + '</p></details>');
+      } else if (Array.isArray(p.items) && p.items.length) h.push('<ul>' + p.items.map(function (it) { return '<li>' + esc(it) + '</li>'; }).join("") + '</ul>');
     });
   }
   if (g.packagesNote && !/whatsapp/i.test(String(g.packagesNote))) h.push('<p class="packages-note">' + esc(g.packagesNote) + '</p>');
@@ -582,6 +584,7 @@ function groupPage(home, g, slug) {
     return isNaN(t) ? 0 : t;
   }
   var THUMBS = {
+    "assets/groups/chilee-storeroom.jpg": "assets/directory/chilee.webp",
     "assets/mimi/mimi-haul-1.jpg": "assets/directory/mimi.webp",
     "assets/groups/rewagold-sharing-1.jpg": "assets/directory/rewagold.webp",
     "assets/groups/victory-stockfish-heads-tied.jpg": "assets/directory/victory.webp"

@@ -2,6 +2,7 @@
   "use strict";
   var D = window.PamoniDirectory = {};
   var thumbs = {
+    "assets/groups/chilee-storeroom.jpg": "assets/directory/chilee.webp",
     "assets/mimi/mimi-haul-1.jpg": "assets/directory/mimi.webp",
     "assets/groups/rewagold-sharing-1.jpg": "assets/directory/rewagold.webp",
     "assets/groups/victory-stockfish-heads-tied.jpg": "assets/directory/victory.webp"
