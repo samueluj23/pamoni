@@ -189,7 +189,7 @@ function staticListing(g) {
   }
   if (g.packagesNote) h.push('<p>' + esc(g.packagesNote) + '</p>');
   if (Array.isArray(g.howItWorks) && g.howItWorks.length) {
-    h.push('<h2>' + esc(g.howItWorksTitle || "How it works") + '</h2><dl>' + g.howItWorks.filter(function (x) { return x && x.text; }).map(function (x) { return '<div>' + (x.label ? '<dt>' + esc(x.label) + '</dt>' : '') + '<dd>' + esc(x.text) + '</dd></div>'; }).join("") + '</dl>');
+    h.push((g.hideHowItWorksTitle ? '' : '<h2>' + esc(g.howItWorksTitle || "How it works") + '</h2>') + '<dl>' + g.howItWorks.filter(function (x) { return x && x.text; }).map(function (x) { return '<div>' + (x.label ? '<dt>' + esc(x.label) + '</dt>' : '') + '<dd>' + (x.tel ? '<a class="how-call" href="tel:' + esc(x.tel) + '">' + esc(x.text) + '</a>' : esc(x.text)) + '</dd></div>'; }).join("") + '</dl>');
   }
   if (g.terms) h.push('<p>Terms: ' + esc(g.terms) + '</p>');
   if (g.whatsapp) h.push('<p><a href="https://wa.me/' + esc(waNumber(g.whatsapp)) + '" target="_blank" rel="noopener">Message ' + esc(g.name) + ' on WhatsApp</a></p>');

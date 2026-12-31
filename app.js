@@ -327,9 +327,9 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     var key = [], rest = [];
     list.forEach(function (x) { (HOW_KEY_LABELS.indexOf(keyOf(x)) !== -1 ? key : rest).push(x); });
     if (key.length < 2) { key = list; rest = []; }
-    var row = function (x, extra) { return '<div class="how-row' + (extra ? ' how-row-more' : '') + '"' + (extra ? ' hidden' : '') + '>' + (x.label ? '<dt>' + esc(x.label) + '</dt>' : '') + '<dd>' + esc(x.text) + '</dd></div>'; };
+    var row = function (x, extra) { return '<div class="how-row' + (extra ? ' how-row-more' : '') + '"' + (extra ? ' hidden' : '') + '>' + (x.label ? '<dt>' + esc(x.label) + '</dt>' : '') + '<dd>' + (x.tel ? '<a class="how-call" href="tel:' + esc(x.tel) + '">' + esc(x.text) + '</a>' : esc(x.text)) + '</dd></div>'; };
     var moreId = "how-more-" + id;
-    var html = '<div class="how-works"><div class="block-title">' + esc(g.howItWorksTitle || "How it works") + '</div><dl class="how-list" id="' + moreId + '">' +
+    var html = '<div class="how-works">' + (g.hideHowItWorksTitle ? '' : '<div class="block-title">' + esc(g.howItWorksTitle || "How it works") + '</div>') + '<dl class="how-list" id="' + moreId + '">' +
       key.map(function (x) { return row(x, false); }).join("") +
       rest.map(function (x) { return row(x, true); }).join("");
     var toggle = rest.length ? '<div class="how-toggle-row how-toggle-wrap"><button type="button" class="how-toggle" data-how-toggle aria-expanded="false" aria-controls="' + moreId + '">' +

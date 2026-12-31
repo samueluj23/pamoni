@@ -1774,3 +1774,24 @@ a.email-link::after{content:"";position:absolute;left:50%;top:50%;width:max(100%
  .listing-detail .plan.plan-price-only[aria-expanded] .plan-view{margin:0}
  .listing-detail .plan.plan-price-only[aria-pressed="true"][aria-expanded]{padding-right:34px}
 }
+
+/* Narrow phones: shorter group-page header button, same label as the home page */
+.header-all-groups .header-label-short{display:none}
+@media (max-width:379.98px){
+ .site-header .brand{flex-shrink:0}
+ .site-header .header-all-groups{padding:0 14px;font-size:.875rem;flex-shrink:0}
+ .header-all-groups .header-label-full{display:none}
+ .header-all-groups .header-label-short{display:inline}
+}
+.how-call{position:relative;color:var(--leaf);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.how-call::before{content:"";position:absolute;inset:-14px -8px}
+
+/* Narrow phones: keep the WhatsApp and Share buttons on one row without overflowing */
+@media (max-width:379.98px){
+ .listing-detail .action-row{gap:8px}
+ .listing-detail .action-row .cta-btn{padding-left:8px;padding-right:8px;font-size:.875rem;gap:5px}
+ .listing-detail .action-row .share-btn{padding-left:10px;padding-right:10px}
+}
+@media (max-width:339.98px){
+ .listing-detail .action-row .cta-btn .icon-wa{display:none}
+}

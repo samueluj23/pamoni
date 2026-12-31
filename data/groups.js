@@ -361,6 +361,72 @@ window.PREVIEW_GROUPS = [
     ]
   },
   {
+    "name": "S.T Food",
+    "slug": "stfood",
+    "preview": true,
+    "ogDescription": "Preview page for S.T Food, Yenagoa, Bayelsa. 2027 foodstuff, stockfish, goat and cow contributions.",
+    "tag": "Preview",
+    "category": "Foodstuff savings",
+    "city": "Yenagoa",
+    "country": "Nigeria",
+    "state": "Bayelsa",
+    "coverage": "Single state",
+    "states": [
+      "Bayelsa"
+    ],
+    "location": "Yenagoa, Bayelsa",
+    "facts": [
+      {
+        "label": "Duration",
+        "value": "10 months"
+      },
+      {
+        "label": "Monthly deadline",
+        "value": "31st to 4th"
+      }
+    ],
+    "plansTitle": "2027 contribution",
+    "priceUnit": "monthly",
+    "plans": [
+      {
+        "name": "Foodstuff",
+        "monthly": "₦12,500"
+      },
+      {
+        "name": "Stockfish",
+        "monthly": "₦1,300"
+      },
+      {
+        "name": "Stockfish",
+        "monthly": "₦2,600"
+      },
+      {
+        "name": "Goat",
+        "monthly": "₦9,000"
+      },
+      {
+        "name": "Cow",
+        "monthly": "₦7,500"
+      }
+    ],
+    "hideHowItWorksTitle": true,
+    "howItWorks": [
+      {
+        "label": "Pickup",
+        "text": "Ebis Mechanic, Amarata, by Express"
+      },
+      {
+        "label": "Call line",
+        "text": "0812 671 9787",
+        "tel": "+2348126719787"
+      }
+    ],
+    "whatsapp": "08131058239",
+    "whatsappDisplay": "0813 105 8239",
+    "whatsappText": "Hi S.T Food, I found your group on Pamoni and would like to join.",
+    "reviews": []
+  },
+  {
     name: "Chilee Foods N More",
     slug: "chilee",
     preview: true,
