@@ -2004,3 +2004,34 @@ body[data-page-group="rukkies"] .listing-detail .photos.photos-hero .photo-thumb
 a.hp-row{text-decoration:none;color:inherit}
 .footer-safety{margin-top:10px;font-size:.875rem;line-height:1.5;max-width:46ch;color:#AFC4BB}
 .faq-safety{margin-top:20px;color:var(--slate);font-size:.9375rem;line-height:1.5}
+
+/* Additional services and social links shared by all listing pages */
+.listing-offers{margin:22px 0 0}
+.listing-social{margin:20px 0 0}
+.listing-detail .listing-offers>.block-title,
+.listing-detail .listing-social>.block-title{font-size:.9375rem;line-height:1.35;letter-spacing:-.01em;color:var(--night);margin:0 0 10px}
+.listing-offers-list,.listing-social-list{list-style:none;margin:0;padding:0}
+.listing-offers-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 20px}
+.listing-offers-list li{display:flex;align-items:flex-start;gap:10px;min-width:0;color:var(--night);font-size:.9375rem;font-weight:500;line-height:1.35;overflow-wrap:anywhere}
+.listing-offer-icon{width:18px;height:18px;flex:none;color:var(--pine);margin-top:1px}
+.listing-social-list{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.listing-social-link{position:relative;display:flex;align-items:center;gap:10px;min-width:0;padding:6px 12px 6px 7px;border:1px solid rgba(11,59,46,.22);border-radius:12px;background:#fff;color:var(--night);text-decoration:none;transition:background-color .15s ease,border-color .15s ease}
+.listing-social-link::after{content:"";position:absolute;inset:-3px -1px}
+.listing-social-logo{display:flex;align-items:center;justify-content:center;width:28px;height:28px;flex:none;border-radius:8px;background:#EAF0E9;color:var(--pine)}
+.listing-social-logo svg{width:18px;height:18px}
+.listing-social-handle{flex:1;min-width:0;overflow-wrap:anywhere;font-family:var(--display);font-size:.9375rem;font-weight:700;line-height:1.3;color:var(--night)}
+.listing-social-platform{flex:none;font-size:.8125rem;font-weight:500;line-height:1.3;color:#2F4038}
+.listing-social-arrow{width:16px;height:16px;flex:none;color:var(--pine)}
+.listing-social-link:hover{background:#F7F9F5;border-color:var(--leaf);color:var(--night)}
+.listing-social-link:focus-visible{outline:3px solid var(--leaf);outline-offset:2px;border-radius:12px}
+@media (min-width:640px){
+ .listing-offers-list{display:flex;flex-wrap:wrap;gap:10px 28px}
+ .listing-social-list{grid-template-columns:minmax(0,1fr);gap:10px}
+}
+@media (min-width:900px){
+ .listing-social-list:has(>li:nth-child(2)) .listing-social-platform{display:none}
+ .listing-social-list:has(>li:nth-child(2)){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:359px){
+ .listing-social-platform{display:none}
+}

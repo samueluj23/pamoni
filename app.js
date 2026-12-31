@@ -325,8 +325,105 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
   /* How it works: the rows people decide on (collection, fees, refunds) always show.
      The rest sit behind a "See all rules" toggle. All text is kept. */
   var HOW_KEY_LABELS = ["collection", "clearance fee", "collection fee", "fees", "refunds", "refund"];
+  /* BEGIN shared listing extras */
+  function listingExtras(g) {
+    function e(v) {
+      return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+    var rules = [], offers = [];
+    var instagram = g.instagram || "", facebook = g.facebook || "";
+    (Array.isArray(g.howItWorks) ? g.howItWorks : []).forEach(function (x) {
+      if (!x || !x.text) return;
+      var label = String(x.label || "").trim().toLowerCase();
+      var legacy = /^(services and social media|other services|also offers)$/i.test(String(g.howItWorksTitle || "").trim());
+      if (label === "instagram") { if (!instagram) instagram = x.text; }
+      else if (label === "facebook") { if (!facebook) facebook = x.url || x.text; }
+      else if (legacy) offers.push(label && /^available$/i.test(String(x.text).trim()) ? x.label : (label ? x.label + ": " + x.text : x.text));
+      else rules.push(x);
+    });
+    (Array.isArray(g.alsoOffers) ? g.alsoOffers : []).forEach(function (x) { if (x) offers.push(x); });
+
+    var icons = {
+      food: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+      meat: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+      market: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+      delivery: '<path d="M10 17h4V5H2v12h3"/><path d="M14 9h4l4 4v4h-3"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
+      other: '<path d="m21 8-9-5-9 5 9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>',
+      instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".7" fill="currentColor" stroke="none"/>',
+      facebook: '<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>',
+      external: '<path d="M7 17 17 7"/><path d="M7 7h10v10"/>'
+    };
+    function icon(name, cls) {
+      return '<svg class="' + (cls || "") + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + icons[name] + '</svg>';
+    }
+    function safeURL(value) {
+      try {
+        var u = new URL(String(value || "").trim());
+        if (u.protocol !== "https:" || u.username || u.password || u.port) return null;
+        return u;
+      } catch (err) { return null; }
+    }
+    var social = [];
+    var ig = String(instagram || "").trim();
+    if (/^https?:/i.test(ig)) {
+      var iu = safeURL(ig);
+      ig = "";
+      if (iu && ["instagram.com", "www.instagram.com"].indexOf(iu.hostname.toLowerCase()) !== -1) {
+        var im = /^\/([A-Za-z0-9._]+)\/?$/.exec(iu.pathname);
+        if (im && !/^(explore|accounts|direct|p|reels|search)$/i.test(im[1])) ig = im[1];
+      }
+    }
+    ig = ig.replace(/^@/, "").toLowerCase();
+    if (/^[a-z0-9._]{1,30}$/.test(ig) && !/^\.+$/.test(ig)) {
+      social.push({ key: "instagram", name: "Instagram", handle: "@" + ig, url: "https://www.instagram.com/" + ig });
+    }
+    var fb = safeURL(facebook);
+    if (fb && ["facebook.com", "www.facebook.com", "m.facebook.com", "web.facebook.com", "mbasic.facebook.com", "fb.com", "www.fb.com"].indexOf(fb.hostname.toLowerCase()) !== -1) {
+      var parts = fb.pathname.split("/").filter(Boolean);
+      var first = (parts[0] || "").toLowerCase();
+      var valid = parts.length > 0 && !/^(search|login|login\.php|sharer|sharer\.php|share\.php|dialog|home\.php|watch|hashtag|help|recover)$/.test(first);
+      if (first === "profile.php" && !/^\d+$/.test(fb.searchParams.get("id") || "")) valid = false;
+      if (first === "pages" && parts.length < 2) valid = false;
+      if (valid) {
+        var fh = first;
+        if (first === "profile.php") fh = "";
+        else if (first === "pages") fh = parts[1] || "";
+        else if (first === "p") fh = (parts[1] || "").replace(/-\d+$/, "");
+        else if (first === "people") fh = parts[1] || "";
+        try { fh = decodeURIComponent(fh); } catch (err) {}
+        var fbName = String(g.facebookName || "").trim();
+        social.push({ key: "facebook", name: "Facebook", handle: fbName || (fh ? (first === "pages" || first === "p" || first === "people" ? fh.replace(/-/g, " ") : "@" + fh) : "Facebook page"), url: fb.href });
+      }
+    }
+
+    var html = "";
+    var items = offers.map(function (o) {
+      var text = String(typeof o === "string" ? o : (o.text || o.name || "")).trim();
+      if (!text) return "";
+      var kind = typeof o === "object" && o.icon && Object.prototype.hasOwnProperty.call(icons, o.icon) ? o.icon : "";
+      if (!kind) kind = /meat|goat|cow|beef/i.test(text) ? "meat" : /errand|market|shop/i.test(text) ? "market" : /deliver|shipping/i.test(text) ? "delivery" : /food|cook|meal/i.test(text) ? "food" : "other";
+      return "<li>" + icon(kind, "listing-offer-icon") + "<span>" + e(text) + "</span></li>";
+    }).join("");
+    if (items) html += '<section class="listing-offers"><h2 class="block-title">Also offers</h2><ul class="listing-offers-list">' + items + '</ul></section>';
+    if (social.length) {
+      html += '<section class="listing-social"><h2 class="block-title">Social media</h2><ul class="listing-social-list">' + social.map(function (s) {
+        return '<li><a class="listing-social-link" href="' + e(s.url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + e(s.name + ": " + s.handle + " (opens in a new tab)") + '">' +
+          '<span class="listing-social-logo">' + icon(s.key) + '</span><span class="listing-social-handle">' + e(s.handle) + '</span><span class="listing-social-platform">' + e(s.name) + '</span>' +
+          icon("external", "listing-social-arrow") + '</a></li>';
+      }).join("") + '</ul></section>';
+    }
+    return { html: html, rules: rules };
+  }
+  /* END shared listing extras */
+
   function howItWorksHTML(g, id) {
-    var list = Array.isArray(g.howItWorks) ? g.howItWorks.filter(function (x) { return x && x.text; }) : [];
+    var extras = listingExtras(g);
+    var rulesHTML = rulesHTMLFor(g, id, extras.rules);
+    return rulesHTML + extras.html;
+  }
+  function rulesHTMLFor(g, id, list) {
     if (!list.length) return "";
     var keyOf = function (x) { return String(x.label || "").trim().toLowerCase(); };
     var key = [], rest = [];

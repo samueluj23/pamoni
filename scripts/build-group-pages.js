@@ -20,6 +20,9 @@
     ogDescription: custom preview text
     ogImage: custom preview image path (relative to the site root)
     updated: "YYYY-MM-DD" date of the last change, used as <lastmod> in the sitemap
+    alsoOffers: additional services, e.g. ["Food sharing", "Market errands"]
+    instagram: Instagram handle or full https profile URL
+    facebook: full https Facebook page URL (hidden when empty)
 */
 "use strict";
 
@@ -329,6 +332,14 @@ function waNumber(num) {
 }
 
 /* Static copy of the listing, replaced by app.js once it runs */
+/* Use the same services and social renderer for the initial HTML and the browser. */
+var listingExtras = (function () {
+  var source = fs.readFileSync(path.join(ROOT, "app.js"), "utf8");
+  var match = /\/\* BEGIN shared listing extras \*\/([\s\S]*?)\/\* END shared listing extras \*\//.exec(source);
+  if (!match) throw new Error("Shared listing extras renderer is missing from app.js.");
+  return vm.runInNewContext(match[1] + "\nlistingExtras;", { URL: URL });
+})();
+
 function staticListing(g) {
   var h = [];
   h.push('<article class="listing listing-detail">');
@@ -359,9 +370,11 @@ function staticListing(g) {
     });
   }
   if (g.packagesNote) h.push('<p>' + esc(g.packagesNote) + '</p>');
-  if (Array.isArray(g.howItWorks) && g.howItWorks.length) {
-    h.push((g.hideHowItWorksTitle ? '' : '<h2>' + esc(g.howItWorksTitle || "How it works") + '</h2>') + '<dl>' + g.howItWorks.filter(function (x) { return x && x.text; }).map(function (x) { return '<div>' + (x.label ? '<dt>' + esc(x.label) + '</dt>' : '') + '<dd>' + (x.tel ? '<a class="how-call" href="tel:' + esc(x.tel) + '">' + esc(x.text) + '</a>' : esc(x.text)) + '</dd></div>'; }).join("") + '</dl>');
+  var extras = listingExtras(g);
+  if (extras.rules.length) {
+    h.push((g.hideHowItWorksTitle ? '' : '<h2>' + esc(g.howItWorksTitle || "How it works") + '</h2>') + '<dl>' + extras.rules.filter(function (x) { return x && x.text; }).map(function (x) { return '<div>' + (x.label ? '<dt>' + esc(x.label) + '</dt>' : '') + '<dd>' + (x.tel ? '<a class="how-call" href="tel:' + esc(x.tel) + '">' + esc(x.text) + '</a>' : esc(x.text)) + '</dd></div>'; }).join("") + '</dl>');
   }
+  if (extras.html) h.push(extras.html);
   if (g.terms) h.push('<p>Terms: ' + esc(g.terms) + '</p>');
   if (g.whatsapp) h.push('<p><a href="https://wa.me/' + esc(waNumber(g.whatsapp)) + '" target="_blank" rel="noopener">Message ' + esc(g.name) + ' on WhatsApp</a></p>');
   h.push('<p>Payments go directly to the group.</p>');
@@ -509,7 +522,7 @@ function groupPage(home, g, slug) {
   var vsAt = html.indexOf('<div class="sheet-root" id="verify-sheet"');
   if (fsAt > -1 && vsAt > fsAt) html = html.slice(0, fsAt) + html.slice(vsAt);
   if (g.isSeller) {
-    html = html.replace(/(app\.js\?v=)[0-9a-z]+/g, "$120261231seller1");
+    html = html.replace(/(app\.js\?v=)[0-9a-z]+/g, "$120261231u");
     html = html.replace('<p>Payments go directly to the group.</p>', '<p>Payments go directly to the seller.</p>');
   }
   if (g.compactProducts) {
