@@ -902,6 +902,64 @@ window.LIVE_GROUPS = [
       {"name":"Staples","icon":"staple","items":["Garri","Plantain","Potatoes","Breadfruit (fresh and dried)"]},
       {"name":"Meat","icon":"meat","items":["Meat drying"]}
     ]
+  },
+  {
+    "name": "Chilee Foods N More",
+    "initials": "CF",
+    "slug": "chilee",
+    "ogDescription": "Chilee Foods N More, Tank, Rumuokwurushi, Port Harcourt. 4 packages from ₦270 a day. Registration fee ₦1,000.",
+    "tag": "Founding Group",
+    "category": "Foodstuff savings",
+    "city": "Port Harcourt",
+    "country": "Nigeria",
+    "state": "Rivers",
+    "coverage": "Single state",
+    "states": [
+      "Rivers"
+    ],
+    "location": "Tank, Rumuokwurushi, Port Harcourt",
+    "facts": [
+      {
+        "label": "Registration fee",
+        "value": "₦1,000"
+      }
+    ],
+    "plansTitle": "Packages",
+    "priceUnit": "daily",
+    "plans": [
+      {
+        "name": "Silver",
+        "monthly": "₦270",
+        "total": "or ₦8,370 monthly"
+      },
+      {
+        "name": "Silver Pro",
+        "monthly": "₦750",
+        "total": "or ₦23,250 monthly"
+      },
+      {
+        "name": "Gold",
+        "monthly": "₦880",
+        "total": "or ₦27,280 monthly"
+      },
+      {
+        "name": "Platinum",
+        "monthly": "₦1,000",
+        "total": "or ₦31,000 monthly"
+      }
+    ],
+    "howItWorksTitle": "How it works",
+    "howItWorks": [
+      {
+        "label": "Refunds",
+        "text": "No refund after payment."
+      }
+    ],
+    "whatsapp": "enc:MDcwNjAxMjgwODA=",
+    "whatsappText": "Hi Chilee Foods N More, I found your group on Pamoni and would like to join.",
+    "reviews": [],
+    "verified": false,
+    "updatedAt": "2026-12-31T17:16:16+01:00"
   }
 ];
 

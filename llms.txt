@@ -25,6 +25,7 @@ The Payment Tracker is a tool for Organizers. It shows members what they have pa
 - [Victory Foodstuff Ventures](https://usepamoni.com/victory/): Foodstuff seller in Lagos with nationwide delivery.
 - [AMVY Shopping Plaza](https://usepamoni.com/amvy/): Foodstuff savings group in Owerri, Imo.
 - [Annie's Super Stores](https://usepamoni.com/annies): Foodstuff seller in Elelenwo, Port Harcourt, with nationwide delivery.
+- [Chilee Foods N More](https://usepamoni.com/chilee): Foodstuff savings group in Tank, Rumuokwurushi, Port Harcourt, Rivers.
 
 ## Trust and policies
 
