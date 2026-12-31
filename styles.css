@@ -1338,7 +1338,7 @@ html:has(body.wa-bar-on){scroll-padding-bottom:calc(84px + env(safe-area-inset-b
 .footer-nav a:not(.footer-social-link){position:relative;justify-content:flex-start}
 .footer-nav a:not(.footer-social-link)::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:max(100%,44px);transform:translateX(-50%)}
 /* Keep the email about 22 px from the Instagram icon now that the email link has no side padding. */
-.footer-contact>a[href^="mailto:"]{margin-left:10px}
+.footer-contact>a.email-link{margin-left:10px}
 .crumbs a{min-width:44px;justify-content:center}
 
 /* ---------- Group pages: "More on Pamoni" list ---------- */
@@ -1746,3 +1746,7 @@ html.festive-xmas .festive-xmas-msg,html.festive-ny .festive-ny-msg{display:inli
 @media (max-width:359px){
   .tabs .tab{padding-left:8px;padding-right:8px;font-size:.8125rem}
 }
+
+/* Email links keep their existing look; only the tap area grows */
+a.email-link{position:relative;white-space:nowrap}
+a.email-link::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}

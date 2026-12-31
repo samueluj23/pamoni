@@ -21,7 +21,6 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
   function rootUrl(path) { return ROOT + String(path || "").replace(/^\.?\//, ""); }
   /* Pamoni contact details, in one place so other features can reuse them */
   var PAMONI_WHATSAPP = "2348036230712";
-  var PAMONI_EMAIL = "hello@usepamoni.com";
   var groups = Array.isArray(window.LIVE_GROUPS) ? window.LIVE_GROUPS : [];
   /* Preview pages: Organizers who have not approved yet. Reachable only by their own link, never listed. */
   var previewGroups = Array.isArray(window.PREVIEW_GROUPS) ? window.PREVIEW_GROUPS : [];
@@ -1227,8 +1226,9 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
       waPhotos.href = waLink(PAMONI_WHATSAPP) + "?text=" + encodeURIComponent("Hi Pamoni, here are new photos for " + gn + ". ");
     }
     if (mail) {
-      mail.href = "mailto:" + PAMONI_EMAIL + "?subject=" + encodeURIComponent("New photos for " + gn) +
-        "&body=" + encodeURIComponent("Hi Pamoni, here are new photos for " + gn + ".\n\n(Attach the photos to this email before sending.)");
+      mail.setAttribute("data-email-subject", "New photos for " + gn);
+      mail.setAttribute("data-email-body", "Hi Pamoni, here are new photos for " + gn + ".\n\n(Attach the photos to this email before sending.)");
+      mail.setAttribute("href", waLink(PAMONI_WHATSAPP) + "?text=" + encodeURIComponent("Hi Pamoni, here are new photos for " + gn + ". "));
     }
     sheetEl.style.transform = "";
     sheetRoot.hidden = false;
