@@ -340,6 +340,13 @@ var listingExtras = (function () {
   return vm.runInNewContext(match[1] + "\nlistingExtras;", { URL: URL });
 })();
 
+var listingCatalog = (function () {
+  var source = fs.readFileSync(path.join(ROOT, "app.js"), "utf8");
+  var match = /\/\* BEGIN shared listing catalog \*\/([\s\S]*?)\/\* END shared listing catalog \*\//.exec(source);
+  if (!match) throw new Error("Shared listing catalog renderer is missing from app.js.");
+  return vm.runInNewContext(match[1] + "\nlistingCatalog;", {})();
+})();
+
 function staticListing(g) {
   var h = [];
   h.push('<article class="listing listing-detail">');
@@ -350,33 +357,35 @@ function staticListing(g) {
   if (loc) h.push('<p class="listing-loc">' + esc(loc) + '</p>');
   h.push('</div></div>');
   if (catOf(g)) h.push('<p>' + esc(catOf(g)) + (g.preview || g.verified === false ? "" : ". Verified by Pamoni") + '</p>');
+  var photos = Array.isArray(g.photos) ? g.photos.filter(function (p) { return p && p.src; }) : [];
+  if (photos.length) h.push('<div class="photos' + (g.heroPhoto ? ' photos-hero' : '') + '"><div class="photo-strip">' + photos.map(function (p, i) { return '<img src="../' + esc(stripThumb(p.src, g)) + '" alt="' + esc(p.alt || p.caption || g.name) + '" width="160" height="100"' + (i === 0 ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async">'; }).join("") + '</div></div>');
   var facts = [];
-
   if (Array.isArray(g.facts)) g.facts.forEach(function (f) { if (f && f.label && f.value) facts.push([f.label, f.value]); });
   else [["Cycle", g.cycle], ["Schedule", g.schedule], ["Distribution", g.distribution], ["Entry fee", g.entry]].forEach(function (f) { if (f[1]) facts.push(f); });
-  if (facts.length) h.push('<ul>' + facts.map(function (f) { return '<li>' + esc(f[0]) + ": " + esc(f[1]) + '</li>'; }).join("") + '</ul>');
-  var photos = Array.isArray(g.photos) ? g.photos.filter(function (p) { return p && p.src; }) : [];
-  if (photos.length) h.push('<div class="' + (g.heroPhoto ? 'photos photos-hero' : '') + ' photo-strip">' + photos.map(function (p, i) { return '<img src="../' + esc(stripThumb(p.src, g)) + '" alt="' + esc(p.alt || p.caption || g.name) + '" width="160" height="100"' + (i === 0 ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async">'; }).join("") + '</div>');
+  if (facts.length) h.push(listingCatalog.facts(facts));
   var plans = plansOf(g);
-  if (plans.length) {
+  if (listingCatalog.groupsOf(g).length) {
+    h.push(listingCatalog.catalog(g, g.plansTitle || "What we sell"));
+  } else if (plans.length) {
     h.push('<h2>' + esc(g.plansTitle || "Packages") + '</h2>');
     plans.forEach(function (p) {
       var price = p.monthly || p.price || "";
-      h.push('<h3>' + (p.priceOnly ? esc(price) + (g.priceUnit ? " " + esc(g.priceUnit) : "") : esc(p.displayName || p.name) + (price ? ", " + esc(price) + (p.unit ? " " + esc(p.unit) : "") : "")) + '</h3>');
+      h.push('<p class="static-plan">' + (p.priceOnly ? esc(price) + (g.priceUnit ? " " + esc(g.priceUnit) : "") : esc(p.displayName || p.name) + (price ? ", " + esc(price) + (p.unit ? " " + esc(p.unit) : "") : "")) + '</p>');
       var alt = [p.weekly ? p.weekly + " weekly" : "", p.total || ""].filter(Boolean).join(", ");
       if (alt) h.push('<p>' + esc(alt) + '</p>');
       if (p.note) h.push('<p>' + esc(p.note) + '</p>');
       if (Array.isArray(p.items) && p.items.length) h.push('<ul>' + p.items.map(function (it) { return '<li>' + esc(it) + '</li>'; }).join("") + '</ul>');
     });
   }
-  if (g.packagesNote) h.push('<p>' + esc(g.packagesNote) + '</p>');
+  if (g.packagesNote && !/whatsapp/i.test(String(g.packagesNote))) h.push('<p class="packages-note">' + esc(g.packagesNote) + '</p>');
   var extras = listingExtras(g);
   if (extras.rules.length) {
     h.push((g.hideHowItWorksTitle ? '' : '<h2>' + esc(g.howItWorksTitle || "How it works") + '</h2>') + '<dl>' + extras.rules.filter(function (x) { return x && x.text; }).map(function (x) { return '<div>' + (x.label ? '<dt>' + esc(x.label) + '</dt>' : '') + '<dd>' + (x.tel ? '<a class="how-call" href="tel:' + esc(x.tel) + '">' + esc(x.text) + '</a>' : esc(x.text)) + '</dd></div>'; }).join("") + '</dl>');
   }
   if (extras.html) h.push(extras.html);
   if (g.terms) h.push('<p>Terms: ' + esc(g.terms) + '</p>');
-  if (g.whatsapp) h.push('<p><a href="https://wa.me/' + esc(waNumber(g.whatsapp)) + '" target="_blank" rel="noopener">Message ' + esc(g.name) + ' on WhatsApp</a></p>');
+  if (g.packagesNote && /whatsapp/i.test(String(g.packagesNote))) h.push('<p class="packages-note packages-note-near-cta">' + esc(g.packagesNote) + '</p>');
+  if (g.whatsapp) h.push('<p><a class="cta-btn" href="https://wa.me/' + esc(waNumber(g.whatsapp)) + '" target="_blank" rel="noopener">Message ' + esc(g.name) + ' on WhatsApp</a></p>');
   h.push('<p>Payments go directly to the group.</p>');
   h.push('</div></article>');
   return h.join("\n");
@@ -493,26 +502,144 @@ function groupPage(home, g, slug) {
       '<span class="more-text"><span class="more-label">' + label + '</span>' + (sub ? '<span class="more-sub">' + sub + '</span>' : '') + '</span>' +
       ICON_CHEVRON + '</a></li>';
   }
+  var ZONES = {
+    "South South": ["Rivers", "Bayelsa", "Akwa Ibom", "Cross River", "Delta", "Edo"],
+    "South East": ["Abia", "Anambra", "Ebonyi", "Enugu", "Imo"],
+    "South West": ["Ekiti", "Lagos", "Ogun", "Ondo", "Osun", "Oyo"],
+    "North Central": ["Benue", "Kogi", "Kwara", "Nasarawa", "Niger", "Plateau", "FCT"],
+    "North East": ["Adamawa", "Bauchi", "Borno", "Gombe", "Taraba", "Yobe"],
+    "North West": ["Jigawa", "Kaduna", "Kano", "Katsina", "Kebbi", "Sokoto", "Zamfara"]
+  };
+  var NEIGHBOURS = {
+    "Rivers": ["Bayelsa", "Akwa Ibom", "Imo", "Abia"],
+    "Bayelsa": ["Rivers", "Delta"],
+    "Akwa Ibom": ["Rivers", "Cross River", "Abia"],
+    "Cross River": ["Akwa Ibom", "Benue", "Ebonyi", "Abia"],
+    "Delta": ["Bayelsa", "Edo", "Anambra", "Imo", "Ondo"],
+    "Edo": ["Delta", "Ondo", "Kogi", "Anambra"],
+    "Abia": ["Imo", "Rivers", "Akwa Ibom", "Cross River", "Ebonyi", "Anambra"],
+    "Imo": ["Abia", "Rivers", "Anambra", "Delta"],
+    "Anambra": ["Imo", "Abia", "Enugu", "Delta", "Edo", "Kogi"],
+    "Enugu": ["Anambra", "Ebonyi", "Benue", "Kogi", "Abia"],
+    "Ebonyi": ["Enugu", "Abia", "Cross River", "Benue"],
+    "Lagos": ["Ogun"],
+    "Ogun": ["Lagos", "Oyo", "Osun", "Ondo"],
+    "Oyo": ["Ogun", "Osun", "Kwara", "Ondo"],
+    "Osun": ["Oyo", "Ogun", "Ondo", "Ekiti", "Kwara"],
+    "Ondo": ["Osun", "Ekiti", "Edo", "Delta", "Ogun", "Kogi"],
+    "Ekiti": ["Ondo", "Osun", "Kwara", "Kogi"],
+    "FCT": ["Niger", "Nasarawa", "Kaduna"],
+    "Niger": ["FCT", "Kaduna", "Kebbi", "Kwara", "Kogi"],
+    "Kogi": ["FCT", "Niger", "Kwara", "Edo", "Ondo", "Ekiti", "Enugu", "Anambra", "Benue", "Nasarawa"],
+    "Kwara": ["Niger", "Kogi", "Oyo", "Osun", "Ekiti"],
+    "Benue": ["Nasarawa", "Kogi", "Enugu", "Ebonyi", "Cross River", "Taraba"],
+    "Nasarawa": ["FCT", "Kaduna", "Plateau", "Benue", "Kogi"],
+    "Plateau": ["Bauchi", "Kaduna", "Nasarawa", "Taraba"],
+    "Kaduna": ["Kano", "Katsina", "Zamfara", "Niger", "FCT", "Nasarawa", "Plateau", "Bauchi"],
+    "Kano": ["Kaduna", "Katsina", "Jigawa", "Bauchi"],
+    "Katsina": ["Kano", "Kaduna", "Zamfara", "Jigawa"],
+    "Jigawa": ["Kano", "Katsina", "Yobe", "Bauchi"],
+    "Kebbi": ["Sokoto", "Zamfara", "Niger"],
+    "Sokoto": ["Kebbi", "Zamfara"],
+    "Zamfara": ["Sokoto", "Kebbi", "Niger", "Kaduna", "Katsina"],
+    "Bauchi": ["Jigawa", "Kano", "Kaduna", "Plateau", "Taraba", "Gombe", "Yobe"],
+    "Gombe": ["Bauchi", "Yobe", "Borno", "Adamawa", "Taraba"],
+    "Yobe": ["Jigawa", "Bauchi", "Gombe", "Borno"],
+    "Borno": ["Yobe", "Gombe", "Adamawa"],
+    "Adamawa": ["Borno", "Gombe", "Taraba"],
+    "Taraba": ["Adamawa", "Gombe", "Bauchi", "Plateau", "Benue"]
+  };
+  function stateOf(o) {
+    var st = String(o.state || (o.states && o.states[0]) || "").trim();
+    if (st === "Abuja" || st === "FCT Abuja") return "FCT";
+    return st;
+  }
+  function zoneOf(st) {
+    var keys = Object.keys(ZONES);
+    for (var i = 0; i < keys.length; i++) if (ZONES[keys[i]].indexOf(st) !== -1) return keys[i];
+    return "";
+  }
+  function nearRank(base, other) {
+    var a = stateOf(base), b = stateOf(other);
+    if (a && b && a.toLowerCase() === b.toLowerCase()) return 0;
+    var neighbours = NEIGHBOURS[a] || [];
+    if (b && neighbours.indexOf(b) !== -1) return 1;
+    if (a && b && zoneOf(a) && zoneOf(a) === zoneOf(b)) return 1;
+    return 2;
+  }
+  function hasPhoto(o) {
+    var list = (o.photos || []).filter(function (p) { return p && p.src && !p.flyer && !/flyer/i.test(String(p.src)); });
+    return list.length > 0;
+  }
+  function updatedTime(o) {
+    var t = Date.parse(o.updatedAt || o.updated || "");
+    return isNaN(t) ? 0 : t;
+  }
+  var THUMBS = {
+    "assets/mimi/mimi-haul-1.jpg": "assets/directory/mimi.webp",
+    "assets/groups/rewagold-sharing-1.jpg": "assets/directory/rewagold.webp",
+    "assets/groups/victory-stockfish-heads-tied.jpg": "assets/directory/victory.webp"
+  };
+  function listPhoto(o) {
+    var list = (o.photos || []).filter(function (p) { return p && p.src && !p.flyer && !/flyer/i.test(String(p.src)); });
+    if (slugify(o) === "victory") {
+      var preferred = list.filter(function (p) { return p.src === "assets/groups/victory-stockfish-heads-tied.jpg"; })[0];
+      if (preferred) return preferred.src;
+    }
+    return list.length ? list[0].src : "";
+  }
+  function initialsOf(o) {
+    if (o.initials) return String(o.initials);
+    var w = String(o.name || "").replace(/[^\w\s]/g, " ").trim().split(/\s+/);
+    return (w.length > 1 ? w[0].charAt(0) + w[1].charAt(0) : (w[0] || "").slice(0, 2)).toUpperCase();
+  }
+  function placeOf(o) {
+    var city = String(o.city || "").trim(), st = String(o.state || (o.states && o.states[0]) || "").trim();
+    if (city && st && city.toLowerCase() !== st.toLowerCase()) return city + ", " + st;
+    return city || st || String(o.location || "");
+  }
+  var SEAL = '<svg class="verified-seal" viewBox="0 0 24 24" aria-hidden="true"><path class="seal-shape" d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path class="seal-check" d="m9 12 2 2 4-4"/></svg>';
+  function relatedRow(o) {
+    var os = slugify(o);
+    var src = listPhoto(o);
+    var ini = esc(initialsOf(o));
+    var image = src
+      ? '<img src="../' + esc(THUMBS[src] || src) + '" alt="" width="64" height="64" loading="lazy" decoding="async" data-initials="' + ini + '">'
+      : '<span aria-hidden="true">' + ini + '</span>';
+    var verified = o.verified !== false;
+    var tag = verified ? '<span class="pl-tag pl-verified">' + SEAL + 'Verified</span>'
+      : (o.tag ? '<span class="pl-tag pl-founding">' + esc(o.tag) + '</span>' : "");
+    var cat = catOf(o) || (o.isSeller ? "Seller" : "Group");
+    return '<li class="pl-item"><a class="pl-row" data-group="' + esc(os) + '" href="../' + esc(os) + '/">' +
+      '<span class="pl-thumb">' + image + '</span>' +
+      '<span class="pl-main"><span class="pl-name">' + esc(o.name) + '</span>' +
+      '<span class="pl-place">' + esc(placeOf(o)) + '</span>' +
+      '<span class="pl-type">' + esc(cat) + '</span></span>' +
+      '<span class="pl-side"><span></span>' + tag + '</span>' +
+      '</a></li>';
+  }
   var more = [];
   if (!preview) {
-    LIVE.forEach(function (o) {
-      var os = slugify(o);
-      if (os === slug) return;
-      var sub = [o.category, o.city].filter(Boolean).map(esc).join(", ");
-      more.push(moreRow('../' + esc(os) + '/', ICON_USERS, esc(o.name), sub));
+    var related = LIVE.filter(function (o) { return slugify(o) !== slug; }).map(function (o, i) { return { o: o, i: i }; });
+    related.sort(function (a, b) {
+      var near = nearRank(g, a.o) - nearRank(g, b.o);
+      if (near) return near;
+      var verified = Number(b.o.verified !== false) - Number(a.o.verified !== false);
+      if (verified) return verified;
+      var photos = Number(hasPhoto(b.o)) - Number(hasPhoto(a.o));
+      if (photos) return photos;
+      var updated = updatedTime(b.o) - updatedTime(a.o);
+      if (updated) return updated;
+      return a.i - b.i;
     });
-    var citySlug = citySlugFor(g);
-    if (citySlug && cityState(citySlug).rows > 0) {
-      more.push(moreRow('../prices/' + citySlug + '/', ICON_TAG, 'Food prices in ' + esc(g.city), 'Sent by sellers and market runners'));
-    }
+    more = related.slice(0, 3).map(function (e) { return relatedRow(e.o); });
   }
+  var findHref = depth === 2 ? '../../find' : '../find';
   var moreHTML = '<section class="group-more" aria-labelledby="more-on-pamoni">' +
     '<h2 class="group-more-title" id="more-on-pamoni">More on Pamoni</h2>' +
-    (more.length ? '<ul class="more-list">' + more.join("") + '</ul>' : '') +
-    '<div class="more-actions">' +
-    '<a class="btn btn-gold more-primary" href="../#list-group" data-intent="founding">List yours free</a>' +
-    '<a class="btn btn-outline more-secondary" href="../#groups">Find sellers and groups</a>' +
-    '</div></section>';
+    (more.length ? '<ul class="pl-list more-related">' + more.join("") + '</ul>' : '') +
+    '<a class="more-all" href="' + findHref + '">See all sellers and groups</a>' +
+    '</section>';
   html = html.replace(/<div class="single-group-links">[\s\S]*?<\/div>/, moreHTML);
   /* Standalone listing page: drop the hidden home page sections and the find sheet, keep the listing, claim and verify sheets */
   var heroAt = html.indexOf('\n  <section class="hero"');
@@ -522,7 +649,7 @@ function groupPage(home, g, slug) {
   var vsAt = html.indexOf('<div class="sheet-root" id="verify-sheet"');
   if (fsAt > -1 && vsAt > fsAt) html = html.slice(0, fsAt) + html.slice(vsAt);
   if (g.isSeller) {
-    html = html.replace(/(app\.js\?v=)[0-9a-z]+/g, "$120261231u");
+    html = html.replace(/(app\.js\?v=)[0-9a-z]+/g, "$120261231x");
     html = html.replace('<p>Payments go directly to the group.</p>', '<p>Payments go directly to the seller.</p>');
   }
   if (g.compactProducts) {

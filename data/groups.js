@@ -455,6 +455,11 @@ window.LIVE_GROUPS = [
       { src: "assets/groups/victory-stockfish-heads-tied.jpg", alt: "Stockfish heads tied with string in a basket" },
       { src: "assets/groups/victory-ogbono.jpg", alt: "A bowl of ogbono seeds" },
       { src: "assets/groups/victory-egusi.jpg", alt: "Egusi seeds held in a hand" }
+    ],
+    "productGroups": [
+      {"name":"Dried fish","icon":"fish","items":["Stockfish heads","Dried fish","Dried prawns"]},
+      {"name":"Seafood","icon":"seafood","items":["Periwinkle","Crayfish"]},
+      {"name":"Soup and spices","icon":"soup","items":["Pepper","Ground pepper","Egusi","Ogbono"]}
     ]
   },
   {
@@ -867,7 +872,17 @@ window.LIVE_GROUPS = [
       }
     ],
     "instagram": "anniessuperstores",
-    "facebook": ""
+    "facebook": "",
+    "sellAllLabel": "See everything she sells",
+    "productGroups": [
+      {"name":"Seafood","icon":"seafood","items":["Fresh shrimps","Fresh crabs","Fresh seafood","Periwinkle (fresh and dried)"]},
+      {"name":"Dried fish","icon":"fish","items":["Stockfish, different types","Stockfish cutlets","Dried fishes","Deboned bonga","Kpanla fish","Bayelsa magala","Deboned Bayelsa magala","River catfish cut cut","Sole fish"]},
+      {"name":"Crayfish and oporo","icon":"crayfish","items":["Nembe crayfish","Native crayfish","Crayfish bags in different sizes","Oporo (fresh and dried)","Nembe oporo"]},
+      {"name":"Snails","icon":"snail","items":["Ngolo (fresh and dried)","Water snail (fresh and dried)","Mgbe (fresh and dried)","Snails, different sizes","Extra jumbo snails","Dried snail"]},
+      {"name":"Soup and spices","icon":"soup","items":["Hand-peeled egusi","Okpei","Ogbono","Dried vegetables","Palm oil","Dried peppers","Spices","Fried ukwa"]},
+      {"name":"Staples","icon":"staple","items":["Garri","Plantain","Potatoes","Breadfruit (fresh and dried)"]},
+      {"name":"Meat","icon":"meat","items":["Meat drying"]}
+    ]
   }
 ];
 

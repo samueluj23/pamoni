@@ -95,9 +95,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
       if (g.deliveryAreas && !items.some(function (it) { return it[1] === String(g.deliveryAreas); })) items.push(["Delivery areas", String(g.deliveryAreas)]);
     }
     if (!items.length) return "";
-    return '<div class="info-strip" data-facts="' + items.length + '">' + items.map(function (it) {
-      return '<div class="info-item"><div class="info-label">' + esc(it[0]) + '</div><div class="info-value">' + esc(it[1]) + '</div></div>';
-    }).join("") + '</div>';
+    return listingCatalog().facts(items);
   }
 
   function esc(v) {
@@ -325,6 +323,103 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
   /* How it works: the rows people decide on (collection, fees, refunds) always show.
      The rest sit behind a "See all rules" toggle. All text is kept. */
   var HOW_KEY_LABELS = ["collection", "clearance fee", "collection fee", "fees", "refunds", "refund"];
+
+  /* BEGIN shared listing catalog */
+  function listingCatalog() {
+    function e(v) {
+      return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+    var paths = {
+      truck: '<path d="M10 17h4V5H2v12h3"/><path d="M14 9h4l4 4v4h-3"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
+      globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/>',
+      bag: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+      chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 21 12Z"/>',
+      calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/>',
+      wallet: '<path d="M3 7h15a3 3 0 0 1 3 3v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/><path d="M3 7V6a2 2 0 0 1 2-2h12"/><circle cx="17" cy="14" r="1"/>',
+      seafood: '<path d="M3 12c4-6 11-7 16-3 1.2 1 2 2.2 2 3s-.8 2-2 3c-5 4-12 3-16-3Z"/><path d="M3 12 1 9v6l2-3Z"/><circle cx="16" cy="11" r=".6" fill="currentColor"/>',
+      fish: '<path d="M4 12c3.5-5 9-6.5 14-3.5L21 6v12l-3-2.5C13 18.5 7.5 17 4 12Z"/><circle cx="15.5" cy="11" r=".6" fill="currentColor"/>',
+      crayfish: '<path d="M8 14c0-4 2-7 4-7s4 3 4 7"/><path d="M7 14h10l-1 5H8l-1-5Z"/><path d="M9 7 6 4M15 7l3-3M8 11 4 10M16 11l4-1"/>',
+      snail: '<circle cx="13" cy="13" r="5"/><path d="M13 13a2 2 0 1 1-2-2"/><path d="M8 16H4l1-3"/><path d="M6 10V7M8 9V6"/>',
+      soup: '<path d="M4 11h16a8 8 0 0 1-16 0Z"/><path d="M8 7c0-1.5 1-2 1-3.5M12 7c0-1.5 1-2 1-3.5M16 7c0-1.5 1-2 1-3.5"/>',
+      staple: '<path d="M5 19c2-7 5-12 7-15 2 3 5 8 7 15"/><path d="M8 14h8M7 17h10"/>',
+      meat: '<path d="M15 4c3 1 5 4 4 7-1 4-6 8-10 7-3-.7-4-4-2-7 2-3 5-7 8-7Z"/><path d="M9 14c1 1 3 1 4 0"/>',
+      box: '<path d="m21 8-9-5-9 5 9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>'
+    };
+    function icon(name, cls) {
+      return '<svg class="' + cls + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + (paths[name] || paths.box) + '</svg>';
+    }
+    function factPhrase(label, value) {
+      var l = String(label || "").trim();
+      var v = String(value || "").trim();
+      var ll = l.toLowerCase();
+      if (ll === "delivery" && /^nationwide$/i.test(v)) return "Delivers nationwide";
+      if (ll === "export" && /^available$/i.test(v)) return "Exports";
+      if (ll === "orders" && /whatsapp/i.test(v)) return "Orders on WhatsApp";
+      if (ll === "sales") return v;
+      if (ll === "payment") return /payment|weekly|daily|monthly|₦/i.test(v) ? v : v.charAt(0).toUpperCase() + v.slice(1) + " payments";
+      if (ll === "starts") return "Starts " + v;
+      if (ll === "last payment") return "Last payment " + v;
+      if (ll === "food delivery") return "Food delivery " + v;
+      if (ll === "payment method") return v;
+      if (/registration/.test(ll)) return v + " registration";
+      if (ll === "entry fee") return /free/i.test(v) ? "Free registration" : v + " entry";
+      if (ll === "duration" || ll === "cycle" || ll === "season" || ll === "scheme" || ll === "plan") return v;
+      if (ll === "distribution") return /^deliver/i.test(v) ? v : "Delivery in " + v;
+      if (ll === "schedule" || ll === "monthly deadline") return ll === "monthly deadline" ? "Pay " + v : v;
+      if (ll === "nov and dec") return "Nov and Dec, pay by " + v.replace(/^Pay by\s*/i, "");
+      return v;
+    }
+    function factIcon(label, phrase) {
+      var t = (label + " " + phrase).toLowerCase();
+      if (/export/.test(t)) return "globe";
+      if (/deliver/.test(t)) return "truck";
+      if (/whatsapp|order/.test(t)) return "chat";
+      if (/wholesale|retail|sales/.test(t)) return "bag";
+      if (/pay|fee|registration|transfer|₦/.test(t)) return "wallet";
+      if (/start|duration|cycle|season|month|jan|dec|2027|2026/.test(t)) return "calendar";
+      return "box";
+    }
+    function facts(items) {
+      if (!items.length) return "";
+      return '<div class="fact-tiles" data-facts="' + items.length + '">' + items.map(function (it) {
+        var phrase = factPhrase(it[0], it[1]);
+        return '<div class="fact-tile">' + icon(factIcon(it[0], phrase), "fact-tile-icon") + '<span>' + e(phrase) + '</span></div>';
+      }).join("") + '</div>';
+    }
+    function joinItems(list) {
+      var a = list.map(function (s) { return String(s).trim(); }).filter(Boolean);
+      if (a.length <= 1) return a[0] || "";
+      if (a.length === 2) return a[0] + " and " + a[1];
+      return a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+    }
+    function groupsOf(g) {
+      return (Array.isArray(g.productGroups) ? g.productGroups : []).filter(function (c) {
+        return c && c.name && Array.isArray(c.items) && c.items.length;
+      });
+    }
+    function catalog(g, title) {
+      var groups = groupsOf(g);
+      if (!groups.length) return "";
+      var rows = groups.map(function (c) {
+        var preview = c.items.slice(0, 4);
+        return '<li class="sell-cat">' + icon(c.icon || "box", "sell-cat-icon") +
+          '<span class="sell-cat-body"><span class="sell-cat-name">' + e(c.name) + '</span>' +
+          '<span class="sell-cat-line">' + e(joinItems(preview)) + '</span></span></li>';
+      }).join("");
+      var full = groups.map(function (c) {
+        return '<div class="sell-full-group"><p class="sell-full-name">' + e(c.name) + '</p><p class="sell-full-line">' + e(joinItems(c.items)) + '</p></div>';
+      }).join("");
+      var label = g.sellAllLabel || "See the full list";
+      return '<section class="sell-catalog"><h2 class="block-title">' + e(title || "What we sell") + '</h2>' +
+        '<ul class="sell-cats">' + rows + '</ul>' +
+        '<details class="sell-all"><summary>' + e(label) + '</summary><div class="sell-all-body">' + full + '</div></details></section>';
+    }
+    return { facts: facts, catalog: catalog, groupsOf: groupsOf };
+  }
+  /* END shared listing catalog */
+
   /* BEGIN shared listing extras */
   function listingExtras(g) {
     function e(v) {
@@ -621,15 +716,17 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
         '<' + nameTag + ' class="listing-name">' + esc(g.name) + '</' + nameTag + '>' +
         '<p class="listing-loc">' + esc(loc) + '</p>' +
         '</div></div>' +
-        factsHTML(g) +
         photosHTML(g, id) +
-        (planList.length ? '<div class="block-title plans-title">' + esc(wordsFor(g).plansTitle) + ' <span class="plans-hint">' + planHint(g, anyItems) + '</span></div>' : '') +
-        (planList.length ? '<div class="plans" role="group" aria-label="' + esc(wordsFor(g).plansLabel) + '">' + plans + '</div>' : '') +
-        (g.packagesNote ? '<p class="packages-note">' + esc(g.packagesNote) + '</p>' : '') +
+        factsHTML(g) +
+        (listingCatalog().groupsOf(g).length ? listingCatalog().catalog(g, wordsFor(g).plansTitle) :
+          ((planList.length ? '<div class="block-title plans-title">' + esc(wordsFor(g).plansTitle) + ' <span class="plans-hint">' + planHint(g, anyItems) + '</span></div>' : '') +
+          (planList.length ? '<div class="plans" role="group" aria-label="' + esc(wordsFor(g).plansLabel) + '">' + plans + '</div>' : ''))) +
+        (g.packagesNote && !/whatsapp/i.test(String(g.packagesNote)) ? '<p class="packages-note">' + esc(g.packagesNote) + '</p>' : '') +
         howItWorksHTML(g, id) +
         (g.terms && String(g.terms).trim() ? '<div class="details"><p class="detail-copy"><span class="detail-title">Terms</span> ' + esc(g.terms) + '</p></div>' : '') +
         reviewsHTML(g, id, isExample) +
         (PAGE_GROUP && groupSlug(g) === PAGE_GROUP && !isExample ? beforePayHTML(g, isPreview) : '') +
+        (g.packagesNote && /whatsapp/i.test(String(g.packagesNote)) ? '<p class="packages-note packages-note-near-cta">' + esc(g.packagesNote) + '</p>' : '') +
         '<div class="action-row">' + cta + shareBtn + '</div>' +
         (PAGE_GROUP && groupSlug(g) === PAGE_GROUP && !isPreview && !isExample ? '' : '<p class="listing-foot">' + (g.isSeller ? 'Payments go directly to the seller.' : 'Payments go directly to the group.') + '</p>') +
         claimHTML(g, isExample) +
