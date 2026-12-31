@@ -1750,3 +1750,17 @@ html.festive-xmas .festive-xmas-msg,html.festive-ny .festive-ny-msg{display:inli
 /* Email links keep their existing look; only the tap area grows */
 a.email-link{position:relative;white-space:nowrap}
 a.email-link::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+
+/* One large photo and price-only package cards (preview pages) */
+.listing-detail .photos.photos-hero .photo-strip{justify-content:center}
+.listing-detail .photos.photos-hero .photo-thumb{width:100%;max-width:420px;aspect-ratio:464/682;border-radius:16px}
+.listing-detail .photos.photos-hero .photo-thumb img{object-fit:contain}
+.listing-detail .plan.plan-price-only .plan-name{display:none}
+.listing-detail .plan.plan-price-only{display:flex;align-items:center;justify-content:center;min-height:56px;text-align:center}
+.listing-detail .plan.plan-price-only .plan-price{margin:0;text-align:center;font-size:1.25rem}
+.listing-detail .plan.plan-price-only[aria-pressed="true"]{padding-right:14px}
+@media (min-width:640px){
+  .listing-detail .plans:has(.plan-price-only){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.listing-detail .plan.plan-price-only .plan-price{white-space:nowrap}
+.listing-detail .plan.plan-price-only .plan-price .price-unit{display:inline;margin:0;font-size:.9375rem}

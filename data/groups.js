@@ -282,21 +282,21 @@ window.PREVIEW_GROUPS = [
     location: "Polytechnic Nekede, Owerri, Imo State",
     facts: [
       { label: "Payment", value: "Daily, weekly or monthly" },
-      { label: "Registration", value: "\u20A6800 on the yearly plan" }
+      { label: "Yearly registration", value: "\u20A6800" }
     ],
     plansTitle: "Packages",
     priceUnit: "daily",
     plans: [
-      { name: "Yearly plan, \u20A6400", monthly: "\u20A6400", items: [
+      { name: "Yearly plan, \u20A6400", displayName: "Yearly plan", monthly: "\u20A6400", items: [
         "50kg rice", "1 carton Indomitable", "1 carton sachet tomatoes", "3 litres Kings oil", "3 litres red oil",
         "2 packs of Knorr", "2 big salts", "500g milk", "500g Milo", "Half carton of spaghetti", "1 plastic Coke"
       ] },
-      { name: "Yearly plan, \u20A6500", monthly: "\u20A6500", items: [
+      { name: "Yearly plan, \u20A6500", displayName: "Yearly plan", monthly: "\u20A6500", items: [
         "50kg rice", "1 carton Indomitable", "4 litres palm oil", "5 litres Kings oil", "Half carton tin tomatoes",
         "2 big salts", "1 paint of crayfish", "1 paint of beans", "Half carton spaghetti", "2 packs of Knorr Maggi",
         "500g milk", "500g Milo", "1 pack of Coke"
       ] },
-      { name: "Food contribution, \u20A6500", monthly: "\u20A6500", weekly: "\u20A63,500", total: "or \u20A615,500 monthly", items: [
+      { name: "Food contribution, \u20A6500", displayName: "Food contribution", monthly: "\u20A6500", weekly: "\u20A63,500", total: "or \u20A615,500 monthly", items: [
         "1 bag of foreign rice", "Half carton tomato paste", "4 litres groundnut oil", "2 litres palm oil",
         "5 pieces spaghetti", "1 carton Indomie", "1 custard bucket crayfish", "5 tubers of yam", "Refill milk",
         "Refill Milo", "1 sachet big salt", "Knorr Maggi", "1 live chicken", "5 pieces stockfish"
@@ -304,10 +304,8 @@ window.PREVIEW_GROUPS = [
     ],
     howItWorksTitle: "How it works",
     howItWorks: [
-      { label: "Payment", text: "Pay small small, daily, weekly or monthly." },
-      { label: "Registration fee", text: "The yearly plan lists an \u20A6800 registration fee." },
       { label: "Refunds", text: "No refund after payment." },
-      { label: "Payment timing", text: "Please pay on time." }
+      { label: "On time", text: "Please pay on time." }
     ],
     whatsapp: "08104188625",
     whatsappDisplay: "0810 418 8625",
@@ -327,7 +325,6 @@ window.PREVIEW_GROUPS = [
     category: "Food marts and wholesalers",
     location: "Nationwide delivery",
     facts: [
-      { label: "Delivery", value: "Nationwide" },
       { label: "Orders", value: "On WhatsApp" }
     ],
     plansTitle: "What we sell",
@@ -376,7 +373,6 @@ window.PREVIEW_GROUPS = [
     states: ["Rivers"],
     location: "Tank, Rumuokwurushi, Port Harcourt",
     facts: [
-      { label: "Payment", value: "Daily" },
       { label: "Registration fee", value: "\u20A61,000" }
     ],
     plansTitle: "Packages",
@@ -389,7 +385,6 @@ window.PREVIEW_GROUPS = [
     ],
     howItWorksTitle: "How it works",
     howItWorks: [
-      { label: "Registration fee", text: "There is a \u20A61,000 registration fee." },
       { label: "Refunds", text: "No refund after payment." }
     ],
     whatsapp: "08082106070",
@@ -406,24 +401,22 @@ window.PREVIEW_GROUPS = [
     category: "Foodstuff savings",
     country: "Nigeria",
     facts: [
-      { label: "Payment", value: "Daily" },
       { label: "Season", value: "January to November" }
     ],
     plansTitle: "2027 Food Bank Savings",
     priceUnit: "daily",
     plans: [
-      { name: "\u20A61,000 plan", monthly: "\u20A61,000" },
-      { name: "\u20A6500 plan", monthly: "\u20A6500" }
+      { name: "\u20A61,000 plan", monthly: "\u20A61,000", priceOnly: true },
+      { name: "\u20A6500 plan", monthly: "\u20A6500", priceOnly: true }
     ],
     whatsapp: "09076462828",
     whatsappDisplay: "0907 646 2828",
     whatsappText: "Hi Veeluxe Food Bank, I found your group on Pamoni and would like to join.",
     reviews: [],
-    photosTitle: "Past sharing day",
+    photosTitle: "Packages ready for members",
+    heroPhoto: true,
     photos: [
-      { src: "assets/groups/veeluxe-sharing-1.jpg", alt: "Foodstuff packages laid out for a sharing day, with oil, cartons and bags" },
-      { src: "assets/groups/veeluxe-sharing-2.jpg", alt: "Rows of packed foodstuff packages ready for sharing" },
-      { src: "assets/groups/veeluxe-sharing-3.jpg", alt: "Packed foodstuff packages with oil and cartons on a past sharing day" }
+      { src: "assets/groups/veeluxe-hero.jpg", alt: "The Organizer standing with her arms out behind five foodstuff packages ready for members" }
     ]
   },
   {

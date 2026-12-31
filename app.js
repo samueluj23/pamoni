@@ -195,6 +195,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
   function waMessage(g, plan) {
     if (g.whatsappText) {
       if (!plan) return g.whatsappText;
+      if (plan.priceOnly) return String(g.whatsappText).replace(/\s+$/, "") + " I am interested in the " + planPricePhrase(g, plan) + " package.";
       return String(g.whatsappText).replace(/\s+$/, "") + " I am interested in the " + planLabel(g, plan) + " (" + planPricePhrase(g, plan) + ").";
     }
     var msg = "Hello, I saw " + g.name + " on Pamoni and I'm interested in " + wordsFor(g).join + ".";
@@ -283,7 +284,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
   function photosHTML(g, id) {
     var photos = Array.isArray(g.photos) ? g.photos.filter(function (p) { return p && p.src; }) : [];
     if (!photos.length) return "";
-    return '<div class="photos"><div class="block-title">' + esc(wordsFor(g).photosTitle) + '</div><div class="photo-strip">' +
+    return '<div class="photos' + (g.heroPhoto ? ' photos-hero' : '') + '"><div class="block-title">' + esc(wordsFor(g).photosTitle) + '</div><div class="photo-strip">' +
       photos.map(function (p, i) {
         return '<button class="photo-thumb" type="button" data-card="' + id + '" data-photo="' + i + '" aria-label="View photo ' + (i + 1) + ' of ' + photos.length + (p.caption ? ": " + esc(p.caption) : "") + '">' +
           '<img src="' + esc(stripSrc(p.src)) + '" alt="' + esc(p.alt || p.caption || g.name + " past delivery") + '" width="160" height="100"' + (i === 0 && PAGE_GROUP ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async"></button>';
@@ -361,7 +362,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     if (!panel) return;
     var check = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
     panel.innerHTML = '<div class="contents-panel">' +
-      '<p class="contents-title">What\'s in ' + esc(plan.name) + (g.example ? ' <span class="contents-flag">Example items</span>' : '') + '</p>' +
+      '<p class="contents-title">' + esc(plan.displayName ? "What's in this package" : "What's in " + plan.name) + (g.example ? ' <span class="contents-flag">Example items</span>' : '') + '</p>' +
       '<ul class="contents-list">' + plan.items.map(function (it) { return '<li>' + check + '<span>' + esc(it) + '</span></li>'; }).join("") + '</ul>' +
       '<div class="contents-foot"><button class="contents-hide" type="button" data-hide-items>Hide items<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg></button></div>' +
       '</div>';
@@ -479,7 +480,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     var plans = planList.map(function (p, i) {
       var hasItems = Array.isArray(p.items) && p.items.length;
       var pid = "contents-" + id + "-" + i;
-      return '<div class="plan-item"><button class="plan' + (p.weekly ? ' has-weekly' : '') + '" type="button" aria-pressed="false" ' + (hasItems ? 'aria-expanded="false" aria-controls="' + pid + '" ' : '') + 'data-plan="' + i + '"><span class="plan-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><div class="plan-name">' + esc(p.name) + '</div>' +
+      return '<div class="plan-item"><button class="plan' + (p.priceOnly ? ' plan-price-only' : '') + (p.weekly ? ' has-weekly' : '') + '" type="button" aria-pressed="false" ' + (hasItems ? 'aria-expanded="false" aria-controls="' + pid + '" ' : '') + 'data-plan="' + i + '"><span class="plan-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><div class="plan-name">' + esc(p.displayName || p.name) + '</div>' +
         '<div class="plan-price">' + esc(p.monthly) + unitHTML(g, p) + '</div>' +
         (planAltText(p) ? '<div class="plan-total">' + planAltText(p) + '</div>' : '') +
         (hasItems ? '<span class="plan-view">View items<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>' : '') +
@@ -2327,7 +2328,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     if (hint) {
       var sel = !wasOn && g && groupPlans(g).length ? groupPlans(g)[Number(btn.getAttribute("data-plan"))] : null;
       var anyItems = g && groupPlans(g).some(function (p) { return Array.isArray(p.items) && p.items.length; });
-      hint.textContent = sel ? "Selected: " + sel.name : planHint(g, anyItems);
+      hint.textContent = sel ? ((sel.priceOnly || sel.displayName) ? "Package selected" : "Selected: " + sel.name) : planHint(g, anyItems);
     }
     card.querySelectorAll(".plan[data-plan]").forEach(function (b) {
       if (b.hasAttribute("aria-expanded")) b.setAttribute("aria-expanded", String(b.getAttribute("aria-pressed") === "true"));

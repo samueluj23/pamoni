@@ -170,17 +170,18 @@ function staticListing(g) {
   h.push('</div></div>');
   if (catOf(g)) h.push('<p>' + esc(catOf(g)) + (g.preview ? "" : ". Verified by Pamoni") + '</p>');
   var facts = [];
+
   if (Array.isArray(g.facts)) g.facts.forEach(function (f) { if (f && f.label && f.value) facts.push([f.label, f.value]); });
   else [["Cycle", g.cycle], ["Schedule", g.schedule], ["Distribution", g.distribution], ["Entry fee", g.entry]].forEach(function (f) { if (f[1]) facts.push(f); });
   if (facts.length) h.push('<ul>' + facts.map(function (f) { return '<li>' + esc(f[0]) + ": " + esc(f[1]) + '</li>'; }).join("") + '</ul>');
   var photos = Array.isArray(g.photos) ? g.photos.filter(function (p) { return p && p.src; }) : [];
-  if (photos.length) h.push('<div class="photo-strip">' + photos.map(function (p, i) { return '<img src="../' + esc(stripThumb(p.src)) + '" alt="' + esc(p.alt || p.caption || g.name) + '" width="160" height="100"' + (i === 0 ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async">'; }).join("") + '</div>');
+  if (photos.length) h.push('<div class="' + (g.heroPhoto ? 'photos photos-hero' : '') + ' photo-strip">' + photos.map(function (p, i) { return '<img src="../' + esc(stripThumb(p.src)) + '" alt="' + esc(p.alt || p.caption || g.name) + '" width="160" height="100"' + (i === 0 ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async">'; }).join("") + '</div>');
   var plans = plansOf(g);
   if (plans.length) {
     h.push('<h2>' + esc(g.plansTitle || "Packages") + '</h2>');
     plans.forEach(function (p) {
       var price = p.monthly || p.price || "";
-      h.push('<h3>' + esc(p.name) + (price ? ", " + esc(price) + (p.unit ? " " + esc(p.unit) : "") : "") + '</h3>');
+      h.push('<h3>' + (p.priceOnly ? esc(price) + (g.priceUnit ? " " + esc(g.priceUnit) : "") : esc(p.displayName || p.name) + (price ? ", " + esc(price) + (p.unit ? " " + esc(p.unit) : "") : "")) + '</h3>');
       var alt = [p.weekly ? p.weekly + " weekly" : "", p.total || ""].filter(Boolean).join(", ");
       if (alt) h.push('<p>' + esc(alt) + '</p>');
       if (Array.isArray(p.items) && p.items.length) h.push('<ul>' + p.items.map(function (it) { return '<li>' + esc(it) + '</li>'; }).join("") + '</ul>');
