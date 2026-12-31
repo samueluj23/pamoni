@@ -64,3 +64,12 @@ What the site does with the data:
 ## Analytics
 
 Every page loads `analytics.js`, which loads GA4 (G-4ZNG1S0WMS) unless the browser is excluded with the owner's `?me=` link. Outreach links use `?from=wa`, `fb`, `ig`, `x`, `status`, `tt` or `share`.
+
+## Cloudflare
+
+Prepare a separate Workers deployment with node scripts/build-cloudflare.js.
+Set the public Turnstile site key and staging host in cloudflare/config.json first.
+Use --prepare only to build before those settings exist; protected forms remain blocked until Turnstile is configured.
+The output is ../pamoni-cloudflare/. Store TURNSTILE_SECRET only as a Cloudflare Worker secret.
+Deploy with npx wrangler deploy --config ../pamoni-cloudflare/wrangler.json.
+GitHub Pages continues to use the original files until the domain is moved.
