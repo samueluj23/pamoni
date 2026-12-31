@@ -605,34 +605,34 @@ window.LIVE_GROUPS = [
   {
     "name": "Annie's Super Stores",
     "slug": "annies",
-    "updatedAt": "2026-12-31T13:43:00+01:00",
-    "statusHeadline": "Crayfish, oporo, snails and stockfish",
+    "updatedAt": "2026-12-31T14:52:02+01:00",
+    "statusHeadline": "Snail, bonga, magala and oporo",
     "statusPrice": "",
     "statusPhotos": [
       {
-        "src": "assets/groups/annies-o9s6hy-nembe-oporo.jpg",
+        "src": "assets/groups/annies-o9s6hy-dried-snail.jpg",
         "focusX": 0.5,
-        "focusY": 0.47
+        "focusY": 0.49
       },
       {
-        "src": "assets/groups/annies-o9s6hy-nembe-crayfish.jpg",
+        "src": "assets/groups/annies-o9s6hy-deboned-bonga.jpg",
         "focusX": 0.5,
-        "focusY": 0.5
+        "focusY": 0.57
       },
       {
-        "src": "assets/groups/annies-o9s6hy-snails.jpg",
+        "src": "assets/groups/annies-o9s6hy-bayelsa-magala.jpg",
         "focusX": 0.5,
         "focusY": 0.53
       },
       {
-        "src": "assets/groups/annies-o9s6hy-stockfish.jpg",
+        "src": "assets/groups/annies-o9s6hy-nembe-oporo.jpg",
         "focusX": 0.5,
-        "focusY": 0.5
+        "focusY": 0.51
       }
     ],
     "verified": false,
     "ogDescription": "Annie's Super Stores sells crayfish, seafood, dried fish, stockfish and other foodstuffs. Based in Elelenwo, Port Harcourt, with nationwide delivery. Order on WhatsApp.",
-    "ogImage": "assets/share/annies.jpg",
+    "ogImage": "assets/share/annies-20261231.jpg",
     "tag": "Founding Seller",
     "category": "Food marts and wholesalers",
     "listingType": "seller",
@@ -823,8 +823,24 @@ window.LIVE_GROUPS = [
     "photosTitle": "Our foodstuff",
     "photos": [
       {
+        "src": "assets/groups/annies-o9s6hy-dried-snail.jpg",
+        "alt": "Dark dried snails heaped above the rim of a red tomato paste tin",
+        "caption": "Dried snail"
+      },
+      {
+        "src": "assets/groups/annies-o9s6hy-deboned-bonga.jpg",
+        "alt": "A hand holding a yellow bucket overflowing with dry golden deboned bonga fish",
+        "caption": "Deboned bonga"
+      },
+      {
+        "src": "assets/groups/annies-o9s6hy-bayelsa-magala.jpg",
+        "alt": "Large pieces of brown smoked Bayelsa magala stacked in an orange bucket",
+        "caption": "Bayelsa magala (smoked fish)"
+      },
+      {
         "src": "assets/groups/annies-o9s6hy-nembe-oporo.jpg",
-        "alt": "Nembe oporo piled in and around a basket"
+        "alt": "Nembe oporo dried prawns piled in and around a round basket",
+        "caption": "Nembe oporo (dried prawns)"
       },
       {
         "src": "assets/groups/annies-o9s6hy-nembe-crayfish.jpg",
@@ -837,10 +853,6 @@ window.LIVE_GROUPS = [
       {
         "src": "assets/groups/annies-o9s6hy-stockfish.jpg",
         "alt": "A hand holding a large piece of stockfish above more stockfish"
-      },
-      {
-        "src": "assets/groups/annies-o9s6hy-deboned-bonga.jpg",
-        "alt": "Deboned bonga in a yellow bucket"
       },
       {
         "src": "assets/groups/annies-o9s6hy-river-catfish.jpg",
