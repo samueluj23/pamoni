@@ -1910,7 +1910,13 @@ body[data-page-group="rukkies"] .listing-detail .photos.photos-hero .photo-thumb
 .pl-state-wrap svg{position:absolute;width:17px;height:17px;pointer-events:none;z-index:1;color:var(--leaf)}
 .pl-state-wrap .pl-state-pin{left:12px}
 .pl-state-wrap .pl-state-chevron{right:12px;color:#3E4842}
-.pl-count{margin:16px 0 8px;color:var(--slate);font-size:.8125rem;line-height:1.4;min-height:18px}
+.pl-count-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:16px 0 8px;min-height:18px}
+.pl-count{margin:0;min-width:0;overflow-wrap:anywhere;color:var(--slate);font-size:.8125rem;line-height:1.4;min-height:18px}
+.pl-count-clear{position:relative;z-index:2;display:block;flex:none;margin:0 0 0 auto;padding:0;border:0;border-radius:4px;background:none;color:var(--slate);font:500 .8125rem/1.4 var(--body);text-decoration:underline;text-decoration-color:rgba(94,103,97,.55);text-underline-offset:3px;cursor:pointer;white-space:nowrap}
+.pl-count-clear[hidden]{display:none}
+.pl-count-clear::before{content:"";position:absolute;top:50%;left:50%;width:56px;height:44px;transform:translate(-50%,-50%)}
+.pl-count-clear:hover,.pl-count-clear:active{color:var(--pine);text-decoration-color:currentColor}
+.pl-count-clear:focus-visible{outline:3px solid var(--leaf);outline-offset:2px;color:var(--pine)}
 
 .directory.directory-compact{display:block}
 .pl-list{list-style:none;margin:0;padding:0;background:#fff;border:1px solid var(--line-strong);border-radius:14px;overflow:hidden}
@@ -2082,8 +2088,6 @@ a.hp-row{text-decoration:none;color:inherit}
 .more-all:focus-visible{outline:3px solid var(--leaf);outline-offset:2px;border-radius:6px}
 
 /* Find page: empty results and narrow screens */
-.find-page .pl-count-empty{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.find-page .pl-count-empty+#pl-results{margin-top:16px}
 .find-page .pl-empty{padding:28px 12px 20px}
 .find-page .pl-empty h2{font-size:1.125rem;line-height:1.3;margin:0 0 18px;overflow-wrap:break-word;text-wrap:balance}
 .find-page .pl-empty .pl-empty-copy{margin:-12px 0 18px}

@@ -16,7 +16,7 @@
 
   var esc = D.esc;
   var all = D.live(window.PAMONI_DIRECTORY);
-  var input = $("pl-search"), statePicker = $("pl-state"), verifiedToggle = $("pl-verified");
+  var input = $("pl-search"), statePicker = $("pl-state"), verifiedToggle = $("pl-verified"), clearButton = $("pl-count-clear");
   var state = { q: "", state: "All", type: "all", verified: false };
   var limit = 12;
   var suggestions = [];
@@ -152,6 +152,7 @@
     var count = $("pl-count");
     count.textContent = describe(state, list.length);
     count.classList.toggle("pl-count-empty", !list.length);
+    clearButton.hidden = isClear(state);
     suggestions = [];
     if (!list.length) {
       suggestions = findSuggestions();
@@ -201,9 +202,21 @@
     var b = e.target.closest("[data-type]");
     if (!b) return;
     var t = b.getAttribute("data-type");
-    if (t === state.type) return;
-    state.type = t; changed();
+    var resetVerified = t === "all" && state.verified;
+    if (t === state.type && !resetVerified) return;
+    state.type = t;
+    if (t === "all") state.verified = false;
+    changed();
   });
+  function clearFilters() {
+    state = { q: "", state: "All", type: "all", verified: false };
+    input.value = "";
+    limit = 12;
+    render();
+    try { history.pushState(history.state, "", location.pathname + location.hash); } catch (e) {}
+    focusResults();
+  }
+  clearButton.addEventListener("click", clearFilters);
   results.addEventListener("click", function (e) {
     var suggestion = e.target.closest("[data-suggest]");
     if (suggestion) {
@@ -216,10 +229,7 @@
       return;
     }
     if (e.target.closest("[data-clear]")) {
-      state = { q: "", state: "All", type: "all", verified: false };
-      input.value = "";
-      changed();
-      focusResults();
+      clearFilters();
       return;
     }
     if (e.target.closest("#pl-more")) {

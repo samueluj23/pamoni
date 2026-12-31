@@ -922,7 +922,7 @@ function findPage() {
     '</div>',
     '<label class="pl-state-wrap" for="pl-state"><svg class="icon pl-state-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><select id="pl-state" aria-label="State"><option value="All">All states</option></select><svg class="icon pl-state-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></label>',
     '</div>',
-    '<p class="pl-count" id="pl-count" role="status" aria-live="polite"></p>',
+    '<div class="pl-count-row"><p class="pl-count" id="pl-count" role="status" aria-live="polite"></p><button type="button" class="pl-count-clear" id="pl-count-clear" aria-label="Clear all filters" aria-controls="pl-results" hidden>Clear</button></div>',
     '<div id="pl-results" aria-busy="true">LOADING</div>'.replace("LOADING", '<div class="pl-loading" role="status"><span class="sr-only">Loading sellers and groups</span><div class="pl-skeleton" aria-hidden="true"><i></i><span><b></b><b></b></span></div><div class="pl-skeleton" aria-hidden="true"><i></i><span><b></b><b></b></span></div><div class="pl-skeleton" aria-hidden="true"><i></i><span><b></b><b></b></span></div></div>'),
     '<noscript><p class="pl-empty">Turn on JavaScript to search and filter sellers and groups. You can also <a href="../#groups">visit the Pamoni home page</a>.</p></noscript>'
   ].join("\n");
