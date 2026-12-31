@@ -7,7 +7,7 @@
 <!-- Built by scripts/build-group-pages.js. Edit data/groups.js, then rebuild. -->
 <!-- Cookieless GoatCounter analytics, loaded by analytics.js -->
 <script src="../analytics.js?v=c554a7cb5ccd" defer></script>
-<script src="../contact-email.js?v=20261231ap" defer></script>
+<script src="../contact-email.js?v=20261231aq" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>Find food sellers and groups in Nigeria | Pamoni</title>
@@ -35,10 +35,10 @@
 <link rel="manifest" href="../site.webmanifest">
 <link rel="preload" href="../assets/jakarta-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../styles.css?v=20261231ap">
-<script src="../data/directory.js?v=20261231ap" defer></script>
-<script src="../directory.js?v=20261231ap" defer></script>
-<script src="../find.js?v=20261231ap" defer></script>
+<link rel="stylesheet" href="../styles.css?v=20261231aq">
+<script src="../data/directory.js?v=20261231aq" defer></script>
+<script src="../directory.js?v=20261231aq" defer></script>
+<script src="../find.js?v=20261231aq" defer></script>
 <noscript><style>a[data-contact],a[data-email]{display:none!important}noscript.contact-fallback{display:contents}</style></noscript>
 </head>
 <body data-root="../" data-price-page="find">
@@ -53,9 +53,9 @@
 <form id="pl-form" role="search" action="/find" method="get"><label class="search"><span class="sr-only">Search by name or food item</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="search" id="pl-search" name="q" placeholder="Search by name or food item" autocomplete="off" enterkeyhint="search"></label></form>
 <div class="pl-control-line">
 <div class="pl-switch" role="group" aria-label="Show groups or sellers"><button type="button" data-type="all" aria-pressed="true">All</button><button type="button" data-type="groups" aria-pressed="false">Groups</button><button type="button" data-type="sellers" aria-pressed="false">Sellers</button></div>
-<label class="pl-other-wrap"><span class="sr-only">Choose another state</span><select id="pl-other"><option value="">Other states</option></select></label>
+<button type="button" class="pl-verified-toggle" id="pl-verified" aria-pressed="false"><svg class="verified-seal" viewBox="0 0 24 24" aria-hidden="true"><path class="seal-shape" d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path class="seal-check" d="m9 12 2 2 4-4"/></svg><span>Verified</span></button>
 </div>
-<div class="pl-chips" id="pl-states" role="group" aria-label="Filter by state"></div>
+<label class="pl-state-wrap" for="pl-state"><svg class="icon pl-state-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><select id="pl-state" aria-label="State"><option value="All">All states</option></select><svg class="icon pl-state-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></label>
 </div>
 <p class="pl-count" id="pl-count" role="status" aria-live="polite"></p>
 <div id="pl-results" aria-busy="true"><div class="pl-loading" role="status"><span class="sr-only">Loading sellers and groups</span><div class="pl-skeleton" aria-hidden="true"><i></i><span><b></b><b></b></span></div><div class="pl-skeleton" aria-hidden="true"><i></i><span><b></b><b></b></span></div><div class="pl-skeleton" aria-hidden="true"><i></i><span><b></b><b></b></span></div></div></div>
