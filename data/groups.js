@@ -127,7 +127,6 @@ window.LIVE_GROUPS = [
       ] }
     ],
     defaultPlan: 0,
-    packagesNote: "Each package has basic food items. Tap any package to compare items. You can also message MIMI on WhatsApp for full details.",
     terms: "Free registration, foodstuff only, no cash payouts",
     verification: "Verified by Pamoni.",
     whatsapp: "07064721718",
@@ -192,13 +191,12 @@ window.LIVE_GROUPS = [
     howItWorksTitle: "How it works",
     howItWorks: [
       { label: "Payment deadline", text: "Pay from January to December 2027. All payments must be done by 30 November 2027, including December's." },
-      { label: "Collection", text: "Items are ready from the first week of December 2027. Pick up yourself, or ask for delivery. Delivery terms apply." },
-      { label: "Clearance fee", text: "A \u20A62,000 clearance fee applies on collection day." },
+      { label: "Collection", text: "Ready from the first week of December 2027. Pick up or ask for delivery, subject to delivery terms." },
+      { label: "Clearance fee", text: "Pay a \u20A62,000 clearance fee when collecting." },
       { label: "Price changes", text: "If food prices go up, members are told and may pay a little more. If prices go down, extra items are added to your package." },
       { label: "Refunds", text: "All payments are non-refundable. Read the rules before your first payment." },
       { label: "Referral bonus", text: "There is a referral bonus for eligible members." }
     ],
-    packagesNote: "Each package shows its daily, weekly and monthly price. Tap any package to see what is inside. You can also message Rewagold Food Hub on WhatsApp for full details.",
     whatsapp: "08132514517",
     whatsappDisplay: "0813 251 4517",
     whatsappText: "Hi Rewagold Food Hub, I found your group on Pamoni and would like to join.",
@@ -226,7 +224,7 @@ window.LIVE_GROUPS = [
       { label: "Food delivery", value: "First week of December 2027" },
       { label: "Payment", value: "\u20A64,000 weekly, Monday or Sunday" },
       { label: "Delivery", value: "Nationwide" },
-      { label: "Plan", value: "VEE 2027 Foodstuffs Contributions" }
+      { label: "Payment method", value: "Transfer only" }
     ],
     dates: [
       { label: "Starts", value: "3 Jan 2027" },
@@ -244,12 +242,9 @@ window.LIVE_GROUPS = [
       ] }
     ],
     defaultPlan: 0,
-    packagesNote: "Motto: Little Contributions, Greater Blessings. Tap the package to see what members get. You can also message Vee Foodstuffs on WhatsApp for full details.",
+    packagesNote: "Motto: Little Contributions, Greater Blessings.",
     howItWorksTitle: "How it works",
     howItWorks: [
-      { label: "Payment", text: "Pay \u20A64,000 weekly, on Monday or Sunday. Payment is by transfer only." },
-      { label: "Dates", text: "Contributions run from 3 January 2027 to 28 November 2027. Members get their foodstuffs in the first week of December 2027." },
-      { label: "Delivery", text: "Nationwide delivery." },
       { label: "Refunds", text: "After payment starts, the money is non-refundable. There is no cash back, only foodstuffs." }
     ],
     whatsapp: "08137664214",

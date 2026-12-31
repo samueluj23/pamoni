@@ -443,7 +443,8 @@ function joinButtons(cityName, root) {
 
 function cityLinkList(except, prefix) {
   return '<ul class="city-cards" id="city-cards">' + (PRICES.cities || []).filter(function (c) { return c.slug !== except; }).map(function (c) {
-    return '<li><a class="city-card" href="' + prefix + esc(c.slug) + '/"><strong>Food prices in ' + esc(c.name) + '</strong><span>' + esc(cityState(c.slug).rows ? "See prices" : "Weekly prices start in January") + '</span></a></li>';
+    var has = cityState(c.slug).rows;
+    return '<li><a class="city-card" href="' + prefix + esc(c.slug) + '/"><strong><span class="sr-only">Food prices in </span>' + esc(c.name) + '</strong>' + (has ? '<span>See prices</span>' : '') + '</a></li>';
   }).join("") + "</ul>";
 }
 
@@ -477,7 +478,7 @@ function paidFormHTML(presetSlug) {
   return [
     '<section class="price-paid" id="paid" aria-labelledby="paid-title">',
     '  <h2 id="paid-title">What did you pay today?</h2>',
-    '  <p class="price-paid-lead">Bought foodstuff this week? Tell us the price. We check every price before it shows on the page.</p>',
+    '  <p class="price-paid-lead">We check every price before it shows here.</p>',
     '  <form class="paid-form" id="paid-form" novalidate>',
     '    <input class="hp-field" type="text" name="botcheck" id="paid-honey" tabindex="-1" autocomplete="off" aria-hidden="true">',
     '    <div class="paid-grid">',
@@ -514,7 +515,7 @@ function cityPage(city) {
     '<div id="price-filled"' + (st.rows ? "" : " hidden") + '>',
     '  <p class="prices-updated" id="price-updated"></p>',
     '  <div class="prices-block"><ul class="price-list" id="price-rows"></ul>',
-    '  <p class="price-note">Each price is a range of what sellers, Organizers and shoppers reported. Prices can change during the week, so confirm on WhatsApp before you pay.</p></div>',
+    '  <p class="price-note">Ranges from sellers, Organizers and shoppers. Confirm on WhatsApp before you pay.</p></div>',
     '  <div class="prices-block" id="price-sellers-wrap" hidden><div class="seller-cards" id="price-sellers"></div></div>',
     '  <p class="price-report" id="price-report"><a href="https://wa.me/2348036230712?text=' + encodeURIComponent("Hi Pamoni, I want to report a wrong price on the " + city.name + " prices page.") + '" target="_blank" rel="noopener">Report a wrong price</a></p>',
     "</div>",
@@ -551,11 +552,12 @@ function cityPage(city) {
 }
 
 function pricesHome() {
+  var anyRows = (PRICES.cities || []).some(function (c) { return cityState(c.slug).rows > 0; });
   var anyIndexable = (PRICES.cities || []).some(function (c) { return cityState(c.slug).indexable; });
   var body = [
     '<nav class="crumbs" aria-label="Breadcrumb"><a href="../">Pamoni</a><span class="crumb-item"><span class="crumb-sep" aria-hidden="true"></span><span aria-current="page">Prices</span></span></nav>',
     "<h1>Food prices by city</h1>",
-    '<p class="prices-intro">Weekly food prices from sellers, Organizers and shoppers. Pick your city.</p>',
+    (anyRows ? '<p class="prices-intro">Weekly price ranges from sellers, Organizers and shoppers.</p>' : '<p class="prices-intro">Weekly prices from sellers, Organizers and shoppers start in January.</p>'),
     cityLinkList("", ""),
     paidFormHTML("")
   ].join("\n    ");

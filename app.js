@@ -529,7 +529,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
         reviewsHTML(g, id, isExample) +
         (PAGE_GROUP && groupSlug(g) === PAGE_GROUP && !isExample ? beforePayHTML(g, isPreview) : '') +
         '<div class="action-row">' + cta + shareBtn + '</div>' +
-        '<p class="listing-foot">Payments go directly to the group.</p>' +
+        (PAGE_GROUP && groupSlug(g) === PAGE_GROUP && !isPreview && !isExample ? '' : '<p class="listing-foot">Payments go directly to the group.</p>') +
         claimHTML(g, isExample) +
       '</div></article>';
   }
@@ -540,11 +540,11 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     return '<section class="before-pay" aria-labelledby="before-pay-title">' +
       '<h2 class="before-pay-title" id="before-pay-title">Before you pay</h2>' +
       '<ul class="before-pay-list">' +
-      '<li>Confirm the bank account name matches ' + who + '.</li>' +
-      '<li>Start with a smaller package if this is your first order.</li>' +
-      '<li>Keep your transfer receipt and WhatsApp messages until delivery.</li>' +
+      '<li>Match the bank account name to ' + who + '.</li>' +
+      '<li>Start with a smaller package on your first order.</li>' +
+      '<li>Keep receipts and WhatsApp messages until delivery.</li>' +
       '</ul>' +
-      (isPreview ? '' : '<p class="before-pay-verified">' + shield + '<span>Verified by Pamoni' + (date ? ', ' + esc(date) : '') + '</span></p>') +
+      (isPreview || !date ? '' : '<p class="before-pay-verified">' + shield + '<span>Verified by Pamoni, ' + esc(date) + '</span></p>') +
       '</section>';
   }
 

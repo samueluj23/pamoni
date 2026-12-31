@@ -326,8 +326,8 @@
     if (!list) return;
     list.innerHTML = (P.cities || []).map(function (c) {
       var rows = cityRows(P, c.slug);
-      var sub = rows.length ? "Updated " + niceDate(latestOf(rows)) : "Weekly prices start in January";
-      return '<li><a class="city-card" href="' + esc(c.slug) + '/"><strong>Food prices in ' + esc(c.name) + '</strong><span>' + esc(sub) + '</span></a></li>';
+      var sub = rows.length ? "Updated " + niceDate(latestOf(rows)) : "";
+      return '<li><a class="city-card" href="' + esc(c.slug) + '/"><strong><span class="sr-only">Food prices in </span>' + esc(c.name) + '</strong>' + (sub ? '<span>' + esc(sub) + '</span>' : '') + '</a></li>';
     }).join("");
     return;
   }
