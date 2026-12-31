@@ -320,10 +320,11 @@ window.PREVIEW_GROUPS = [
     name: "Victory Foodstuff Ventures",
     slug: "victory",
     preview: true,
-    ogDescription: "Preview page for Victory Foodstuff Ventures, a foodstuff seller with nationwide delivery. Stockfish heads, dried fish, periwinkle, dried prawns, crayfish, pepper, egusi and ogbono.",
+    ogDescription: "Preview page for Victory Foodstuff Ventures, a foodstuff seller in Lagos with nationwide delivery. Stockfish heads, dried fish, periwinkle, dried prawns, crayfish, pepper, egusi and ogbono.",
     tag: "Preview",
     category: "Food marts and wholesalers",
-    location: "Nationwide delivery",
+    city: "Lagos",
+    location: "Lagos. Nationwide delivery",
     facts: [
       { label: "Orders", value: "On WhatsApp" }
     ],
