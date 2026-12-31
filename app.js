@@ -741,6 +741,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     var datesHTML = dates.length ? '<dl class="dc-dates">' + dates.map(function (d) { return '<div><dt>' + esc(d.label) + '</dt><dd>' + esc(d.value) + '</dd></div>'; }).join("") + '</dl>' : '';
     var meta = [];
     if (!g.example && g.verified !== false) meta.push('<button type="button" class="dc-checked verify-open" data-verify-open aria-haspopup="dialog" aria-label="Verified by Pamoni. See what Verified means">' + shield + '<span>Verified by Pamoni</span></button>');
+    if (!g.example && !g.preview && g.tag === "Founding Seller") meta.push('<span class="tag dc-founding">Founding Seller</span>');
     var done = Number(g.deliveriesDone);
     if (!g.example && done >= 1) meta.push('<span class="dc-deliveries">' + done + (done === 1 ? " delivery done" : " deliveries done") + "</span>");
     if (catOf(g)) meta.push('<span class="dc-cat">' + esc(catOf(g)) + '</span>');

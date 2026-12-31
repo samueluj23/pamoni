@@ -578,8 +578,13 @@
       var cta = listing.querySelector(".action-row .cta-btn[data-wa]");
       if (cta) {
         var last = cta.childNodes[cta.childNodes.length - 1];
-        if (last && last.nodeType === 3) last.nodeValue = "Join this group";
-        cta.setAttribute("aria-label", "Join this group on WhatsApp");
+        if (g.isSeller) {
+          if (last && last.nodeType === 3) last.nodeValue = "Message on WhatsApp";
+          cta.setAttribute("aria-label", "Message " + g.name + " on WhatsApp");
+        } else {
+          if (last && last.nodeType === 3) last.nodeValue = "Join this group";
+          cta.setAttribute("aria-label", "Join this group on WhatsApp");
+        }
       }
       var row = listing.querySelector(".action-row");
       if (row && row.parentNode) {

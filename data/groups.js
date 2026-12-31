@@ -7,7 +7,8 @@
   {
     name: "Group name",
     slug: "group-name",        // Optional. Page name used in /slug/ (and old ?group=slug links). Leave out to build one from the name.
-    tag: "Founding Group",
+    tag: "Founding Group",     // Founding listings automatically show "Founding Seller" for seller categories.
+    // Optional: listingType: "seller" or "group" overrides the category for this label.
     status: "Open",            // Open, Filling fast, Waitlist or Closed
     open: true,
     category: "Foodstuff savings",  // one of the nine names in PAMONI_CATEGORIES below
@@ -400,7 +401,7 @@ window.LIVE_GROUPS = [
     slug: "victory",
     verified: false,
     ogDescription: "Victory Foodstuff Ventures is a foodstuff seller in Lagos with nationwide delivery. Stockfish heads, dried fish, periwinkle, dried prawns, crayfish, pepper, egusi and ogbono.",
-    tag: "Founding Group",
+    tag: "Founding Seller",
     category: "Food marts and wholesalers",
     city: "Lagos",
     country: "Nigeria",
@@ -682,3 +683,28 @@ window.PREVIEW_GROUPS = [
   },
 
 ];
+
+/* Seller-type founding listings get "Founding Seller" everywhere: page, directory and Status picture. */
+window.PAMONI_SELLER_CATEGORIES = [
+  "Fresh produce sellers", "Farm direct", "Food marts and wholesalers",
+  "Festive hampers and packages", "Soup and kitchen prep"
+];
+(function () {
+  function normalize(g) {
+    if (!g) return;
+    var raw = String(g.category || "").trim();
+    var category = window.PAMONI_CATEGORY_ALIASES[raw] || raw;
+    var type = String(g.listingType || "").trim().toLowerCase();
+    var seller = type ? type === "seller" : (window.PAMONI_SELLER_CATEGORIES.indexOf(category) !== -1 || !!String(g.sellsTo || "").trim());
+    g.isSeller = seller;
+    if (g.preview || g.example) return;
+    var t = String(g.tag || "").trim();
+    if (t === "Founding Group" || t === "Founding Seller" || !t) {
+      if (seller) g.tag = "Founding Seller";
+      else if (t === "Founding Seller") g.tag = "Founding Group";
+    }
+  }
+  (window.LIVE_GROUPS || []).forEach(normalize);
+  // Previews keep their Preview label.
+  (window.PREVIEW_GROUPS || []).forEach(normalize);
+})();
