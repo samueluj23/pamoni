@@ -67,10 +67,30 @@
     for (var i = 0; i < list.length; i++) if (String(list[i].name || "").trim().toLowerCase() === key) return list[i];
     return null;
   }
+  function cleanGroupLink(slug) { return groupLink(slug).replace(/\/+$/, ""); }
+  function lowestPlan(g) {
+    var best = null;
+    plansOf(g).forEach(function (p) {
+      var n = toNumber(p && (p.monthly || p.price));
+      if (n && (!best || n < best.amount)) best = { amount: n, plan: p };
+    });
+    return best;
+  }
+  function planUnitOf(g, p) {
+    var raw = p && p.unit != null ? p.unit : (g && g.priceUnit != null ? g.priceUnit : "");
+    return String(raw || "").trim().toLowerCase();
+  }
+  function unitPhrase(u) {
+    if (u === "daily" || u === "/day" || u === "per day" || u === "day") return "a day";
+    if (u === "weekly" || u === "/wk" || u === "/week" || u === "per week" || u === "week") return "a week";
+    if (u === "monthly" || u === "/mo" || u === "/month" || u === "per month" || u === "month" || !u) return "a month";
+    if (u === "yearly" || u === "/yr" || u === "/year" || u === "per year" || u === "year") return "a year";
+    if (u.charAt(0) === "/") return "per " + u.slice(1);
+    return u;
+  }
   function lowestMonthly(g) {
-    var min = 0;
-    plansOf(g).forEach(function (p) { var n = toNumber(p.monthly); if (n && (!min || n < min)) min = n; });
-    return min;
+    var best = lowestPlan(g);
+    return best ? best.amount : 0;
   }
   var MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   var MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -367,12 +387,16 @@
 
   /* ---------- Share to Status ---------- */
   function statusText(g, slug) {
-    var low = lowestMonthly(g);
+    var best = lowestPlan(g);
+    var low = best ? best.amount : 0;
     var pending = g.verified === false;
+    var count = plansOf(g).length;
     var lines = [g.name + (g.city ? " in " + g.city : "") + (pending ? " is now on Pamoni." : " is now Verified on Pamoni.")];
-    var period = pending && g.priceUnit === "weekly" ? " a week." : pending && g.priceUnit === "daily" ? " a day." : " a month.";
-    if (low) lines.push("Packages start from " + naira(low) + period);
-    lines.push((pending ? (low ? "See packages and prices here: " : "See products here: ") : "See packages, prices and past deliveries here: ") + groupLink(slug));
+    if (low) {
+      var phrase = unitPhrase(planUnitOf(g, best.plan));
+      lines.push((count === 1 ? "Package is " : "Packages start from ") + naira(low) + " " + phrase + ".");
+    }
+    lines.push((pending ? (low ? "See packages and prices here: " : "See products here: ") : "See packages, prices and past deliveries here: ") + cleanGroupLink(slug));
     return lines.join("\n");
   }
   function statusShareHTML(g, slug) {
@@ -512,10 +536,28 @@
       var hy = 42 + Math.round(hs * .78);
       lines.forEach(function (line, i) { ctx.fillText(line, M, hy + i * lh); });
 
-      var footH = 164, footTop = H - footH;
+      var footH = 156, footTop = H - footH;
       var price = sellerStatusPrice(g);
-      // The price slot stays empty and shows no placeholder until a price exists.
-      var infoTop = footTop - 190;
+      var isVerifiedSeller = g.verified !== false;
+      var sellerTag = g.preview ? "" : String(g.tag || "");
+      var place = String(g.state && g.state === g.city ? g.state : (g.city || g.state || g.location || ""));
+      // Check whether place, badge and price fit on one row without touching.
+      var badgeW = 0;
+      if (isVerifiedSeller) {
+        ctx.font = "700 29px " + J;
+        badgeW = ctx.measureText("Verified by Pamoni").width + 74;
+      } else if (sellerTag) {
+        ctx.font = "700 29px " + J;
+        badgeW = ctx.measureText(sellerTag).width + 36;
+      }
+      var priceW = 0;
+      if (price) {
+        fit(price, 800, 42, 30, J, 330);
+        priceW = ctx.measureText(price).width;
+      }
+      var maxPlaceSameRow = (W - M * 2) - (badgeW ? badgeW + 24 : 0) - (priceW ? priceW + 24 : 0);
+      var twoInfoRows = !!(place && (badgeW || priceW) && maxPlaceSameRow < 220);
+      var infoTop = footTop - (twoInfoRows ? 248 : 194);
       var gridTop = hy + (lines.length - 1) * lh + 54;
       var gridBottom = infoTop - 4;
       var gridW = W - M * 2, gridH = gridBottom - gridTop, gap = 12;
@@ -547,30 +589,35 @@
         ctx.restore();
       }
 
-      var nameY = infoTop + 66;
+      var nameY = infoTop + 64;
       ctx.fillStyle = "#06241C";
-      fit(g.name, 700, 52, 36, J, W - M * 2);
+      fit(g.name, 700, 52, 34, J, W - M * 2);
       ctx.fillText(g.name, M, nameY);
 
       var rowY = nameY + 62;
-      var place = String(g.state && g.state === g.city ? g.state : (g.city || g.state || g.location || ""));
-      ctx.fillStyle = "#3E4842";
-      fit(place, 600, 36, 28, I, 450);
-      ctx.fillText(place, M, rowY);
-      var tx = M + (place ? ctx.measureText(place).width + 24 : 0);
+      var badgeY = twoInfoRows ? rowY + 58 : rowY;
+      var tx = M;
+      if (place) {
+        ctx.fillStyle = "#3E4842";
+        fit(place, 600, 36, 26, I, twoInfoRows ? (W - M * 2) : Math.min(450, maxPlaceSameRow));
+        ctx.fillText(place, M, rowY);
+        if (!twoInfoRows) tx = M + ctx.measureText(place).width + 24;
+      }
 
-      var tag = g.preview ? "" : String(g.tag || "");
-      if (tag) {
+      if (isVerifiedSeller) {
         ctx.font = "700 29px " + J;
-        var tw = ctx.measureText(tag).width + 36;
-        ctx.fillStyle = "#F1EADB"; roundRect(ctx, tx, rowY - 34, tw, 47, 10); ctx.fill();
-        ctx.fillStyle = "#06241C"; ctx.fillText(tag, tx + 18, rowY);
-
+        ctx.fillStyle = "#E4F1E9"; roundRect(ctx, tx, badgeY - 36, badgeW, 50, 25); ctx.fill();
+        drawVerifiedSeal(ctx, tx + 14, badgeY - 26, 30);
+        ctx.fillStyle = "#14664A"; ctx.fillText("Verified by Pamoni", tx + 52, badgeY - 1);
+      } else if (sellerTag) {
+        ctx.font = "700 29px " + J;
+        ctx.fillStyle = "#F1EADB"; roundRect(ctx, tx, badgeY - 34, badgeW, 47, 10); ctx.fill();
+        ctx.fillStyle = "#06241C"; ctx.fillText(sellerTag, tx + 18, badgeY);
       }
       if (price) {
         ctx.fillStyle = "#14664A";
-        fit(price, 800, 42, 30, J, 330);
-        ctx.textAlign = "right"; ctx.fillText(price, W - M, rowY); ctx.textAlign = "left";
+        fit(price, 800, 42, 28, J, 330);
+        ctx.textAlign = "right"; ctx.fillText(price, W - M, badgeY); ctx.textAlign = "left";
       }
 
       ctx.fillStyle = "#0B3B2E"; ctx.fillRect(0, footTop, W, footH);
@@ -578,10 +625,12 @@
       if (logo) {
         ctx.save(); roundRect(ctx, M, markY, mark, mark, 20); ctx.clip();
         ctx.drawImage(logo, M, markY, mark, mark); ctx.restore();
+        ctx.strokeStyle = "rgba(251,247,238,.22)"; ctx.lineWidth = 2;
+        roundRect(ctx, M + 1, markY + 1, mark - 2, mark - 2, 19); ctx.stroke();
       }
-      var link = groupLink(slug).replace(/^https?:\/\//, "").replace(/\/+$/, "");
+      var link = cleanGroupLink(slug).replace(/^https?:\/\//, "");
       var linkX = logo ? M + mark + 28 : M;
-      fit(link, 800, 60, 34, J, W - M - linkX);
+      fit(link, 800, 58, 28, J, W - M - linkX);
       ctx.fillStyle = "#F8CF63"; ctx.textBaseline = "middle";
       ctx.fillText(link, linkX, footTop + footH / 2 + 2);
       ctx.textBaseline = "alphabetic";
@@ -606,11 +655,11 @@
 
   function buildStatusImage(g, slug) {
     if (g.isSeller) return buildSellerStatusImage(g, slug);
-    var W = 1080, H = 1350;
+    var W = 1080, H = 1350, M = 56, maxW = W - M * 2;
     var canvas = document.createElement("canvas");
     canvas.width = W; canvas.height = H;
     var ctx = canvas.getContext("2d");
-    var photos = Array.isArray(g.photos) ? g.photos.filter(function (p) { return p && p.src && !p.flyer; }) : [];
+    var photos = Array.isArray(g.photos) ? g.photos.filter(function (p) { return p && p.src && !p.flyer && !p.excludeFromStatus && !p.watermarked; }) : [];
     var photoSrc = g.logo || (photos[0] && photos[0].src) || "";
     if (photoSrc && !/^(https?:|data:|\/)/.test(photoSrc)) photoSrc = ROOT + photoSrc;
     var fontsReady = document.fonts && document.fonts.load ? Promise.all([
@@ -618,119 +667,219 @@
     ]).catch(function () {}) : Promise.resolve();
     return Promise.all([fontsReady, photoSrc ? loadImage(photoSrc) : Promise.resolve(null), loadImage(basePath() + "assets/pamoni-pfp-1-together-p.svg")]).then(function (res) {
       var photo = res[1], logo = res[2];
+      var J = "'Plus Jakarta Sans', sans-serif", I = "'Inter', sans-serif";
+      function fit(text, weight, size, min, family, max) {
+        while (size > min) {
+          ctx.font = weight + " " + size + "px " + family;
+          if (ctx.measureText(text).width <= max) break;
+          size -= 1;
+        }
+        ctx.font = weight + " " + size + "px " + family;
+        return size;
+      }
+
       ctx.fillStyle = "#FBF7EE"; ctx.fillRect(0, 0, W, H);
       var photoH = 760;
+      var plans = plansOf(g);
       if (photo) {
         ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, photoH); ctx.clip();
         drawCover(ctx, photo, 0, 0, W, photoH); ctx.restore();
       } else {
         ctx.fillStyle = "#0B3B2E"; ctx.fillRect(0, 0, W, photoH);
-        if (g.verified === false) {
-          ctx.textBaseline = "alphabetic";
-          ctx.fillStyle = "#FBF7EE"; ctx.font = "800 58px 'Plus Jakarta Sans', sans-serif";
-          var isRukkies = g.slug === "rukkies";
-          ctx.fillText(isRukkies ? "Choose your daily plan" : "Foodstuff contribution 2027", 80, isRukkies ? 170 : 150);
-          plansOf(g).slice(0, 3).forEach(function (p, i) {
-            var top = isRukkies ? 230 + i * 235 : 205 + i * 165;
-            ctx.fillStyle = "#FBF7EE"; roundRect(ctx, 80, top, W - 160, isRukkies ? 205 : 140, 22); ctx.fill();
+        ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = "#FBF7EE";
+        var isRukkies = g.slug === "rukkies";
+        var topTitle = isRukkies ? "Choose your daily plan" : "Foodstuff savings 2027";
+        fit(topTitle, 800, 58, 38, J, W - 160);
+        ctx.fillText(topTitle, 80, isRukkies ? 168 : 148);
+        if (plans.length === 1 && !isRukkies) {
+          var p0 = plans[0];
+          var cardX = 80, cardY = 196, cardW = W - 160, cardH = 490;
+          ctx.fillStyle = "#FBF7EE"; roundRect(ctx, cardX, cardY, cardW, cardH, 24); ctx.fill();
+          var pName = String(p0.displayName || p0.name || "Package").trim();
+          ctx.fillStyle = "#5E6761";
+          fit(pName, 600, 34, 24, I, cardW - 88);
+          ctx.fillText(pName, cardX + 44, cardY + 74);
+          var pPrice = String(p0.monthly || p0.price || "").trim();
+          var pU = planUnitOf(g, p0);
+          var pLine = pPrice ? (pPrice + (pU ? " " + pU : "")) : "Ask on WhatsApp";
+          ctx.fillStyle = "#06241C";
+          fit(pLine, 800, 86, 44, J, cardW - 88);
+          ctx.fillText(pLine, cardX + 44, cardY + 184);
+          var pItems = Array.isArray(p0.items) ? p0.items.filter(Boolean) : [];
+          if (p0.total) {
+            ctx.fillStyle = "#14664A";
+            fit(String(p0.total), 700, 32, 24, I, cardW - 88);
+            ctx.fillText(String(p0.total), cardX + 44, cardY + 236);
+          }
+          if (pItems.length) {
+            var divY = cardY + (p0.total ? 268 : 244);
+            ctx.strokeStyle = "#E4DFD2"; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(cardX + 44, divY); ctx.lineTo(cardX + cardW - 44, divY); ctx.stroke();
+            var colW = Math.floor((cardW - 88 - 32) / 2);
+            pItems.slice(0, 4).forEach(function (item, idx) {
+              var col = idx % 2, row = Math.floor(idx / 2);
+              var ix = cardX + 44 + col * (colW + 32);
+              var iy = divY + 58 + row * 58;
+              ctx.fillStyle = "#06241C";
+              fit(String(item), 600, 32, 22, I, colW);
+              ctx.fillText(String(item), ix, iy);
+            });
+            if (pItems.length > 4) {
+              var moreTxt = "Plus " + (pItems.length - 4) + " other items";
+              ctx.fillStyle = "#14664A";
+              fit(moreTxt, 700, 30, 22, I, cardW - 88);
+              ctx.fillText(moreTxt, cardX + 44, divY + 178);
+            }
+          }
+        } else if (plans.length) {
+          var shown = plans.slice(0, 3);
+          shown.forEach(function (p, i) {
+            var top = isRukkies ? 228 + i * 235 : 204 + i * 165;
+            var cardH = isRukkies ? 205 : 140;
+            var cardW = W - 160;
+            ctx.fillStyle = "#FBF7EE"; roundRect(ctx, 80, top, cardW, cardH, 22); ctx.fill();
+            var priceText = String(p.monthly || p.price || "").trim();
+            var u = planUnitOf(g, p);
+            var priceLine = priceText ? (priceText + (u ? " " + u : "")) : "";
             if (isRukkies) {
-              ctx.fillStyle = "#06241C"; ctx.font = "800 58px 'Plus Jakarta Sans', sans-serif";
-              ctx.fillText(p.monthly + " daily", 112, top + 88);
-              ctx.fillStyle = "#14664A"; ctx.font = "700 38px 'Inter', sans-serif";
-              ctx.fillText(p.total, 112, top + 153);
-              if (i === 1) {
-                ctx.font = "700 32px 'Inter', sans-serif";
-                var goat = "Includes a goat";
-                ctx.fillText(goat, W - 112 - ctx.measureText(goat).width, top + 153);
+              ctx.fillStyle = "#06241C";
+              fit(priceLine || (p.displayName || p.name || ""), 800, 58, 36, J, cardW - 64);
+              ctx.fillText(priceLine || (p.displayName || p.name || ""), 112, top + 88);
+              var rightNote = i === 1 ? "Includes a goat" : "";
+              var rightW = 0;
+              if (rightNote) {
+                ctx.fillStyle = "#14664A"; ctx.font = "700 32px " + I;
+                rightW = ctx.measureText(rightNote).width;
+                ctx.fillText(rightNote, W - 112 - rightW, top + 153);
+              }
+              if (p.total) {
+                ctx.fillStyle = "#14664A";
+                fit(String(p.total), 700, 38, 26, I, cardW - 64 - (rightW ? rightW + 24 : 0));
+                ctx.fillText(String(p.total), 112, top + 153);
               }
               return;
             }
-            ctx.fillStyle = "#06241C"; ctx.font = "700 38px 'Plus Jakarta Sans', sans-serif";
-            ctx.fillText(p.displayName || p.name, 112, top + 58);
-            ctx.fillStyle = "#14664A"; ctx.font = "700 36px 'Inter', sans-serif";
-            ctx.fillText(p.monthly + " " + (p.unit != null ? p.unit : g.priceUnit || ""), 112, top + 108);
-            if (p.total) {
-              ctx.fillStyle = "#5E6761"; ctx.font = "600 32px 'Inter', sans-serif";
-              ctx.fillText(p.total, W - 112 - ctx.measureText(p.total).width, top + 108);
+            var planName = String(p.displayName || p.name || "").trim();
+            ctx.fillStyle = "#06241C";
+            fit(planName, 700, 38, 26, J, cardW - 64);
+            ctx.fillText(planName, 112, top + 58);
+            var totalText = p.total ? String(p.total).trim() : "";
+            var totalW = 0;
+            if (totalText) {
+              ctx.fillStyle = "#5E6761";
+              fit(totalText, 600, 32, 24, I, Math.floor((cardW - 88) * 0.48));
+              totalW = ctx.measureText(totalText).width;
+              ctx.fillText(totalText, W - 112 - totalW, top + 108);
+            }
+            if (priceLine) {
+              ctx.fillStyle = "#14664A";
+              fit(priceLine, 700, 36, 24, I, cardW - 64 - (totalW ? totalW + 24 : 0));
+              ctx.fillText(priceLine, 112, top + 108);
             }
           });
         }
       }
 
-      var footTop = H - 150;
+      var barH = 156, footTop = H - barH;
       ctx.textBaseline = "alphabetic";
-      ctx.font = "800 72px 'Plus Jakarta Sans', sans-serif";
-      var nameLines = wrapText(ctx, g.name, W - 112).slice(0, 2);
-      var place = g.location || g.city || "";
-      if (g.verified === false && place && g.city) {
-        if (g.slug === "victory") place = "Lagos. Nationwide delivery";
-        else place = g.city + (g.state && g.state !== g.city ? ", " + g.state : "");
-      }
-      var low = lowestMonthly(g);
-      // Stack the text block so it always ends above the link bar
-      var blockH = nameLines.length * 84 + (place ? 64 : 0) + 92 + ((low || g.slug === "victory") ? 56 : 0);
-      var y = photoH + 92;
-      if (y + blockH - 60 > footTop - 36) y = footTop - 36 - blockH + 60;
 
-      ctx.fillStyle = "#06241C"; ctx.font = "800 72px 'Plus Jakarta Sans', sans-serif";
-      nameLines.forEach(function (ln) { ctx.fillText(ln, 56, y); y += 84; });
-      if (place) {
-        y += 4;
-        ctx.fillStyle = "#5E6761"; ctx.font = "600 40px 'Inter', sans-serif";
-        ctx.fillText(place, 56, y);
-        y += 64;
+      // Name: up to 2 lines, shrinking font if needed so long names never clip or crowd the layout
+      var nameSize = 72, nameLines = [];
+      for (; nameSize >= 42; nameSize -= 2) {
+        ctx.font = "800 " + nameSize + "px " + J;
+        nameLines = wrapText(ctx, g.name, maxW);
+        if (nameLines.length <= 2 && nameLines.every(function (l) { return ctx.measureText(l).width <= maxW; })) break;
+      }
+      if (nameLines.length > 2) nameLines = nameLines.slice(0, 2);
+      var nameLH = Math.round(nameSize * 1.16);
+
+      // Location: use short city/state when full street address is long
+      var place = String(g.location || g.city || "").trim();
+      if (g.city && (g.verified === false || place.length > 42)) {
+        place = g.city + (g.state && g.state !== g.city ? ", " + g.state : "");
       }
 
-      if (g.verified === false) {
-        var founding = g.tag || "";
-        if (founding) {
-          ctx.font = "700 36px 'Plus Jakarta Sans', sans-serif";
-          ctx.fillStyle = "#F1EADB"; roundRect(ctx, 56, y - 46, ctx.measureText(founding).width + 56, 68, 16); ctx.fill();
-          ctx.fillStyle = "#06241C"; ctx.fillText(founding, 84, y + 1);
-        }
-        y += 92;
+      var isVerified = g.verified !== false;
+      var tagText = !isVerified && !g.preview ? String(g.tag || "").trim() : "";
+      var hasBadge = isVerified || !!tagText;
+
+      var best = lowestPlan(g);
+      var low = best ? best.amount : 0;
+      var summary = "";
+      if (g.slug === "rukkies") {
+        summary = "Registration fee: ₦2,000 one time";
+      } else if (low) {
+        var phrase = unitPhrase(planUnitOf(g, best.plan));
+        if (plans.length === 1) summary = "1 package, " + naira(low) + " " + phrase;
+        else summary = plans.length + " packages from " + naira(low) + " " + phrase;
       } else {
+        summary = "Message us on WhatsApp for prices";
+      }
+
+      // Compute exact vertical stack inside [photoH + 34, footTop - 30]
+      var gapPlace = place ? 52 : 0;
+      var gapBadge = hasBadge ? 92 : 0;
+      var gapSummary = summary ? 58 : 0;
+      var contentH = nameLines.length * nameLH + gapPlace + gapBadge + gapSummary;
+      var availTop = photoH + 34;
+      var availH = (footTop - 30) - availTop;
+      var topPad = Math.max(0, Math.round((availH - contentH) / 2));
+      var y = availTop + topPad + Math.round(nameSize * 0.82);
+
+      ctx.fillStyle = "#06241C";
+      ctx.font = "800 " + nameSize + "px " + J;
+      nameLines.forEach(function (ln, idx) {
+        ctx.fillText(ln, M, y + idx * nameLH);
+      });
+      y += (nameLines.length - 1) * nameLH;
+
+      if (place) {
+        y += 52;
+        ctx.fillStyle = "#5E6761";
+        fit(place, 600, 38, 26, I, maxW);
+        ctx.fillText(place, M, y);
+      }
+
+      if (isVerified) {
+        y += 74;
         var badgeText = "Verified by Pamoni";
-        ctx.font = "700 36px 'Plus Jakarta Sans', sans-serif";
-        var bw = ctx.measureText(badgeText).width + 100;
-        ctx.fillStyle = "#E4F1E9"; roundRect(ctx, 56, y - 46, bw, 68, 34); ctx.fill();
-        drawVerifiedSeal(ctx, 74, y - 32, 40);
-        ctx.fillStyle = "#14664A"; ctx.fillText(badgeText, 126, y + 1);
-        y += 92;
+        ctx.font = "700 34px " + J;
+        var bw = ctx.measureText(badgeText).width + 96;
+        ctx.fillStyle = "#E4F1E9"; roundRect(ctx, M, y - 44, bw, 64, 32); ctx.fill();
+        drawVerifiedSeal(ctx, M + 18, y - 31, 38);
+        ctx.fillStyle = "#14664A"; ctx.fillText(badgeText, M + 68, y);
+        y += 18;
+      } else if (tagText) {
+        y += 74;
+        ctx.font = "700 34px " + J;
+        var tw = ctx.measureText(tagText).width + 52;
+        ctx.fillStyle = "#F1EADB"; roundRect(ctx, M, y - 44, tw, 64, 16); ctx.fill();
+        ctx.fillStyle = "#06241C"; ctx.fillText(tagText, M + 26, y);
+        y += 18;
       }
 
-      if (low || g.slug === "victory") {
-        ctx.fillStyle = "#1B211E"; ctx.font = "600 42px 'Inter', sans-serif";
-        if (g.slug === "victory") {
-          ctx.fillText("Message us on WhatsApp for prices", 56, y);
-        } else if (g.slug === "rukkies") {
-          ctx.fillText("Registration fee: ₦2,000 one time", 56, y);
-        } else if (g.verified === false && !photo) {
-          ctx.fillText("1 Jan to 31 Dec 2027", 56, y);
-        } else {
-          ctx.fillText(plansOf(g).length + " packages from " + naira(low) + (g.verified === false && g.priceUnit === "weekly" ? " a week" : g.verified === false && g.priceUnit === "daily" ? " a day" : " a month"), 56, y);
-        }
+      if (summary) {
+        y += 56;
+        ctx.fillStyle = "#1B211E";
+        fit(summary, 600, 40, 26, I, maxW);
+        ctx.fillText(summary, M, y);
       }
 
-      // Bottom bar: Pamoni brand on the left, page link on the right
-      var barH = 150;
-      footTop = H - barH;
+      // Bottom bar: Pamoni P-mark on the left, clean auto-fitted link beside it (never overlaps, no trailing slash)
       ctx.fillStyle = "#0B3B2E"; ctx.fillRect(0, footTop, W, barH);
-      var mark = 92, markX = 56, markY = footTop + (barH - mark) / 2;
+      var mark = 92, markX = M, markY = footTop + (barH - mark) / 2;
       if (logo) {
         ctx.save(); roundRect(ctx, markX, markY, mark, mark, 22); ctx.clip();
         ctx.drawImage(logo, markX, markY, mark, mark); ctx.restore();
         ctx.strokeStyle = "rgba(251,247,238,.22)"; ctx.lineWidth = 2;
         roundRect(ctx, markX + 1, markY + 1, mark - 2, mark - 2, 21); ctx.stroke();
       }
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = "#FBF7EE"; ctx.font = "800 52px 'Plus Jakarta Sans', sans-serif";
-      ctx.fillText("Pamoni", markX + mark + 24, footTop + barH / 2 + 2);
-      var link = groupLink(slug).replace(/^https?:\/\//, "");
-      if (g.verified === false) link = link.replace(/\/+$/, "");
-      ctx.fillStyle = "#F8CF63"; ctx.font = "700 44px 'Plus Jakarta Sans', sans-serif";
-      var linkW = ctx.measureText(link).width;
-      ctx.fillText(link, W - 56 - linkW, footTop + barH / 2 + 2);
+      var link = cleanGroupLink(slug).replace(/^https?:\/\//, "");
+      var linkX = logo ? markX + mark + 28 : markX;
+      fit(link, 800, 58, 28, J, W - M - linkX);
+      ctx.fillStyle = "#F8CF63"; ctx.textBaseline = "middle";
+      ctx.fillText(link, linkX, footTop + barH / 2 + 2);
       ctx.textBaseline = "alphabetic";
       return canvas;
     });

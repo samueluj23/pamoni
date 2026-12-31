@@ -111,9 +111,9 @@
   if (ownerNotice) toast(ownerNotice);
 
   /* To move Pamoni to its own GoatCounter site, change this code and the CSP host in both build scripts. */
-  var SITE = "samuelj";
+  var SITE = "pamoni";
   var HOST = "https://" + SITE + ".goatcounter.com";
-  var VERSION = "20261231gc1";
+  var VERSION = "20261231gc2";
   var current = document.currentScript || document.querySelector('script[src*="analytics.js"]');
   var base = new URL("./", current && current.src ? current.src : location.href);
   var queue = [];
@@ -207,7 +207,7 @@
     }
     viewed = true;
     var p = pagePath();
-    record({ path: "/pamoni" + p, title: p === "/" ? "Pamoni home" : "Pamoni " + p, event: false });
+    record({ path: p, title: p === "/" ? "Pamoni home" : "Pamoni " + p, event: false });
   }
 
   function begin() {

@@ -259,7 +259,7 @@ window.LIVE_GROUPS = [
     reviews: [],
     photosTitle: "Flyer",
     photos: [
-      { src: "assets/groups/vee-flyer.jpg", alt: "VEE 2027 Foodstuffs Contributions flyer with the \u20A64,000 weekly package and the list of items members get" }
+      { src: "assets/groups/vee-flyer.jpg", alt: "VEE 2027 Foodstuffs Contributions flyer with the \u20A64,000 weekly package and the list of items members get", excludeFromStatus: true }
     ]
   },
   {

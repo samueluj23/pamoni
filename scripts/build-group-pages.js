@@ -152,9 +152,9 @@ function secureHTML(html) {
     "default-src 'self'",
     ("script-src 'self' " + scripts.join(" ")).trim().replace(/  +/g, " "),
     "style-src 'self' " + styles.join(" "),
-    "img-src 'self' data: blob: https://samuelj.goatcounter.com",
+    "img-src 'self' data: blob: https://pamoni.goatcounter.com",
     "font-src 'self'",
-    "connect-src 'self' https://api.web3forms.com https://samuelj.goatcounter.com",
+    "connect-src 'self' https://api.web3forms.com https://pamoni.goatcounter.com",
     "frame-src 'none'",
     "object-src 'none'",
     "base-uri 'self'",
@@ -652,7 +652,7 @@ function groupPage(home, g, slug) {
   var vsAt = html.indexOf('<div class="sheet-root" id="verify-sheet"');
   if (fsAt > -1 && vsAt > fsAt) html = html.slice(0, fsAt) + html.slice(vsAt);
   if (g.isSeller) {
-    html = html.replace(/(app\.js\?v=)[0-9a-z]+/g, "$120261231z");
+    html = html.replace(/(app\.js\?v=)[0-9a-z]+/g, "$120261231aa");
     html = html.replace('<p>Payments go directly to the group.</p>', '<p>Payments go directly to the seller.</p>');
   }
   if (g.compactProducts) {

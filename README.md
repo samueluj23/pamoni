@@ -63,9 +63,9 @@ What the site does with the data:
 
 ## Analytics
 
-Every page loads analytics.js, which sends cookieless counts from usepamoni.com to GoatCounter (https://samuelj.goatcounter.com). Page visits appear as /pamoni/annies, and taps as wa-tap/annies, share/annies, status-open/annies, status-picture/annies and status-copy/annies. Events contain no phone numbers, contact links or query strings. The owner's ?me= link, automated browsers, Do Not Track, Global Privacy Control, private previews and the test Worker address are excluded.
+Every page loads analytics.js, which sends cookieless counts from usepamoni.com to GoatCounter (https://pamoni.goatcounter.com). Page visits appear as /annies, and taps as wa-tap/annies, share/annies, status-open/annies, status-picture/annies and status-copy/annies. Events contain no phone numbers, contact links or query strings. The owner's ?me= link, automated browsers, Do Not Track, Global Privacy Control, private previews and the test Worker address are excluded.
 
-This GoatCounter account is shared with Sam's portfolio. To use a separate GoatCounter site, change SITE in analytics.js and the analytics host in scripts/build-group-pages.js and scripts/build-cloudflare.js, then rebuild.
+To move to a different GoatCounter site, change SITE in analytics.js and the analytics host in scripts/build-group-pages.js and scripts/build-cloudflare.js, then rebuild.
 
 ## Cloudflare
 

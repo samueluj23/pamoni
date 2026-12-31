@@ -69,7 +69,7 @@ for (const f of walk(OUT)) {
     // Allow only the chosen analytics host for visit and tap counts.
     csp = csp.split(";").map(function (part) {
       var cleaned = part.trim().split(/\s+/).filter(function (v) { return !/google-analytics\.com|googletagmanager\.com|analytics\.google\.com/.test(v); }).join(" ");
-      if (/^(connect-src|img-src)(?: |$)/.test(cleaned) && cleaned.split(" ").indexOf("https://samuelj.goatcounter.com") === -1) cleaned += " https://samuelj.goatcounter.com";
+      if (/^(connect-src|img-src)(?: |$)/.test(cleaned) && cleaned.split(" ").indexOf("https://pamoni.goatcounter.com") === -1) cleaned += " https://pamoni.goatcounter.com";
       return cleaned;
     }).join("; ");
     csp = csp.replace("script-src ", "script-src https://challenges.cloudflare.com ")
