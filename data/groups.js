@@ -596,6 +596,278 @@ window.LIVE_GROUPS = [
     "whatsapp": "enc:OTMyODUwMTMxODA=",
     "whatsappText": "Hi S.T Food, I found your group on Pamoni and would like to join.",
     "reviews": []
+  },
+  {
+    "name": "Annie's Super Stores",
+    "slug": "annies",
+    "updatedAt": "2026-12-31T13:43:00+01:00",
+    "statusHeadline": "Crayfish, oporo, snails and stockfish",
+    "statusPrice": "",
+    "statusPhotos": [
+      {
+        "src": "assets/groups/annies-o9s6hy-nembe-oporo.jpg",
+        "focusX": 0.5,
+        "focusY": 0.47
+      },
+      {
+        "src": "assets/groups/annies-o9s6hy-nembe-crayfish.jpg",
+        "focusX": 0.5,
+        "focusY": 0.5
+      },
+      {
+        "src": "assets/groups/annies-o9s6hy-snails.jpg",
+        "focusX": 0.5,
+        "focusY": 0.53
+      },
+      {
+        "src": "assets/groups/annies-o9s6hy-stockfish.jpg",
+        "focusX": 0.5,
+        "focusY": 0.5
+      }
+    ],
+    "verified": false,
+    "ogDescription": "Annie's Super Stores sells crayfish, seafood, dried fish, stockfish and other foodstuffs. Based in Elelenwo, Port Harcourt, with nationwide delivery. Order on WhatsApp.",
+    "ogImage": "assets/share/annies.jpg",
+    "tag": "Founding Seller",
+    "category": "Food marts and wholesalers",
+    "listingType": "seller",
+    "city": "Port Harcourt",
+    "country": "Nigeria",
+    "state": "Rivers",
+    "coverage": "Single state",
+    "states": [
+      "Rivers"
+    ],
+    "location": "Elelenwo, Port Harcourt",
+    "facts": [
+      {
+        "label": "Delivery",
+        "value": "Nationwide"
+      },
+      {
+        "label": "Export",
+        "value": "Available"
+      },
+      {
+        "label": "Sales",
+        "value": "Wholesale and retail"
+      },
+      {
+        "label": "Orders",
+        "value": "WhatsApp"
+      }
+    ],
+    "plansTitle": "What we sell",
+    "plansLabel": "Products",
+    "planWord": "product",
+    "priceUnit": "",
+    "plans": [
+      {
+        "name": "Nembe crayfish",
+        "unit": ""
+      },
+      {
+        "name": "Native crayfish",
+        "unit": ""
+      },
+      {
+        "name": "Crayfish bags in different sizes",
+        "unit": ""
+      },
+      {
+        "name": "Oporo (fresh and dried)",
+        "unit": ""
+      },
+      {
+        "name": "Nembe oporo",
+        "unit": ""
+      },
+      {
+        "name": "Fresh shrimps",
+        "unit": ""
+      },
+      {
+        "name": "Fresh crabs",
+        "unit": ""
+      },
+      {
+        "name": "Fresh seafood",
+        "unit": ""
+      },
+      {
+        "name": "Periwinkle (fresh and dried)",
+        "unit": ""
+      },
+      {
+        "name": "Ngolo (fresh and dried)",
+        "unit": ""
+      },
+      {
+        "name": "Water snail (fresh and dried)",
+        "unit": ""
+      },
+      {
+        "name": "Mgbe (fresh and dried)",
+        "unit": ""
+      },
+      {
+        "name": "Snails, different sizes",
+        "unit": ""
+      },
+      {
+        "name": "Extra jumbo snails",
+        "unit": ""
+      },
+      {
+        "name": "Dried snail",
+        "unit": ""
+      },
+      {
+        "name": "Stockfish, different types",
+        "unit": ""
+      },
+      {
+        "name": "Stockfish cutlets",
+        "unit": ""
+      },
+      {
+        "name": "Dried fishes",
+        "unit": ""
+      },
+      {
+        "name": "Deboned bonga",
+        "unit": ""
+      },
+      {
+        "name": "Kpanla fish",
+        "unit": ""
+      },
+      {
+        "name": "Bayelsa magala",
+        "unit": ""
+      },
+      {
+        "name": "Deboned Bayelsa magala",
+        "unit": ""
+      },
+      {
+        "name": "River catfish cut cut",
+        "unit": ""
+      },
+      {
+        "name": "Sole fish",
+        "unit": ""
+      },
+      {
+        "name": "Meat drying",
+        "unit": ""
+      },
+      {
+        "name": "Hand-peeled egusi",
+        "unit": ""
+      },
+      {
+        "name": "Okpei",
+        "unit": ""
+      },
+      {
+        "name": "Ogbono",
+        "unit": ""
+      },
+      {
+        "name": "Dried vegetables",
+        "unit": ""
+      },
+      {
+        "name": "Palm oil",
+        "unit": ""
+      },
+      {
+        "name": "Dried peppers",
+        "unit": ""
+      },
+      {
+        "name": "Spices",
+        "unit": ""
+      },
+      {
+        "name": "Garri",
+        "unit": ""
+      },
+      {
+        "name": "Plantain",
+        "unit": ""
+      },
+      {
+        "name": "Potatoes",
+        "unit": ""
+      },
+      {
+        "name": "Breadfruit (fresh and dried)",
+        "unit": ""
+      },
+      {
+        "name": "Fried ukwa",
+        "unit": ""
+      }
+    ],
+    "packagesNote": "Message us on WhatsApp for prices and orders.",
+    "whatsapp": "enc:OTIzMDAzNDAxODQzMg==",
+    "whatsappText": "Hi Annie's Super Stores, I found you on Pamoni and would like to ask about your foodstuff.",
+    "reviews": [],
+    "photosTitle": "Our foodstuff",
+    "photos": [
+      {
+        "src": "assets/groups/annies-o9s6hy-nembe-oporo.jpg",
+        "alt": "Nembe oporo piled in and around a basket"
+      },
+      {
+        "src": "assets/groups/annies-o9s6hy-nembe-crayfish.jpg",
+        "alt": "Nembe crayfish heaped in a cup and spread on a tray"
+      },
+      {
+        "src": "assets/groups/annies-o9s6hy-snails.jpg",
+        "alt": "Snails in different sizes in a pink bowl"
+      },
+      {
+        "src": "assets/groups/annies-o9s6hy-stockfish.jpg",
+        "alt": "A hand holding a large piece of stockfish above more stockfish"
+      },
+      {
+        "src": "assets/groups/annies-o9s6hy-deboned-bonga.jpg",
+        "alt": "Deboned bonga in a yellow bucket"
+      },
+      {
+        "src": "assets/groups/annies-o9s6hy-river-catfish.jpg",
+        "alt": "River catfish cut cut in a yellow bucket"
+      },
+      {
+        "src": "assets/groups/annies-o9s6hy-hand-peeled-melon.jpg",
+        "alt": "A bucket filled with hand-peeled melon seeds"
+      },
+      {
+        "src": "assets/groups/annies-o9s6hy-breadfruit.jpg",
+        "alt": "A bucket of breadfruit surrounded by more breadfruit"
+      }
+    ],
+    "isSeller": true,
+    "compactProducts": true,
+    "alsoOffers": [
+      {
+        "text": "Food sharing",
+        "icon": "food"
+      },
+      {
+        "text": "Goat and cow meat sharing",
+        "icon": "meat"
+      },
+      {
+        "text": "Market errands",
+        "icon": "market"
+      }
+    ],
+    "instagram": "anniessuperstores",
+    "facebook": ""
   }
 ];
 
