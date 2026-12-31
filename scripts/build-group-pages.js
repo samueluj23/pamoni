@@ -508,6 +508,13 @@ function groupPage(home, g, slug) {
   var fsAt = html.indexOf('<div class="sheet-root" id="find-sheet"');
   var vsAt = html.indexOf('<div class="sheet-root" id="verify-sheet"');
   if (fsAt > -1 && vsAt > fsAt) html = html.slice(0, fsAt) + html.slice(vsAt);
+  if (g.isSeller) {
+    html = html.replace(/(app\.js\?v=)[0-9a-z]+/g, "$120261231seller1");
+    html = html.replace('<p>Payments go directly to the group.</p>', '<p>Payments go directly to the seller.</p>');
+  }
+  if (g.compactProducts) {
+    html = html.replace('</head>', "<style>.listing-detail .plans{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}\n.listing-detail .plans .plan-item{display:flex;min-width:0}\n.listing-detail .plans .plan{width:100%;height:100%;display:flex;align-items:center;padding:8px 10px;min-height:46px;column-gap:0}\n.listing-detail .plans .plan .plan-name{font-size:.875rem;overflow-wrap:break-word}\n.listing-detail .plans .plan .plan-price:empty,.listing-detail .plans .plan .plan-total:empty{display:none}\n.listing-detail .plans .plan[aria-pressed=\"true\"]{padding-right:26px}\n.listing-detail .how-row dt:empty{display:none}\n@media(min-width:640px){\n.listing-detail .plans{grid-template-columns:repeat(3,minmax(0,1fr))}\n.listing-detail .info-strip[data-facts=\"4\"]{grid-template-columns:minmax(0,.9fr) minmax(0,.8fr) minmax(0,1.4fr) minmax(0,1fr)}\n.listing-detail .how-row,.listing-detail .info-item{overflow-wrap:break-word}\n}</style>\n</head>");
+  }
   if (depth === 2) {
     html = html.replace(/\b(href|src|data-root)="\.\.\/(?!\.\.\/)/g, '$1="../../');
   }

@@ -196,6 +196,9 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
   function waMessage(g, plan) {
     if (g.whatsappText) {
       if (!plan) return g.whatsappText;
+      if (g.isSeller && !plan.priceOnly && !plan.monthly && !plan.price) {
+        return String(g.whatsappText).replace(/\s+$/, "") + " I am interested in: " + plan.name + ".";
+      }
       if (plan.priceOnly) return String(g.whatsappText).replace(/\s+$/, "") + " I am interested in the " + planPricePhrase(g, plan) + " package.";
       return String(g.whatsappText).replace(/\s+$/, "") + " I am interested in the " + planLabel(g, plan) + " (" + planPricePhrase(g, plan) + ").";
     }
@@ -531,7 +534,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
         reviewsHTML(g, id, isExample) +
         (PAGE_GROUP && groupSlug(g) === PAGE_GROUP && !isExample ? beforePayHTML(g, isPreview) : '') +
         '<div class="action-row">' + cta + shareBtn + '</div>' +
-        (PAGE_GROUP && groupSlug(g) === PAGE_GROUP && !isPreview && !isExample ? '' : '<p class="listing-foot">Payments go directly to the group.</p>') +
+        (PAGE_GROUP && groupSlug(g) === PAGE_GROUP && !isPreview && !isExample ? '' : '<p class="listing-foot">' + (g.isSeller ? 'Payments go directly to the seller.' : 'Payments go directly to the group.') + '</p>') +
         claimHTML(g, isExample) +
       '</div></article>';
   }
@@ -2273,7 +2276,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     track("group_share", shareParams);
     var url = !g.example && groupSlug(g) ? groupUrl(g) : (location.origin && location.origin !== "null" ? location.origin + location.pathname + "#groups" : "https://usepamoni.com/#groups");
     var title = g.example ? "Pamoni" : (g.name || "Pamoni");
-    var text = g.example ? "Find verified savings and bulk-buying groups by city on Pamoni." : g.verified === false ? (g.slug === "victory" ? "See the products from " + g.name + " on Pamoni." : "See the packages and prices for " + g.name + " on Pamoni.") : g.preview ? "See the packages, prices and past deliveries for " + g.name + " on Pamoni." : g.name + " is Verified on Pamoni. See packages, prices and past deliveries here.";
+    var text = g.example ? "Find verified savings and bulk-buying groups by city on Pamoni." : g.verified === false ? (g.slug === "victory" || g.isSeller ? "See the products from " + g.name + " on Pamoni." : "See the packages and prices for " + g.name + " on Pamoni.") : g.preview ? "See the packages, prices and past deliveries for " + g.name + " on Pamoni." : g.name + " is Verified on Pamoni. See packages, prices and past deliveries here.";
     var label = btn.querySelector("span");
     function feedback(msg) {
       if (!label) return;
