@@ -176,7 +176,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     return rootUrl(AVATAR_THUMBS[src] || src);
   }
   function avatarHTML(g) {
-    var imgSrc = g.logo || (g.photos && g.photos.length && g.photos[0] && g.photos[0].src) || "";
+    var imgSrc = g.avatarInitials ? "" : g.logo || (g.photos && g.photos.length && g.photos[0] && g.photos[0].src) || "";
     if (imgSrc) {
       var altText = g.logo ? (g.name + " logo") : (g.name + " delivery photo");
       return '<img class="avatar" src="' + esc(avatarSrc(imgSrc)) + '" alt="' + esc(altText) + '" width="48" height="48" loading="lazy" decoding="async">';
@@ -712,7 +712,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
   function groupHref(g) { return ROOT + encodeURIComponent(groupSlug(g)) + "/"; }
 
   function dirPhotosHTML(g, id) {
-    var photos = Array.isArray(g.photos) ? g.photos.filter(function (p) { return p && p.src; }) : [];
+    var photos = Array.isArray(g.photos) ? g.photos.filter(function (p) { return p && p.src && !p.flyer; }) : [];
     if (!photos.length) return "";
     var shown = photos.slice(0, 3);
     var extra = photos.length - shown.length;
@@ -978,7 +978,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
   function heroRowHTML(g) {
     var slug = groupSlug(g);
     var st = statusInfo(g);
-    var photos = Array.isArray(g.photos) ? g.photos.filter(function (p) { return p && p.src; }) : [];
+    var photos = Array.isArray(g.photos) ? g.photos.filter(function (p) { return p && p.src && !p.flyer; }) : [];
     var src = g.logo || (photos[0] && photos[0].src) || "";
     var avatar = src
       ? '<img class="hp-avatar hp-avatar-photo" src="' + esc(avatarSrc(src)) + '" alt="" width="40" height="40" decoding="async">'
@@ -2276,7 +2276,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     track("group_share", shareParams);
     var url = !g.example && groupSlug(g) ? groupUrl(g) : (location.origin && location.origin !== "null" ? location.origin + location.pathname + "#groups" : "https://usepamoni.com/#groups");
     var title = g.example ? "Pamoni" : (g.name || "Pamoni");
-    var text = g.example ? "Find verified savings and bulk-buying groups by city on Pamoni." : g.verified === false ? "See the packages and prices for " + g.name + " on Pamoni." : g.preview ? "See the packages, prices and past deliveries for " + g.name + " on Pamoni." : g.name + " is Verified on Pamoni. See packages, prices and past deliveries here.";
+    var text = g.example ? "Find verified savings and bulk-buying groups by city on Pamoni." : g.verified === false ? (g.slug === "victory" ? "See the products from " + g.name + " on Pamoni." : "See the packages and prices for " + g.name + " on Pamoni.") : g.preview ? "See the packages, prices and past deliveries for " + g.name + " on Pamoni." : g.name + " is Verified on Pamoni. See packages, prices and past deliveries here.";
     var label = btn.querySelector("span");
     function feedback(msg) {
       if (!label) return;

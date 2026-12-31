@@ -304,6 +304,144 @@ window.LIVE_GROUPS = [
     "whatsappDisplay": "0903 389 9907",
     "whatsappText": "Hi Merit Agrofoods, I found your group on Pamoni and would like to join.",
     "reviews": []
+  },
+  {
+    "name": "Rukkies Food Bank 2027",
+    "initials": "RF",
+    "slug": "rukkies",
+    "ogDescription": "Rukkies Food Bank 2027, Udu Road, Delta. Daily food contribution plans from ₦1,200 a day.",
+    "tag": "Founding Group",
+    "category": "Foodstuff savings",
+    "city": "Udu Road",
+    "country": "Nigeria",
+    "state": "Delta",
+    "coverage": "Single state",
+    "states": [
+      "Delta"
+    ],
+    "location": "Udu Road, Delta",
+    "facts": [
+      {
+        "label": "One-time registration fee",
+        "value": "₦2,000"
+      }
+    ],
+    "plansTitle": "Packages",
+    "priceUnit": "daily",
+    "plans": [
+      {
+        "name": "₦1,200 plan",
+        "monthly": "₦1,200",
+        "priceOnly": true,
+        "total": "₦36,000 monthly",
+        "items": [
+          "50kg rice and 25kg rice",
+          "5L groundnut oil",
+          "5L palm oil",
+          "1 carton spaghetti",
+          "1 carton Indomie",
+          "1 custard",
+          "1 malt carton",
+          "Garri 5kg",
+          "1/2 tomatoes carton",
+          "1/2 Peak carton",
+          "Salt",
+          "Sardine 10 pcs",
+          "Knorr Maggi 2 pack",
+          "Milo 1kg",
+          "Tubers of yam"
+        ]
+      },
+      {
+        "name": "₦1,500 plan",
+        "monthly": "₦1,500",
+        "priceOnly": true,
+        "total": "₦45,000 monthly",
+        "items": [
+          "50kg bag of rice (2 bags)",
+          "10L groundnut oil",
+          "5L palm oil",
+          "1 carton spaghetti",
+          "1 carton Indomie",
+          "1 custard",
+          "1 malt carton",
+          "1 carton of beer",
+          "Garri 5kg",
+          "1 tin tomatoes carton",
+          "1 tin Peak carton",
+          "Salt",
+          "Sardine 10 pcs",
+          "Knorr Maggi 2 pack",
+          "Milo 1kg",
+          "Tubers of yam",
+          "One big goat"
+        ]
+      }
+    ],
+    "whatsapp": "08166062361",
+    "whatsappDisplay": "0816 606 2361",
+    "whatsappText": "Hi Rukkies Food Bank 2027, I found your group on Pamoni and would like to join.",
+    "reviews": [],
+    "verified": false,
+    "avatarInitials": true,
+    "photosTitle": "Our 2027 flyer",
+    "heroPhoto": true,
+    "photos": [
+      {
+        "src": "assets/groups/rukkies-flyer-2027.webp",
+        "alt": "Rukkies Food Bank 2027 flyer showing both daily plans and their food items",
+        "caption": "Our 2027 flyer",
+        "flyer": true
+      }
+    ]
+  },
+  {
+    name: "Victory Foodstuff Ventures",
+    slug: "victory",
+    verified: false,
+    ogDescription: "Victory Foodstuff Ventures is a foodstuff seller in Lagos with nationwide delivery. Stockfish heads, dried fish, periwinkle, dried prawns, crayfish, pepper, egusi and ogbono.",
+    tag: "Founding Group",
+    category: "Food marts and wholesalers",
+    city: "Lagos",
+    country: "Nigeria",
+    state: "Lagos",
+    coverage: "Single state",
+    states: ["Lagos"],
+    location: "Lagos. Nationwide delivery",
+    facts: [
+      { label: "Orders", value: "On WhatsApp" }
+    ],
+    plansTitle: "What we sell",
+    plansLabel: "Products",
+    priceUnit: "",
+    plans: [
+      { name: "Stockfish heads", unit: "" },
+      { name: "Dried fish", unit: "" },
+      { name: "Periwinkle", unit: "" },
+      { name: "Dried prawns", unit: "" },
+      { name: "Crayfish", unit: "" },
+      { name: "Pepper", unit: "" },
+      { name: "Ground pepper", unit: "" },
+      { name: "Egusi", unit: "" },
+      { name: "Ogbono", unit: "" }
+    ],
+    packagesNote: "Message us on WhatsApp for prices and to place an order.",
+    whatsapp: "07043995116",
+    whatsappDisplay: "0704 399 5116",
+    whatsappText: "Hi Victory Foodstuff Ventures, I found you on Pamoni and would like to ask about your foodstuff.",
+    reviews: [],
+    photosTitle: "Our foodstuff",
+    photos: [
+      { src: "assets/groups/victory-stockfish-heads.jpg", alt: "Stockfish heads stacked in a woven basket" },
+      { src: "assets/groups/victory-periwinkle.jpg", alt: "Periwinkle in a yellow bowl" },
+      { src: "assets/groups/victory-dried-prawns.jpg", alt: "Dried prawns in a clear bag" },
+      { src: "assets/groups/victory-crayfish-sacks.jpg", alt: "Sacks of crayfish lined up under a shed" },
+      { src: "assets/groups/victory-ground-pepper.jpg", alt: "A mound of ground pepper on a tray" },
+      { src: "assets/groups/victory-market-stall.jpg", alt: "Market stall with crayfish, ground pepper and dried pepper in bowls and sacks" },
+      { src: "assets/groups/victory-stockfish-heads-tied.jpg", alt: "Stockfish heads tied with string in a basket" },
+      { src: "assets/groups/victory-ogbono.jpg", alt: "A bowl of ogbono seeds" },
+      { src: "assets/groups/victory-egusi.jpg", alt: "Egusi seeds held in a hand" }
+    ]
   }
 ];
 
@@ -363,50 +501,6 @@ window.PREVIEW_GROUPS = [
     photosTitle: "Packed foodstuff",
     photos: [
       { src: "assets/groups/amvy-packages.jpg", alt: "Packed foodstuff with rice bags, pots, a gas cylinder and cartons" }
-    ]
-  },
-  {
-    name: "Victory Foodstuff Ventures",
-    slug: "victory",
-    preview: true,
-    ogDescription: "Preview page for Victory Foodstuff Ventures, a foodstuff seller in Lagos with nationwide delivery. Stockfish heads, dried fish, periwinkle, dried prawns, crayfish, pepper, egusi and ogbono.",
-    tag: "Preview",
-    category: "Food marts and wholesalers",
-    city: "Lagos",
-    location: "Lagos. Nationwide delivery",
-    facts: [
-      { label: "Orders", value: "On WhatsApp" }
-    ],
-    plansTitle: "What we sell",
-    plansLabel: "Products",
-    priceUnit: "",
-    plans: [
-      { name: "Stockfish heads", unit: "" },
-      { name: "Dried fish", unit: "" },
-      { name: "Periwinkle", unit: "" },
-      { name: "Dried prawns", unit: "" },
-      { name: "Crayfish", unit: "" },
-      { name: "Pepper", unit: "" },
-      { name: "Ground pepper", unit: "" },
-      { name: "Egusi", unit: "" },
-      { name: "Ogbono", unit: "" }
-    ],
-    packagesNote: "Message us on WhatsApp for prices and to place an order.",
-    whatsapp: "07043995116",
-    whatsappDisplay: "0704 399 5116",
-    whatsappText: "Hi Victory Foodstuff Ventures, I found you on Pamoni and would like to ask about your foodstuff.",
-    reviews: [],
-    photosTitle: "Our foodstuff",
-    photos: [
-      { src: "assets/groups/victory-stockfish-heads.jpg", alt: "Stockfish heads stacked in a woven basket" },
-      { src: "assets/groups/victory-periwinkle.jpg", alt: "Periwinkle in a yellow bowl" },
-      { src: "assets/groups/victory-dried-prawns.jpg", alt: "Dried prawns in a clear bag" },
-      { src: "assets/groups/victory-crayfish-sacks.jpg", alt: "Sacks of crayfish lined up under a shed" },
-      { src: "assets/groups/victory-ground-pepper.jpg", alt: "A mound of ground pepper on a tray" },
-      { src: "assets/groups/victory-market-stall.jpg", alt: "Market stall with crayfish, ground pepper and dried pepper in bowls and sacks" },
-      { src: "assets/groups/victory-stockfish-heads-tied.jpg", alt: "Stockfish heads tied with string in a basket" },
-      { src: "assets/groups/victory-ogbono.jpg", alt: "A bowl of ogbono seeds" },
-      { src: "assets/groups/victory-egusi.jpg", alt: "Egusi seeds held in a hand" }
     ]
   },
   {
@@ -473,50 +567,6 @@ window.PREVIEW_GROUPS = [
     "whatsapp": "08131058239",
     "whatsappDisplay": "0813 105 8239",
     "whatsappText": "Hi S.T Food, I found your group on Pamoni and would like to join.",
-    "reviews": []
-  },
-  {
-    "name": "Rukkies Food Bank 2027",
-    "initials": "RF",
-    "slug": "rukkies",
-    "preview": true,
-    "ogDescription": "Preview page for Rukkies Food Bank 2027, Udu Road, Delta. Daily food contribution plans.",
-    "tag": "Preview",
-    "category": "Foodstuff savings",
-    "city": "Udu Road",
-    "country": "Nigeria",
-    "state": "Delta",
-    "coverage": "Single state",
-    "states": [
-      "Delta"
-    ],
-    "location": "Udu Road, Delta",
-    "facts": [
-      {
-        "label": "One-time registration fee",
-        "value": "₦2,000"
-      }
-    ],
-    "plansTitle": "Packages",
-    "priceUnit": "daily",
-    "plans": [
-      {
-        "name": "₦1,200 plan",
-        "monthly": "₦1,200",
-        "priceOnly": true,
-        "total": "₦36,000 monthly"
-      },
-      {
-        "name": "₦1,500 plan",
-        "monthly": "₦1,500",
-        "priceOnly": true,
-        "total": "₦45,000 monthly",
-        "note": "Includes a goat"
-      }
-    ],
-    "whatsapp": "08166062361",
-    "whatsappDisplay": "0816 606 2361",
-    "whatsappText": "Hi Rukkies Food Bank 2027, I found your group on Pamoni and would like to join.",
     "reviews": []
   },
   {

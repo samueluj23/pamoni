@@ -1846,3 +1846,15 @@ body[data-page-group="rukkies"] .plan-note{display:block;margin-top:3px;color:va
  .dir-card[data-group="merit"] .dc-head .status{grid-column:3;grid-row:1;margin-top:0}
  .dir-card[data-group="merit"] .dc-loc{grid-column:1 / -1;grid-row:2;margin:0}
 }
+
+/* Rukkies live page: expandable packages like Veeluxe, and an uncropped flyer */
+body[data-page-group="rukkies"] .listing-detail .plan.plan-price-only[aria-expanded]{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"price" "total" "view";justify-items:start;align-items:center;column-gap:12px;row-gap:4px;padding:16px}
+body[data-page-group="rukkies"] .listing-detail .plan.plan-price-only[aria-expanded] .plan-total{grid-area:total;text-align:left}
+body[data-page-group="rukkies"] .listing-detail .plan.plan-price-only[aria-expanded] .plan-view{grid-area:view;margin:4px 0 0}
+@media (max-width:639px){
+ body[data-page-group="rukkies"] .listing-detail .plan.plan-price-only[aria-expanded],
+ body[data-page-group="rukkies"] .listing-detail .plan.plan-price-only[aria-pressed="true"][aria-expanded]{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"price view" "total total";padding:12px 30px 12px 14px}
+ body[data-page-group="rukkies"] .listing-detail .plan.plan-price-only[aria-expanded] .plan-view{margin:0}
+}
+body[data-page-group="rukkies"] .listing-detail .photos.photos-hero .photo-thumb{width:100%;max-width:420px;aspect-ratio:1224/1285;height:auto}
+body[data-page-group="rukkies"] .listing-detail .photos.photos-hero .photo-thumb img{width:100%;height:100%;object-fit:contain}

@@ -21,6 +21,8 @@ The Payment Tracker is a tool for Organizers. It shows members what they have pa
 - [Rewagold Food Hub](https://usepamoni.com/rewagold/): Foodstuff savings group in Abuja.
 - [Vee Foodstuffs](https://usepamoni.com/vee-foodstuffs/): Foodstuff savings group in Lagos.
 - [Merit Agrofoods](https://usepamoni.com/merit/): Foodstuff savings group in Enugu.
+- [Rukkies Food Bank 2027](https://usepamoni.com/rukkies/): Foodstuff savings group on Udu Road, Delta.
+- [Victory Foodstuff Ventures](https://usepamoni.com/victory/): Foodstuff seller in Lagos with nationwide delivery.
 
 ## Trust and policies
 

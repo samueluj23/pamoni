@@ -357,7 +357,7 @@
     var lines = [g.name + (g.city ? " in " + g.city : "") + (pending ? " is now on Pamoni." : " is now Verified on Pamoni.")];
     var period = pending && g.priceUnit === "weekly" ? " a week." : pending && g.priceUnit === "daily" ? " a day." : " a month.";
     if (low) lines.push("Packages start from " + naira(low) + period);
-    lines.push((pending ? "See packages and prices here: " : "See packages, prices and past deliveries here: ") + groupLink(slug));
+    lines.push((pending ? (low ? "See packages and prices here: " : "See products here: ") : "See packages, prices and past deliveries here: ") + groupLink(slug));
     return lines.join("\n");
   }
   function statusShareHTML(g, slug) {
@@ -409,7 +409,7 @@
     var canvas = document.createElement("canvas");
     canvas.width = W; canvas.height = H;
     var ctx = canvas.getContext("2d");
-    var photos = Array.isArray(g.photos) ? g.photos.filter(function (p) { return p && p.src; }) : [];
+    var photos = Array.isArray(g.photos) ? g.photos.filter(function (p) { return p && p.src && !p.flyer; }) : [];
     var photoSrc = g.logo || (photos[0] && photos[0].src) || "";
     if (photoSrc && !/^(https?:|data:|\/)/.test(photoSrc)) photoSrc = ROOT + photoSrc;
     var fontsReady = document.fonts && document.fonts.load ? Promise.all([
@@ -427,10 +427,23 @@
         if (g.verified === false) {
           ctx.textBaseline = "alphabetic";
           ctx.fillStyle = "#FBF7EE"; ctx.font = "800 58px 'Plus Jakarta Sans', sans-serif";
-          ctx.fillText("Foodstuff contribution 2027", 80, 150);
+          var isRukkies = g.slug === "rukkies";
+          ctx.fillText(isRukkies ? "Choose your daily plan" : "Foodstuff contribution 2027", 80, isRukkies ? 170 : 150);
           plansOf(g).slice(0, 3).forEach(function (p, i) {
-            var top = 205 + i * 165;
-            ctx.fillStyle = "#FBF7EE"; roundRect(ctx, 80, top, W - 160, 140, 22); ctx.fill();
+            var top = isRukkies ? 230 + i * 235 : 205 + i * 165;
+            ctx.fillStyle = "#FBF7EE"; roundRect(ctx, 80, top, W - 160, isRukkies ? 205 : 140, 22); ctx.fill();
+            if (isRukkies) {
+              ctx.fillStyle = "#06241C"; ctx.font = "800 58px 'Plus Jakarta Sans', sans-serif";
+              ctx.fillText(p.monthly + " daily", 112, top + 88);
+              ctx.fillStyle = "#14664A"; ctx.font = "700 38px 'Inter', sans-serif";
+              ctx.fillText(p.total, 112, top + 153);
+              if (i === 1) {
+                ctx.font = "700 32px 'Inter', sans-serif";
+                var goat = "Includes a goat";
+                ctx.fillText(goat, W - 112 - ctx.measureText(goat).width, top + 153);
+              }
+              return;
+            }
             ctx.fillStyle = "#06241C"; ctx.font = "700 38px 'Plus Jakarta Sans', sans-serif";
             ctx.fillText(p.displayName || p.name, 112, top + 58);
             ctx.fillStyle = "#14664A"; ctx.font = "700 36px 'Inter', sans-serif";
@@ -448,10 +461,13 @@
       ctx.font = "800 72px 'Plus Jakarta Sans', sans-serif";
       var nameLines = wrapText(ctx, g.name, W - 112).slice(0, 2);
       var place = g.location || g.city || "";
-      if (g.verified === false && place && g.city) place = g.city + (g.state && g.state !== g.city ? ", " + g.state : "");
+      if (g.verified === false && place && g.city) {
+        if (g.slug === "victory") place = "Lagos. Nationwide delivery";
+        else place = g.city + (g.state && g.state !== g.city ? ", " + g.state : "");
+      }
       var low = lowestMonthly(g);
       // Stack the text block so it always ends above the link bar
-      var blockH = nameLines.length * 84 + (place ? 64 : 0) + 92 + (low ? 56 : 0);
+      var blockH = nameLines.length * 84 + (place ? 64 : 0) + 92 + ((low || g.slug === "victory") ? 56 : 0);
       var y = photoH + 92;
       if (y + blockH - 60 > footTop - 36) y = footTop - 36 - blockH + 60;
 
@@ -483,9 +499,13 @@
         y += 92;
       }
 
-      if (low) {
+      if (low || g.slug === "victory") {
         ctx.fillStyle = "#1B211E"; ctx.font = "600 42px 'Inter', sans-serif";
-        if (g.verified === false && !photo) {
+        if (g.slug === "victory") {
+          ctx.fillText("Message us on WhatsApp for prices", 56, y);
+        } else if (g.slug === "rukkies") {
+          ctx.fillText("Registration fee: ₦2,000 one time", 56, y);
+        } else if (g.verified === false && !photo) {
           ctx.fillText("1 Jan to 31 Dec 2027", 56, y);
         } else {
           ctx.fillText(plansOf(g).length + " packages from " + naira(low) + (g.verified === false && g.priceUnit === "weekly" ? " a week" : g.verified === false && g.priceUnit === "daily" ? " a day" : " a month"), 56, y);
