@@ -30,3 +30,4 @@ The Payment Tracker is a tool for Organizers. It shows members what they have pa
 - [How we verify](https://usepamoni.com/verify/): What Verified means, what it does not mean, and how to report a problem.
 - [Terms](https://usepamoni.com/terms/): Terms of service.
 - [Privacy](https://usepamoni.com/privacy/): Privacy policy.
+- S.T Food (Yenagoa, Bayelsa): https://usepamoni.com/stfood
