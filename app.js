@@ -20,7 +20,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
   var PAGE_GROUP = (document.body.getAttribute("data-page-group") || "").trim().toLowerCase();
   function rootUrl(path) { return ROOT + String(path || "").replace(/^\.?\//, ""); }
   /* Pamoni contact details, in one place so other features can reuse them */
-  var PAMONI_WHATSAPP = "2348036230712";
+  var PAMONI_WHATSAPP = "enc:MjE3MDMyNjMwODQzMg==";
   var groups = Array.isArray(window.LIVE_GROUPS) ? window.LIVE_GROUPS : [];
   /* Preview pages: Organizers who have not approved yet. Reachable only by their own link, never listed. */
   var previewGroups = Array.isArray(window.PREVIEW_GROUPS) ? window.PREVIEW_GROUPS : [];
@@ -107,9 +107,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
   }
 
   function waLink(num) {
-    var d = String(num || "").replace(/\D/g, "");
-    if (d.charAt(0) === "0") d = "234" + d.slice(1);
-    return "https://wa.me/" + d;
+    return "#pamoni-wa=" + encodeURIComponent(window.PamoniContact.stored(num));
   }
 
   var waIcon = '<svg class="icon-wa icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.876 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.693.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413"/></svg>';
@@ -271,7 +269,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
           '<div class="field"><label for="' + fid + '-pkg">Your package</label>' +
           '<select id="' + fid + '-pkg" name="package">' + plans.map(function (n) { return '<option value="' + esc(n) + '"' + (n === pkg ? " selected" : "") + ">" + esc(n) + "</option>"; }).join("") + "</select></div>" +
           '<input class="hp-field" type="text" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">' +
-          '<p class="sheet-error rv-send-error" role="alert" hidden>We could not send your review right now. Try again, or message Pamoni on <a class="rv-error-wa" href="https://wa.me/' + PAMONI_WHATSAPP + '" target="_blank" rel="noopener">WhatsApp</a>.</p>' +
+          '<p class="sheet-error rv-send-error" role="alert" hidden>We could not send your review right now. Try again, or message Pamoni on <a class="rv-error-wa" href="' + waLink(PAMONI_WHATSAPP) + '" target="_blank" rel="noopener">WhatsApp</a>.</p>' +
           '<div class="rv-actions"><button class="btn btn-gold" type="submit">Send review</button><button class="btn btn-outline" type="button" data-rv-cancel>Cancel</button></div>' +
         "</form>" +
         '<div class="rv-done" data-rv-done role="status" tabindex="-1" hidden><p class="rv-done-title">Thank you, your review was sent</p><p>It will show here after we check it.</p></div>' +
@@ -327,7 +325,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     var key = [], rest = [];
     list.forEach(function (x) { (HOW_KEY_LABELS.indexOf(keyOf(x)) !== -1 ? key : rest).push(x); });
     if (key.length < 2) { key = list; rest = []; }
-    var row = function (x, extra) { return '<div class="how-row' + (extra ? ' how-row-more' : '') + '"' + (extra ? ' hidden' : '') + '>' + (x.label ? '<dt>' + esc(x.label) + '</dt>' : '') + '<dd>' + (x.tel ? '<a class="how-call" href="tel:' + esc(x.tel) + '">' + esc(x.text) + '</a>' : esc(x.text)) + '</dd></div>'; };
+    var row = function (x, extra) { return '<div class="how-row' + (extra ? ' how-row-more' : '') + '"' + (extra ? ' hidden' : '') + '>' + (x.label ? '<dt>' + esc(x.label) + '</dt>' : '') + '<dd>' + (x.tel ? '<a class="how-call" href="#" role="link" data-contact-kind="tel" data-contact="' + esc(window.PamoniContact.stored(x.tel)) + '">' + esc(x.text) + '</a>' : esc(x.text)) + '</dd></div>'; };
     var moreId = "how-more-" + id;
     var html = '<div class="how-works">' + (g.hideHowItWorksTitle ? '' : '<div class="block-title">' + esc(g.howItWorksTitle || "How it works") + '</div>') + '<dl class="how-list" id="' + moreId + '">' +
       key.map(function (x) { return row(x, false); }).join("") +
@@ -437,7 +435,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     var hint = card.querySelector(".plans-hint");
     if (hint && g) hint.textContent = planHint(g, groupPlans(g).some(function (p) { return Array.isArray(p.items) && p.items.length; }));
     var wa = card.querySelector("[data-wa]");
-    if (g && wa && g.whatsapp) wa.href = waLink(g.whatsapp) + "?text=" + encodeURIComponent(waMessage(g, null));
+    if (g && wa && g.whatsapp) wa.href = waLink(g.whatsapp) + "&text=" + encodeURIComponent(waMessage(g, null));
     var plansEl = card.querySelector(".plans");
     if (plansEl) {
       var r = plansEl.getBoundingClientRect();
@@ -494,7 +492,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     if (isExample) {
       cta = '<button class="cta-btn is-demo" type="button" data-scroll="#list-group">List your group</button>';
     } else if (g.whatsapp) {
-      cta = '<a class="cta-btn" data-wa="' + id + '" href="' + esc(waLink(g.whatsapp) + "?text=" + encodeURIComponent(waMessage(g, null))) + '" target="_blank" rel="noopener">' + waIcon +
+      cta = '<a class="cta-btn" data-wa="' + id + '" href="' + esc(waLink(g.whatsapp) + "&text=" + encodeURIComponent(waMessage(g, null))) + '" target="_blank" rel="noopener">' + waIcon +
         'Message on WhatsApp</a>';
     } else {
       cta = "";
@@ -750,7 +748,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     else if (sells === "groups") meta.push('<span class="dc-sells">Sells to groups</span>');
     else if (sells === "both") meta.push('<span class="dc-sells">Sells to individuals and groups</span>');
     var wa = g.whatsapp && !g.example
-      ? '<a class="dc-wa" data-wa="' + id + '" href="' + esc(waLink(g.whatsapp) + "?text=" + encodeURIComponent(waMessage(g, null))) + '" target="_blank" rel="noopener" aria-label="Message ' + esc(g.name) + ' on WhatsApp">' + waIcon + '<span>WhatsApp</span></a>'
+      ? '<a class="dc-wa" data-wa="' + id + '" href="' + esc(waLink(g.whatsapp) + "&text=" + encodeURIComponent(waMessage(g, null))) + '" target="_blank" rel="noopener" aria-label="Message ' + esc(g.name) + ' on WhatsApp">' + waIcon + '<span>WhatsApp</span></a>'
       : "";
     return '<article class="dir-card" data-card-id="' + id + '" data-group="' + esc(slug) + '">' +
       '<div class="dc-head">' + avatarHTML(g) +
@@ -834,7 +832,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
       if (hint) hint.textContent = "Selected: " + groupPlans(g)[g.defaultPlan].name;
       renderContents(card, g, g.defaultPlan);
       var wa = card.querySelector("[data-wa]");
-      if (wa && g.whatsapp) wa.href = waLink(g.whatsapp) + "?text=" + encodeURIComponent(waMessage(g, groupPlans(g)[g.defaultPlan] || null));
+      if (wa && g.whatsapp) wa.href = waLink(g.whatsapp) + "&text=" + encodeURIComponent(waMessage(g, groupPlans(g)[g.defaultPlan] || null));
     });
   }
 
@@ -1223,12 +1221,12 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     var mail = document.getElementById("claim-photo-mail");
     var gn = String(g.name || "my group");
     if (waPhotos) {
-      waPhotos.href = waLink(PAMONI_WHATSAPP) + "?text=" + encodeURIComponent("Hi Pamoni, here are new photos for " + gn + ". ");
+      waPhotos.href = waLink(PAMONI_WHATSAPP) + "&text=" + encodeURIComponent("Hi Pamoni, here are new photos for " + gn + ". ");
     }
     if (mail) {
       mail.setAttribute("data-email-subject", "New photos for " + gn);
       mail.setAttribute("data-email-body", "Hi Pamoni, here are new photos for " + gn + ".\n\n(Attach the photos to this email before sending.)");
-      mail.setAttribute("href", waLink(PAMONI_WHATSAPP) + "?text=" + encodeURIComponent("Hi Pamoni, here are new photos for " + gn + ". "));
+      mail.setAttribute("href", waLink(PAMONI_WHATSAPP) + "&text=" + encodeURIComponent("Hi Pamoni, here are new photos for " + gn + ". "));
     }
     sheetEl.style.transform = "";
     sheetRoot.hidden = false;
@@ -2021,7 +2019,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     document.getElementById("confirm-title").textContent = "We could not send your form";
     document.getElementById("confirm-copy").textContent = "We could not send your form right now. Tap below to send the same details on WhatsApp instead.";
     var waBtn = document.getElementById("fallback-wa");
-    if (waBtn) { waBtn.href = "https://wa.me/" + PAMONI_WHATSAPP + "?text=" + encodeURIComponent(lines.join("\n")); waBtn.hidden = false; }
+    if (waBtn) { waBtn.href = waLink(PAMONI_WHATSAPP) + "&text=" + encodeURIComponent(lines.join("\n")); waBtn.hidden = false; }
     document.getElementById("copy-btn").hidden = false;
     document.getElementById("again-btn").hidden = true;
     document.getElementById("edit-btn").hidden = false;
@@ -2321,7 +2319,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     var wa = card.querySelector("[data-wa]");
     if (g && wa) {
       var plan = !wasOn && groupPlans(g).length ? groupPlans(g)[Number(btn.getAttribute("data-plan"))] : null;
-      wa.href = waLink(g.whatsapp) + "?text=" + encodeURIComponent(waMessage(g, plan));
+      wa.href = waLink(g.whatsapp) + "&text=" + encodeURIComponent(waMessage(g, plan));
     }
     var hint = card.querySelector(".plans-hint");
     if (hint) {
@@ -2480,8 +2478,16 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     }
     function syncLink() {
       if (!link || !source) return;
-      var href = source.getAttribute("href");
-      if (href && link.getAttribute("href") !== href) link.setAttribute("href", href);
+      window.PamoniContact.scan(source);
+      window.PamoniContact.scan(link);
+      var href = source.getAttribute("data-contact-saved") || source.getAttribute("href");
+      ["data-contact", "data-contact-text", "data-contact-kind"].forEach(function (k) {
+        var v = source.getAttribute(k);
+        if (v === null) { if (link.hasAttribute(k)) link.removeAttribute(k); }
+        else if (link.getAttribute(k) !== v) link.setAttribute(k, v);
+      });
+      var current = link.getAttribute("data-contact-saved") || link.getAttribute("href");
+      if (href && current !== href) link.setAttribute("href", href);
       var label = (source.textContent || "").trim() || "Message on WhatsApp";
       var texts = Array.prototype.filter.call(link.childNodes, function (n) { return n.nodeType === 3 && n.nodeValue.trim(); });
       if (texts.length) { if (texts[0].nodeValue.trim() !== label) texts[0].nodeValue = label; }
@@ -2704,7 +2710,6 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
 (function () {
   var FORM_URL = "https://api.web3forms.com/submit";
   var KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
-  var PAMONI_WA = "2348036230712";
   function trackEvent(name, params) { if (typeof window.gtag === "function") { window.gtag("event", name, params || {}); } }
   function escHtml(v) {
     return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {

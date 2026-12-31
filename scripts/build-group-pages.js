@@ -62,7 +62,55 @@ function esc(v) {
 }
 
 function read(file) { return fs.readFileSync(path.join(ROOT, file), "utf8"); }
+function encodeContact(v) {
+  return Buffer.from(String(v).split("").reverse().join(""), "utf8").toString("base64");
+}
+function decodeContact(v) {
+  v = String(v || "");
+  if (v.indexOf("enc:") !== 0) return v;
+  return Buffer.from(v.slice(4), "base64").toString("utf8").split("").reverse().join("");
+}
+var PAMONI_CONTACT_ENCODED = "enc:MjE3MDMyNjMwODQzMg==";
+function protectContacts(htmlText) {
+  return htmlText.replace(/<a\b[^>]*>/gi, function (tag) {
+    return tag.replace(/\shref="(https?:\/\/(?:wa\.me|api\.whatsapp\.com)[^"]*|tel:[^"]*)"/i, function (all, href) {
+      var value = href.replace(/&amp;/g, "&").replace("https://wa.me/PAMONI_CONTACT", "https://wa.me/" + decodeContact(PAMONI_CONTACT_ENCODED));
+      if (/^tel:/i.test(value)) {
+        return ' href="/privacy/#contact-help" data-contact-kind="tel" data-contact="' + encodeContact(decodeContact(value.slice(4))) + '"';
+      }
+      var u = new URL(value);
+      var number = u.hostname === "wa.me" ? u.pathname.replace(/^\//, "") : (u.searchParams.get("phone") || "");
+      if (!number) return all;
+      var text = u.searchParams.get("text") || "";
+      var email = /\sdata-email(?:\s|=|>)/.test(tag);
+      var fallback = "/privacy/#contact-help";
+      return ' href="' + fallback + '"' + (email ? "" : ' data-contact="' + encodeContact(number) + '"' + (text ? ' data-contact-text="' + text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;") + '"' : ""));
+    });
+  });
+}
+
+function addNoScriptContacts(htmlText) {
+  var found = false;
+  htmlText = htmlText.replace(/<a\b[^>]*>[\s\S]*?<\/a>(<noscript class="contact-fallback">[\s\S]*?<\/noscript>)?/gi, function (all) {
+    var open = all.slice(0, all.indexOf(">") + 1);
+    if (!/\sdata-contact(?:\s|=)|\sdata-email(?:\s|=|>)/.test(open)) return all;
+    var end = all.indexOf("</a>") + 4;
+    var original = all.slice(0, end);
+    found = true;
+    var cls = /\sclass="([^"]*)"/.exec(open);
+    var hidden = /\shidden(?:\s|=|>)/.test(open) ? " hidden" : "";
+    return original + '<noscript class="contact-fallback"><a href="/privacy/#contact-help"' +
+      (cls ? ' class="' + cls[1] + '"' : "") + hidden +
+      ' aria-label="Contact Pamoni by email">Email Pamoni</a></noscript>';
+  });
+  if (found && htmlText.indexOf("noscript.contact-fallback{") === -1) {
+    htmlText = htmlText.replace("</head>", '<noscript><style>a[data-contact],a[data-email]{display:none!important}noscript.contact-fallback{display:contents}</style></noscript>\n</head>');
+  }
+  return htmlText;
+}
+
 function write(file, text) {
+  if (/\.html$/.test(file)) text = addNoScriptContacts(protectContacts(text));
   var full = path.join(ROOT, file);
   fs.mkdirSync(path.dirname(full), { recursive: true });
   var old = fs.existsSync(full) ? fs.readFileSync(full, "utf8") : null;
@@ -153,6 +201,7 @@ function groupImage(g, slug) {
   return (Array.isArray(g.photos) && g.photos[0] && g.photos[0].src) || "assets/og-image.png";
 }
 function waNumber(num) {
+  num = decodeContact(num);
   var d = String(num || "").replace(/\D/g, "");
   if (d.charAt(0) === "0") d = "234" + d.slice(1);
   return d;
@@ -429,7 +478,7 @@ function priceShell(opts) {
   L.push('        <a class="footer-social-link" href="https://x.com/usepamoni" target="_blank" rel="noopener" aria-label="Pamoni on X"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg></a>');
   L.push('        <a class="footer-social-link" href="https://www.instagram.com/pamoni_/" target="_blank" rel="noopener" aria-label="Pamoni on Instagram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></a>');
   L.push('      </span>');
-  L.push('      <a class="email-link" href="https://wa.me/2348036230712" data-email>Email us</a>');
+  L.push('      <a class="email-link" href="https://wa.me/PAMONI_CONTACT" data-email>Email us</a>');
   L.push('    </span>');
   L.push("  </nav></div>");
   L.push('  <div class="container footer-bottom"><p>&copy; 2026 Pamoni</p></div>');
@@ -442,7 +491,7 @@ function everyText(city) { return String((city && city.updateEvery) || "each mor
 function joinButtons(cityName, root) {
   var text = "Hi Pamoni, I sell foodstuff in " + cityName + " and would like to send my prices.";
   return '<div class="hero-actions">' +
-    '<a class="btn-wa" data-join-wa href="https://wa.me/2348036230712?text=' + encodeURIComponent(text) + '" target="_blank" rel="noopener">' + WA_ICON + 'Send prices on WhatsApp</a>' +
+    '<a class="btn-wa" data-join-wa href="https://wa.me/PAMONI_CONTACT?text=' + encodeURIComponent(text) + '" target="_blank" rel="noopener">' + WA_ICON + 'Send prices on WhatsApp</a>' +
     '<a class="btn btn-outline" href="' + root + '#list-group">Fill the form instead</a>' +
     '</div>';
 }
@@ -457,7 +506,7 @@ function cityLinkList(except, prefix) {
 /* Buyer price alert signup, shown only while a city has no prices */
 function alertHTML(city, st) {
   var n = esc(city.name);
-  var wa = "https://wa.me/2348036230712?text=" + encodeURIComponent("Hi Pamoni, please send me " + city.name + " food prices when they go live.");
+  var wa = "https://wa.me/PAMONI_CONTACT?text=" + encodeURIComponent("Hi Pamoni, please send me " + city.name + " food prices when they go live.");
   return [
     '<section class="price-alert" id="price-alert" aria-labelledby="price-alert-title"' + (st.rows ? " hidden" : "") + '>',
     '  <h2 id="price-alert-title">Want ' + n + ' prices on WhatsApp?</h2>',
@@ -497,14 +546,14 @@ function paidFormHTML(presetSlug) {
     '    <button class="btn btn-pine" type="submit" id="paid-btn">Send price</button>',
     '  </form>',
     '  <p class="alert-done" id="paid-done" role="status" tabindex="-1" hidden></p>',
-    '  <p class="alert-fail" id="paid-fail" role="alert" hidden>We could not send your price right now. <a href="https://wa.me/2348036230712?text=' + encodeURIComponent("Hi Pamoni, I want to share a food price I paid today.") + '" target="_blank" rel="noopener">Send it on WhatsApp instead</a></p>',
+    '  <p class="alert-fail" id="paid-fail" role="alert" hidden>We could not send your price right now. <a href="https://wa.me/PAMONI_CONTACT?text=' + encodeURIComponent("Hi Pamoni, I want to share a food price I paid today.") + '" target="_blank" rel="noopener">Send it on WhatsApp instead</a></p>',
     '</section>'
   ].join("\n    ");
 }
 
 function sellerLine(city, root) {
   var text = "Hi Pamoni, I sell food in " + city.name + " and would like to send my prices.";
-  return '<p class="price-seller-ask">Sell food in ' + esc(city.name) + '? <a data-join-wa href="https://wa.me/2348036230712?text=' + encodeURIComponent(text) + '" target="_blank" rel="noopener">Send us your prices</a> or <a href="' + root + '#list-group">fill the form</a>.</p>';
+  return '<p class="price-seller-ask">Sell food in ' + esc(city.name) + '? <a data-join-wa href="https://wa.me/PAMONI_CONTACT?text=' + encodeURIComponent(text) + '" target="_blank" rel="noopener">Send us your prices</a> or <a href="' + root + '#list-group">fill the form</a>.</p>';
 }
 
 function cityPage(city) {
@@ -514,7 +563,7 @@ function cityPage(city) {
   var n = esc(city.name);
   var title = "Food prices in " + city.name + " | Pamoni";
   var desc = "Weekly food prices in " + city.name + " from sellers, Organizers and shoppers, shown as a range with the number of reports and the date.";
-  var waAlert = "https://wa.me/2348036230712?text=" + encodeURIComponent("Hi Pamoni, please send me " + city.name + " food prices when they start.");
+  var waAlert = "https://wa.me/PAMONI_CONTACT?text=" + encodeURIComponent("Hi Pamoni, please send me " + city.name + " food prices when they start.");
   var body = [
     '<nav class="crumbs" aria-label="Breadcrumb"><a href="' + root + '">Pamoni</a><span class="crumb-item"><span class="crumb-sep" aria-hidden="true"></span><a href="../">Prices</a></span><span class="crumb-item"><span class="crumb-sep" aria-hidden="true"></span><span aria-current="page">' + n + '</span></span></nav>',
     "<h1>Food prices in " + n + "</h1>",
@@ -523,7 +572,7 @@ function cityPage(city) {
     '  <div class="prices-block"><ul class="price-list" id="price-rows"></ul>',
     '  <p class="price-note">Ranges from sellers, Organizers and shoppers. Confirm on WhatsApp before you pay.</p></div>',
     '  <div class="prices-block" id="price-sellers-wrap" hidden><div class="seller-cards" id="price-sellers"></div></div>',
-    '  <p class="price-report" id="price-report"><a href="https://wa.me/2348036230712?text=' + encodeURIComponent("Hi Pamoni, I want to report a wrong price on the " + city.name + " prices page.") + '" target="_blank" rel="noopener">Report a wrong price</a></p>',
+    '  <p class="price-report" id="price-report"><a href="https://wa.me/PAMONI_CONTACT?text=' + encodeURIComponent("Hi Pamoni, I want to report a wrong price on the " + city.name + " prices page.") + '" target="_blank" rel="noopener">Report a wrong price</a></p>',
     "</div>",
     '<div class="price-empty" id="price-empty"' + (st.rows ? " hidden" : "") + '>',
     '  <p class="price-empty-line">Weekly ' + n + ' prices start in January.</p>',
@@ -622,7 +671,30 @@ function directoryData() {
   return "/* Generated public directory. Live listings only. */\nwindow.PAMONI_DIRECTORY = " + JSON.stringify(out) + ";\n";
 }
 
+(function encodeGroupContacts() {
+  var source = read("data/groups.js");
+  var at = source.indexOf("window.PAMONI_CATEGORIES");
+  if (at === -1) return;
+  var tail = source.slice(at).replace(/(["']?)(whatsapp|tel)\1(\s*:\s*)(["'])([^"']+)\4/g, function (all, quote, key, sep, q, value) {
+    if (value.indexOf("enc:") === 0) return all;
+    return quote + key + quote + sep + q + "enc:" + encodeContact(value) + q;
+  });
+  write("data/groups.js", source.slice(0, at) + tail);
+})();
+
+(function encodePriceContacts() {
+  var source = read("data/prices.js");
+  var at = source.indexOf("window.PAMONI_PRICES");
+  if (at === -1) return;
+  var tail = source.slice(at).replace(/(["']?)whatsapp\1(\s*:\s*)(["'])([^"']+)\3/g, function (all, quote, sep, q, value) {
+    if (value.indexOf("enc:") === 0) return all;
+    return quote + "whatsapp" + quote + sep + q + "enc:" + encodeContact(value) + q;
+  });
+  write("data/prices.js", source.slice(0, at) + tail);
+})();
+
 /* ---------------- Run ---------------- */
+write("index.html", read("index.html"));
 var home = read("index.html");
 var reserved = ["find", "assets", "data", "scripts", "tracker-demo", "prices", "verify", "terms", "privacy"];
 var builtGroups = [];
@@ -660,4 +732,10 @@ write("robots.txt", "User-agent: *\nAllow: /\n\nSitemap: " + SITE + "sitemap.xml
 
 console.log("Group pages: " + builtGroups.join(", "));
 console.log("Price pages: prices/, " + builtCities.join(", "));
+// Static pages that are not otherwise generated also need protected contact links.
+fs.readdirSync(ROOT).filter(function (f) { return /\.html$/.test(f) || (fs.statSync(path.join(ROOT, f)).isDirectory() && fs.existsSync(path.join(ROOT, f, "index.html"))); }).forEach(function (f) {
+  var file = /\.html$/.test(f) ? f : path.join(f, "index.html");
+  if (file.indexOf(".git") === 0) return;
+  write(file, read(file));
+});
 console.log("Sitemap: " + urls.length + " URLs");

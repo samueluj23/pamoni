@@ -28,8 +28,7 @@
     packagesNote: "Each package includes essential foodstuffs. Contact the organizer on WhatsApp for the full list.",
     terms: "Foodstuff only, no cash payouts.",
     verification: "Verified by Pamoni.",
-    whatsapp: "08000000000",
-    whatsappDisplay: "0800 000 0000",
+    whatsapp: "08000000000",  // The build encodes new numbers automatically.
 
     // Optional, for categories that are not savings groups (market runners, food marts, hampers).
     // "services" works like "plans". Use "price" instead of "monthly" and add "unit" when the price is not monthly.
@@ -137,8 +136,7 @@ window.LIVE_GROUPS = [
     defaultPlan: 0,
     terms: "Free registration, foodstuff only, no cash payouts",
     verification: "Verified by Pamoni.",
-    whatsapp: "07064721718",
-    whatsappDisplay: "0706 472 1718",
+    whatsapp: "enc:ODE3MTI3NDYwNzA=",
     whatsappText: "Hi MIMI Foodstuff Savings Club, I found your group on Pamoni and would like to join.",
     // Member reviews shown under "What members say". Add each one by hand after Pamoni checks it:
     // { text: "...", name: "First name", package: "Essential", month: "Dec 2026", stars: 5, reply: "Optional Organizer reply" }
@@ -206,8 +204,7 @@ window.LIVE_GROUPS = [
       { label: "Refunds", text: "All payments are non-refundable. Read the rules before your first payment." },
       { label: "Referral bonus", text: "There is a referral bonus for eligible members." }
     ],
-    whatsapp: "08132514517",
-    whatsappDisplay: "0813 251 4517",
+    whatsapp: "enc:NzE1NDE1MjMxODA=",
     whatsappText: "Hi Rewagold Food Hub, I found your group on Pamoni and would like to join.",
     reviews: [],
     photos: [
@@ -257,8 +254,7 @@ window.LIVE_GROUPS = [
     howItWorks: [
       { label: "Refunds", text: "After payment starts, the money is non-refundable. There is no cash back, only foodstuffs." }
     ],
-    whatsapp: "08137664214",
-    whatsappDisplay: "0813 766 4214",
+    whatsapp: "enc:NDEyNDY2NzMxODA=",
     whatsappText: "Hi Vee Foodstuffs, I found your group on Pamoni and would like to join.",
     reviews: [],
     photosTitle: "Flyer",
@@ -311,8 +307,7 @@ window.LIVE_GROUPS = [
         "total": "₦182,500 yearly"
       }
     ],
-    "whatsapp": "09033899907",
-    "whatsappDisplay": "0903 389 9907",
+    "whatsapp": "enc:NzA5OTk4MzMwOTA=",
     "whatsappText": "Hi Merit Agrofoods, I found your group on Pamoni and would like to join.",
     "reviews": []
   },
@@ -390,8 +385,7 @@ window.LIVE_GROUPS = [
         ]
       }
     ],
-    "whatsapp": "08166062361",
-    "whatsappDisplay": "0816 606 2361",
+    "whatsapp": "enc:MTYzMjYwNjYxODA=",
     "whatsappText": "Hi Rukkies Food Bank 2027, I found your group on Pamoni and would like to join.",
     "reviews": [],
     "verified": false,
@@ -447,8 +441,7 @@ window.LIVE_GROUPS = [
       { name: "Ogbono", unit: "" }
     ],
     packagesNote: "Message us on WhatsApp for prices and to place an order.",
-    whatsapp: "07043995116",
-    whatsappDisplay: "0704 399 5116",
+    whatsapp: "enc:NjExNTk5MzQwNzA=",
     whatsappText: "Hi Victory Foodstuff Ventures, I found you on Pamoni and would like to ask about your foodstuff.",
     reviews: [],
     photosTitle: "Our foodstuff",
@@ -515,8 +508,7 @@ window.PREVIEW_GROUPS = [
       { label: "Refunds", text: "No refund after payment." },
       { label: "On time", text: "Please pay on time." }
     ],
-    whatsapp: "08104188625",
-    whatsappDisplay: "0810 418 8625",
+    whatsapp: "enc:NTI2ODgxNDAxODA=",
     whatsappText: "Hi AMVY Shopping Plaza, I found your group on Pamoni and would like to join.",
     reviews: [],
     photosTitle: "Packed foodstuff",
@@ -581,12 +573,11 @@ window.PREVIEW_GROUPS = [
       },
       {
         "label": "Call line",
-        "text": "0812 671 9787",
-        "tel": "+2348126719787"
+        "text": "Call the seller",
+        "tel": "enc:Nzg3OTE3NjIxODQzMis="
       }
     ],
-    "whatsapp": "08131058239",
-    "whatsappDisplay": "0813 105 8239",
+    "whatsapp": "enc:OTMyODUwMTMxODA=",
     "whatsappText": "Hi S.T Food, I found your group on Pamoni and would like to join.",
     "reviews": []
   },
@@ -618,8 +609,7 @@ window.PREVIEW_GROUPS = [
     howItWorks: [
       { label: "Refunds", text: "No refund after payment." }
     ],
-    whatsapp: "08082106070",
-    whatsappDisplay: "0808 210 6070",
+    whatsapp: "enc:MDcwNjAxMjgwODA=",
     whatsappText: "Hi Chilee Foods N More, I found your group on Pamoni and would like to join.",
     reviews: []
   },
@@ -647,8 +637,7 @@ window.PREVIEW_GROUPS = [
       ] }
     ],
     packagesNote: "Proposed items. More may be added depending on market prices.",
-    whatsapp: "09076462828",
-    whatsappDisplay: "0907 646 2828",
+    whatsapp: "enc:ODI4MjY0NjcwOTA=",
     whatsappText: "Hi Veeluxe Food Bank, I found your group on Pamoni and would like to join.",
     reviews: [],
     photosTitle: "Packages ready for members",
@@ -692,8 +681,7 @@ window.PREVIEW_GROUPS = [
       { label: "Payment", text: "Pay weekly, monthly or yearly." },
       { label: "Collection", text: "Members receive their assigned food package at the end of the contribution cycle." }
     ],
-    whatsapp: "08171498803",
-    whatsappDisplay: "0817 149 8803",
+    whatsapp: "enc:MzA4ODk0MTcxODA=",
     whatsappText: "Hi Honeypot Kitchen, I found your group on Pamoni and would like to join.",
     reviews: [],
     photosTitle: "Flyer",
