@@ -574,6 +574,21 @@
     });
   }
 
+  function drawVerifiedSeal(ctx, x, y, size) {
+    var scale = size / 24;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    ctx.fillStyle = "#14664A";
+    ctx.fill(new Path2D("M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"));
+    ctx.strokeStyle = "#FFFFFF";
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.stroke(new Path2D("m9 12 2 2 4-4"));
+    ctx.restore();
+  }
+
   function buildStatusImage(g, slug) {
     if (g.isSeller) return buildSellerStatusImage(g, slug);
     var W = 1080, H = 1350;
@@ -664,9 +679,8 @@
         ctx.font = "700 36px 'Plus Jakarta Sans', sans-serif";
         var bw = ctx.measureText(badgeText).width + 100;
         ctx.fillStyle = "#E4F1E9"; roundRect(ctx, 56, y - 46, bw, 68, 34); ctx.fill();
-        ctx.strokeStyle = "#14664A"; ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.lineJoin = "round";
-        ctx.beginPath(); ctx.moveTo(84, y - 12); ctx.lineTo(96, y); ctx.lineTo(120, y - 26); ctx.stroke();
-        ctx.fillStyle = "#14664A"; ctx.fillText(badgeText, 134, y + 1);
+        drawVerifiedSeal(ctx, 74, y - 32, 40);
+        ctx.fillStyle = "#14664A"; ctx.fillText(badgeText, 126, y + 1);
         y += 92;
       }
 
