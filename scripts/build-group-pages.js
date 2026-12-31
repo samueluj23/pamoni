@@ -373,7 +373,10 @@ function staticListing(g) {
     h.push('<h2>' + esc(g.plansTitle || "Packages") + '</h2>');
     plans.forEach(function (p) {
       var price = p.monthly || p.price || "";
-      h.push('<p class="static-plan">' + (p.priceOnly ? esc(price) + (g.priceUnit ? " " + esc(g.priceUnit) : "") : esc(p.displayName || p.name) + (price ? ", " + esc(price) + (p.unit ? " " + esc(p.unit) : "") : "")) + '</p>');
+      var staticUnit = String(p.priceOnly ? (g.priceUnit || "") : (p.unit != null ? p.unit : (g.priceUnit != null ? g.priceUnit : (catOf(g) === "Foodstuff savings" ? "monthly" : ""))));
+      var staticUnits = { "/mo": "monthly", "/month": "monthly", "/wk": "weekly", "/week": "weekly", "/day": "daily" };
+      if (Object.prototype.hasOwnProperty.call(staticUnits, staticUnit)) staticUnit = staticUnits[staticUnit];
+      h.push('<p class="static-plan">' + (p.priceOnly ? esc(price) + (staticUnit ? " " + esc(staticUnit) : "") : esc(p.displayName || p.name) + (price ? ", " + esc(price) + (staticUnit ? " " + esc(staticUnit) : "") : "")) + '</p>');
       var alt = [p.weekly ? p.weekly + " weekly" : "", p.total || ""].filter(Boolean).join(", ");
       if (alt) h.push('<p>' + esc(alt) + '</p>');
       if (p.note) h.push('<p>' + esc(p.note) + '</p>');
@@ -589,7 +592,8 @@ function groupPage(home, g, slug) {
       var preferred = list.filter(function (p) { return p.src === "assets/groups/victory-stockfish-heads-tied.jpg"; })[0];
       if (preferred) return preferred.src;
     }
-    return list.length ? list[0].src : "";
+    var flyerThumbs = { "vee-foodstuffs": "assets/directory/vee.webp", "rukkies": "assets/directory/rukkies.webp" };
+    return list.length ? list[0].src : (flyerThumbs[slugify(o)] || "");
   }
   function initialsOf(o) {
     if (o.initials) return String(o.initials);

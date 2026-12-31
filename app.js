@@ -39,7 +39,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
   /* Page wording per category, so pages for market runners, food marts and hamper Organizers do not read like a savings group.
      A group can override any of these with its own field: facts, plansTitle, priceUnit, plansLabel, viewLabel, photosTitle, planWord. */
   var CAT_WORDS = {
-    "Foodstuff savings": { facts: [["Cycle", "cycle"], ["Schedule", "schedule"], ["Distribution", "distribution"], ["Entry fee", "entry"]], plansTitle: "Monthly packages", priceUnit: "/mo", plansLabel: "Packages", viewLabel: "View packages", photosTitle: "Past delivery proof", planWord: "package", join: "joining" },
+    "Foodstuff savings": { facts: [["Cycle", "cycle"], ["Schedule", "schedule"], ["Distribution", "distribution"], ["Entry fee", "entry"]], plansTitle: "Monthly packages", priceUnit: "monthly", plansLabel: "Packages", viewLabel: "View packages", photosTitle: "Past delivery proof", planWord: "package", join: "joining" },
     "Meat and protein shares": { facts: [["Next sharing", "cycle"], ["Payment", "schedule"], ["Delivery or pickup", "distribution"], ["Entry fee", "entry"]], plansTitle: "Sharing options", priceUnit: "", plansLabel: "Options", viewLabel: "View options", photosTitle: "Past sharing proof", planWord: "option", join: "joining" },
     "Bulk buying": { facts: [["Order window", "cycle"], ["Payment", "schedule"], ["Delivery or pickup", "distribution"], ["Entry fee", "entry"]], plansTitle: "Bulk options", priceUnit: "", plansLabel: "Options", viewLabel: "View options", photosTitle: "Past order proof", planWord: "option", join: "joining" },
     "Market runners": { facts: [["Order days", "cycle"], ["Delivery", "schedule"], ["Delivery areas", "distribution"], ["Service fee", "entry"]], plansTitle: "Services and prices", priceUnit: "", plansLabel: "Services", viewLabel: "View services", photosTitle: "Past market runs", planWord: "service", join: "using your service" },
@@ -56,13 +56,18 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     ["plansTitle", "priceUnit", "plansLabel", "viewLabel", "photosTitle", "planWord"].forEach(function (k) { if (g && g[k] != null) out[k] = String(g[k]); });
     return out;
   }
+  function fullUnit(u) {
+    var words = { "/mo": "monthly", "/month": "monthly", "mo": "monthly", "/wk": "weekly", "/week": "weekly", "wk": "weekly", "/day": "daily", "/d": "daily" };
+    var key = String(u).trim().toLowerCase();
+    return Object.prototype.hasOwnProperty.call(words, key) ? words[key] : u;
+  }
   function unitHTML(g, p) {
-    var u = p && p.unit != null ? String(p.unit) : wordsFor(g).priceUnit;
+    var u = fullUnit(p && p.unit != null ? String(p.unit) : wordsFor(g).priceUnit);
     if (!u) return "";
     return u.charAt(0) === "/" ? '<span>' + esc(u) + '</span>' : ' <span class="price-unit">' + esc(u) + '</span>';
   }
   function unitText(g, p) {
-    var u = p && p.unit != null ? String(p.unit) : wordsFor(g).priceUnit;
+    var u = fullUnit(p && p.unit != null ? String(p.unit) : wordsFor(g).priceUnit);
     if (!u) return "";
     return u.charAt(0) === "/" ? u : " " + u;
   }

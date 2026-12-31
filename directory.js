@@ -99,7 +99,9 @@
       if (!isNaN(n) && n < min) { min = n; best = { raw: raw, p: p }; }
     });
     if (!best) return "";
-    var u = best.p.unit != null ? String(best.p.unit) : (g.priceUnit != null ? String(g.priceUnit) : ((D.category(g) === "Foodstuff savings" || !g.category) ? "/mo" : ""));
+    var u = best.p.unit != null ? String(best.p.unit) : (g.priceUnit != null ? String(g.priceUnit) : ((D.category(g) === "Foodstuff savings" || !g.category) ? "monthly" : ""));
+    var fullUnits = { "/mo": "monthly", "/month": "monthly", "mo": "monthly", "/wk": "weekly", "/week": "weekly", "wk": "weekly", "/day": "daily", "/d": "daily" };
+    if (Object.prototype.hasOwnProperty.call(fullUnits, u.trim().toLowerCase())) u = fullUnits[u.trim().toLowerCase()];
     var amount = /^[\d.,\s]+$/.test(String(best.raw)) ? "₦" + Number(String(best.raw).replace(/,/g, "")).toLocaleString("en-NG") : String(best.raw);
     return "From " + amount + (u ? (u.charAt(0) === "/" ? u : " " + u) : "");
   };
@@ -114,7 +116,9 @@
     return (w.length > 1 ? w[0].charAt(0) + w[1].charAt(0) : w[0].slice(0, 2)).toUpperCase();
   }
   D.row = function (g, root) {
-    var src = D.photo(g);
+    /* Flyer crops are used only as list thumbnails, so ranking still prefers real delivery photos. */
+    var flyerThumbs = { "vee-foodstuffs": "assets/directory/vee.webp", "rukkies": "assets/directory/rukkies.webp" };
+    var src = D.photo(g) || flyerThumbs[D.slug(g)] || "";
     var ini = esc(initials(g));
     var image = src
       ? '<img src="' + esc(root + (thumbs[src] || src)) + '" alt="" width="64" height="64" loading="lazy" decoding="async" data-initials="' + ini + '">'
