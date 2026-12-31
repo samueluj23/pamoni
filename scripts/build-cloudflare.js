@@ -60,10 +60,10 @@ for (const f of walk(OUT)) {
   if (!f.endsWith(".html")) continue;
   const p = path.join(OUT,f);
   let h = fs.readFileSync(p,"utf8");
-  h = h.replace(/\?v=20261231t/g, "?v=20261231cf3");
+  h = h.replace(/\?v=20261231t/g, "?v=20261231cf4");
   if (siteNeedsForms(h)) {
-    h = h.replace("</head>", '<script src="/cloudflare-forms.js?v=20261231cf3" data-sitekey="' + esc(cfg.turnstileSiteKey || "") + '" defer><\/script>\n' +
-      (h.includes("styles.css") ? "" : '<link rel="stylesheet" href="/styles.css?v=20261231cf3">\n') + "</head>");
+    h = h.replace("</head>", '<script src="/cloudflare-forms.js?v=20261231cf4" data-sitekey="' + esc(cfg.turnstileSiteKey || "") + '" defer><\/script>\n' +
+      (h.includes("styles.css") ? "" : '<link rel="stylesheet" href="/styles.css?v=20261231cf4">\n') + "</head>");
   }
   h = h.replace(/(<meta http-equiv="Content-Security-Policy" content=")([^"]*)(")/, function (all,a,csp,b) {
     csp = csp.replace("script-src ", "script-src https://challenges.cloudflare.com ")

@@ -347,17 +347,39 @@
             });
           }
           var forwardHeaders = options.headers || { "Accept": "application/json" };
+          var hasKey = false;
+          if (typeof options.body === "string") {
+            hasKey = options.body.indexOf("access_key") !== -1;
+          } else if (options.body && typeof options.body.get === "function") {
+            hasKey = !!options.body.get("access_key");
+          }
+          if (!hasKey) {
+            showError(form, "send");
+            return new Response(JSON.stringify({ success: false, message: "Missing form key." }), {
+              status: 400,
+              headers: { "Content-Type": "application/json" }
+            });
+          }
           return window.fetch(url || "https://api.web3forms.com/submit", {
             method: options.method || "POST",
             headers: forwardHeaders,
             body: options.body,
             signal: ctrl.signal
           }).then(function (sendRes) {
-            return sendRes.json().catch(function () { return {}; }).then(function (sendBody) {
-              var ok = sendRes.ok && sendBody && sendBody.success === true;
-              if (!ok) showError(form, "send");
-              return new Response(JSON.stringify(sendBody && typeof sendBody === "object" ? sendBody : { success: ok }), {
-                status: ok ? 200 : (sendRes.status || 502),
+            return sendRes.json().catch(function () { return null; }).then(function (sendBody) {
+              var ok = sendRes.ok && !!sendBody && sendBody.success === true;
+              if (!ok) {
+                if (typeof console !== "undefined" && console.warn) {
+                  console.warn("[PamoniForms] Web3Forms delivery failed:", sendRes.status, sendBody && sendBody.message || "");
+                }
+                showError(form, "send");
+              }
+              var outBody = ok
+                ? sendBody
+                : { success: false, message: (sendBody && sendBody.message) || "Delivery failed." };
+              var outStatus = ok ? 200 : (sendRes.status >= 400 ? sendRes.status : 502);
+              return new Response(JSON.stringify(outBody), {
+                status: outStatus,
                 headers: { "Content-Type": "application/json" }
               });
             });

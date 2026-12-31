@@ -1440,13 +1440,13 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
         group_slug: slug,
         changes: changes || "Not given",
         whatsapp: phone,
-        email: email || "Not given",
-        contact_name: contact || "Not given",
-        botcheck: val("claim-honey").length > 0
+        contact_name: contact || "Not given"
       };
-      if (email) payload.replyto = email;
+      if (email) { payload.email = email; payload.replyto = email; }
+      else { payload.contact_email = "Not given"; }
+      var isBot = !window.PamoniForms && val("claim-honey").length > 0;
+      if (isBot) payload.botcheck = true;
       payload["Submitted at"] = new Date().toLocaleString("en-NG", { timeZone: "Africa/Lagos", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) + " WAT";
-      var isBot = val("claim-honey").length > 0;
       var btn = document.getElementById("claim-submit");
       var errBox = document.getElementById("claim-send-error");
       errBox.hidden = true;
@@ -1469,7 +1469,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
         body: JSON.stringify(payload),
         signal: ctrl ? ctrl.signal : undefined
       }).then(function (res) {
-        return res.json().catch(function () { return {}; }).then(function (data) { return res.ok && data && data.success !== false; });
+        return res.json().catch(function () { return {}; }).then(function (data) { return res.ok && data && data.success === true; });
       }).then(function (ok) { clearTimeout(timer); finish(ok); }, function () { clearTimeout(timer); finish(false); });
     });
   }
@@ -1612,7 +1612,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     err.hidden = true;
     var sel = f.querySelector("select");
     var honey = f.querySelector('input[name="botcheck"]');
-    var isBot = !!(honey && honey.value.length);
+    var isBot = !window.PamoniForms && !!(honey && honey.value.length);
     var gName = g ? String(g.name || "") : slug;
     var now = new Date();
     var payload = {
@@ -1626,9 +1626,9 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
       member_first_name: f.getAttribute("data-member-name") || "Not given",
       package: sel ? sel.value : "Not given",
       month: now.toLocaleString("en-NG", { timeZone: "Africa/Lagos", month: "short", year: "numeric" }),
-      review: text,
-      botcheck: isBot
+      review: text
     };
+    if (isBot) payload.botcheck = true;
     payload["Submitted at"] = now.toLocaleString("en-NG", { timeZone: "Africa/Lagos", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) + " WAT";
     var sendBtn = f.querySelector('button[type="submit"]');
     var sendErr = f.querySelector(".rv-send-error");
@@ -1654,7 +1654,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
       body: JSON.stringify(payload),
       signal: ctrl ? ctrl.signal : undefined
     }).then(function (res) {
-      return res.json().catch(function () { return {}; }).then(function (data) { return res.ok && data && data.success !== false; });
+      return res.json().catch(function () { return {}; }).then(function (data) { return res.ok && data && data.success === true; });
     }).then(function (ok) { clearTimeout(timer); finish(ok); }, function () { clearTimeout(timer); finish(false); });
   });
 
@@ -2199,7 +2199,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
       }
       if (firstBad) { focusBad(firstBad); return; }
       payload["Submitted at"] = stamp();
-      var isBot = val("f-honey").length > 0;
+      var isBot = !window.PamoniForms && val("f-honey").length > 0;
       var btn = document.getElementById("submit-btn");
       var label = btn.textContent;
       var t = busy(btn, true);
@@ -3019,7 +3019,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
       check("find-phone", "e-find-phone", "Enter a valid WhatsApp number, like 0803 000 0000.", ngPhoneOk(phone));
       if (firstBad) { firstBad.focus({ preventScroll: true }); firstBad.scrollIntoView({ block: "center" }); return; }
 
-      var isBot = valOf("find-honey").length > 0;
+      var isBot = !window.PamoniForms && valOf("find-honey").length > 0;
       var payload = {
         access_key: KEY,
         subject: "Find me a seller or group: " + cat + ", " + state,
@@ -3031,9 +3031,9 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
         monthly_budget: budget || "Not given",
         first_name: name,
         whatsapp: phone,
-        note: note || "Not given",
-        botcheck: isBot
+        note: note || "Not given"
       };
+      if (isBot) payload.botcheck = true;
       payload["Submitted at"] = new Date().toLocaleString("en-NG", { timeZone: "Africa/Lagos", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) + " WAT";
       var btn = document.getElementById("find-submit");
       var errBox = document.getElementById("find-send-error");
@@ -3072,7 +3072,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
         body: JSON.stringify(payload),
         signal: ctrl ? ctrl.signal : undefined
       }).then(function (res) {
-        return res.json().catch(function () { return {}; }).then(function (data) { return res.ok && data && data.success !== false; });
+        return res.json().catch(function () { return {}; }).then(function (data) { return res.ok && data && data.success === true; });
       }).then(function (ok) { clearTimeout(timer); finish(ok); }, function () { clearTimeout(timer); finish(false); });
     });
   }
