@@ -872,8 +872,8 @@ window.LIVE_GROUPS = [
       }
     ],
     "instagram": "anniessuperstores",
-    "facebook": "https://www.facebook.com/anita.aluka.2025",
-    "facebookName": "Anita Aluka",
+    "facebook": "https://www.facebook.com/profile.php?id=61574498348521",
+    "facebookName": "Annie's Super Stores",
     "preferFacebook": true,
     "sellAllLabel": "See everything she sells",
     "productGroups": [
