@@ -2,9 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- security-meta --><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5xyaRzraBbmpdlcUPraQ/u/uguzjOk/kchuPITG2+pA=' https://www.googletagmanager.com; style-src 'self' 'sha256-RK8yutrRwasLMj2j885kkqbflnwTYM31S0tu0xm6QZE=' 'sha256-h56JXNi982291//feHxNs3f/zN62pk896j+N0ex/OJM=' 'sha256-cG62Dvo7kpo58oKMepzsf3EOcVkDlVlpUgUpfrc2Czk=' 'sha256-rMQOCWN8GFJ/phoN4esBmVSHYL2s9zJ6TGqYqY6VFSE='; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://api.web3forms.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com https://wa.me">
+<meta name="referrer" content="strict-origin-when-cross-origin"><!-- end-security-meta -->
 <!-- Google Analytics 4 (Pamoni), loaded by analytics.js unless this browser is excluded -->
-<script src="analytics.js?v=20261231s" defer></script>
-<script src="contact-email.js?v=20261231s" defer></script>
+<script src="analytics.js?v=20261231t" defer></script>
+<script src="contact-email.js?v=20261231t" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>Pamoni | Fresh food, prices and sellers near you</title>
@@ -63,15 +65,15 @@
 /* Festive announcement bar: decide before first paint which message shows (Africa/Lagos time, UTC+1), so nothing jumps */
 (function(){try{if(sessionStorage.getItem("pamoni_festive_closed")==="1")return;var t=Date.now()+3600000;var r=document.documentElement;if(t<Date.UTC(2027,0,1))r.classList.add("festive-xmas");else if(t<Date.UTC(2027,0,8))r.classList.add("festive-ny");}catch(e){}})();
 </script>
-<link rel="stylesheet" href="styles.css?v=20261231s">
-<script src="data/groups.js?v=20261231s" defer></script>
-<script src="data/trackers.js?v=20261231s" defer></script>
-<script src="data/prices.js?v=20261231s" defer></script>
-<script src="prices-view.js?v=20261231s" defer></script>
-<script src="directory.js?v=20261231s" defer></script>
-<script src="app.js?v=20261231s" defer></script>
-<script src="tracker.js?v=20261231s" defer></script>
-<script defer src="directory-status.js?v=20261231s"></script>
+<link rel="stylesheet" href="styles.css?v=20261231t">
+<script src="data/groups.js?v=20261231t" defer></script>
+<script src="data/trackers.js?v=20261231t" defer></script>
+<script src="data/prices.js?v=20261231t" defer></script>
+<script src="prices-view.js?v=20261231t" defer></script>
+<script src="directory.js?v=20261231t" defer></script>
+<script src="app.js?v=20261231t" defer></script>
+<script src="tracker.js?v=20261231t" defer></script>
+<script defer src="directory-status.js?v=20261231t"></script>
 <noscript><style>#directory .pl-loading{display:none}</style></noscript>
 <noscript><style>a[data-contact],a[data-email]{display:none!important}noscript.contact-fallback{display:contents}</style></noscript>
 </head>
@@ -145,7 +147,7 @@
           </div>
           <div class="hp-rows">
             <div class="hp-row hp-row-live">
-            <a class="hp-row-link" href="mimi/" style="text-decoration:none;color:inherit;">
+            <a class="hp-row-link" href="mimi/">
               <img class="hp-avatar hp-avatar-photo" src="assets/avatars/mimi-haul-1-96.webp" alt="MIMI Foodstuff Savings Club past delivery" width="40" height="40" decoding="async">
               <div class="hp-main">
                 <div class="hp-line"><span class="hp-name">MIMI Foodstuff Savings Club</span><span class="status st-open">Open</span></div>
@@ -159,7 +161,7 @@
             </div>
             </div>
 
-            <a class="hp-row" href="#list-group" data-intent="founding" style="text-decoration:none;color:inherit;">
+            <a class="hp-row" href="#list-group" data-intent="founding">
               <span class="hp-avatar hp-avatar-alt">+</span>
               <div class="hp-main">
                 <div class="hp-line"><span class="hp-name">List yours free</span><span class="status st-filling">Founding spot</span></div>
@@ -620,6 +622,7 @@
             </div>
           </div>
         </div>
+        <p class="faq-safety">Pamoni will never ask you to pay from a new number or send money to an unknown account.</p>
         <p class="faq-more">More questions? Message <a class="trim-link" href="https://x.com/usepamoni" target="_blank" rel="noopener">@usepamoni</a> on X.</p>
       </div>
     </div>
@@ -643,7 +646,7 @@
         <img src="assets/pamoni-pfp-1-together-p.svg" alt="" width="32" height="32" class="brand-mark" loading="lazy">
         <span class="brand-name">Pamoni</span>
       </a>
-      <p class="footer-disclaimer">Pamoni helps people find fresh food, trusted sellers and food groups near them. Payments go directly to each seller or group.</p>
+      <p class="footer-disclaimer">Pamoni helps people find fresh food, trusted sellers and food groups near them. Payments go directly to each seller or group.</p><p class="footer-safety">Pamoni will never ask you to pay from a new number or send money to an unknown account.</p>
     </div>
     <nav class="footer-nav" aria-label="Footer">
       <a href="prices/">Prices</a>

@@ -26,6 +26,7 @@
 var fs = require("fs");
 var path = require("path");
 var vm = require("vm");
+var crypto = require("crypto");
 
 var ROOT = path.resolve(__dirname, "..");
 var SITE = "https://usepamoni.com/";
@@ -36,10 +37,11 @@ var STRIP_THUMBS = {
   "assets/mimi/mimi-haul-3.jpg": "assets/thumbs/mimi-haul-3-360.webp",
   "assets/mimi/mimi-haul-4.jpg": "assets/thumbs/mimi-haul-4-360.webp",
   "assets/groups/rewagold-sharing-1.jpg": "assets/thumbs/rewagold-sharing-1-360.webp",
-  "assets/groups/honeypot-flyer.jpg": "assets/thumbs/honeypot-flyer-360.webp",
   "assets/groups/vee-flyer.jpg": "assets/thumbs/vee-flyer-360.webp"
 };
-function stripThumb(src) { return STRIP_THUMBS[src] || src; }
+function stripThumb(src, g) {
+  return (g && g.thumbs && g.thumbs.strip && g.thumbs.strip[src]) || STRIP_THUMBS[src] || src;
+}
 function loadWindow(file) {
   var code = fs.readFileSync(path.join(ROOT, file), "utf8");
   var sandbox = { window: {} };
@@ -109,8 +111,59 @@ function addNoScriptContacts(htmlText) {
   return htmlText;
 }
 
+var TRUST_LINE = "Pamoni will never ask you to pay from a new number or send money to an unknown account.";
+function cspHash(s) {
+  return "'sha256-" + crypto.createHash("sha256").update(s.replace(/\r\n?/g, "\n"), "utf8").digest("base64") + "'";
+}
+var analyticsSource = fs.readFileSync(path.join(ROOT, "analytics.js"), "utf8");
+var analyticsStyleHashes = [];
+[/st\.textContent = ("(?:[^"\\]|\\.)*");/, /var CONSENT_CSS = ("(?:[^"\\]|\\.)*");/].forEach(function (re) {
+  var m = re.exec(analyticsSource);
+  if (!m) throw new Error("Could not read analytics styles for the security policy.");
+  analyticsStyleHashes.push(cspHash(JSON.parse(m[1])));
+});
+function secureHTML(html) {
+  html = html.replace(/<!-- security-meta -->[\s\S]*?<!-- end-security-meta -->\n?/g, "");
+  if (html.indexOf('class="footer-safety"') === -1) {
+    if (html.indexOf('<p class="footer-disclaimer">') !== -1) {
+      html = html.replace(/(<p class="footer-disclaimer">[\s\S]*?<\/p>)/, function (m) {
+        return m + '<p class="footer-safety">' + TRUST_LINE + "</p>";
+      });
+    } else if (html.indexOf("</footer>") !== -1) {
+      html = html.replace("</footer>", '<p class="footer-safety">' + TRUST_LINE + "</p></footer>");
+    }
+  }
+  var scripts = [], styles = analyticsStyleHashes.slice();
+  html.replace(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi, function (all, attrs, body) {
+    if (/\bsrc\s*=/i.test(attrs) || /type\s*=\s*["']application\/ld\+json["']/i.test(attrs)) return all;
+    var h = cspHash(body);
+    if (scripts.indexOf(h) === -1) scripts.push(h);
+    return all;
+  });
+  html.replace(/<style\b[^>]*>([\s\S]*?)<\/style>/gi, function (all, body) {
+    var h = cspHash(body);
+    if (styles.indexOf(h) === -1) styles.push(h);
+    return all;
+  });
+  var csp = [
+    "default-src 'self'",
+    ("script-src 'self' " + scripts.join(" ") + " https://www.googletagmanager.com").replace(/  +/g, " "),
+    "style-src 'self' " + styles.join(" "),
+    "img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com",
+    "font-src 'self'",
+    "connect-src 'self' https://api.web3forms.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
+    "frame-src 'none'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self' https://api.web3forms.com https://wa.me"
+  ].join("; ");
+  var meta = '<!-- security-meta --><meta http-equiv="Content-Security-Policy" content="' + csp + '">\n<meta name="referrer" content="strict-origin-when-cross-origin"><!-- end-security-meta -->\n';
+  if (!/<meta charset="utf-8">/i.test(html)) throw new Error("Missing charset in HTML page.");
+  return html.replace(/<meta charset="utf-8">\n?/i, function () { return '<meta charset="utf-8">\n' + meta; });
+}
+
 function write(file, text) {
-  if (/\.html$/.test(file)) text = addNoScriptContacts(protectContacts(text));
+  if (/\.html$/.test(file)) text = secureHTML(addNoScriptContacts(protectContacts(text)));
   var full = path.join(ROOT, file);
   fs.mkdirSync(path.dirname(full), { recursive: true });
   var old = fs.existsSync(full) ? fs.readFileSync(full, "utf8") : null;
@@ -161,10 +214,78 @@ function imageSize(file) {
   return null;
 }
 
+var PRIVATE_PREVIEWS = process.env.PAMONI_PREVIEW_FILE ||
+  (fs.existsSync("/workspace/group-buy-pilot/preview-data/previews.js") ?
+    "/workspace/group-buy-pilot/preview-data/previews.js" : path.join(ROOT, ".private", "previews.js"));
+var buildGw = loadWindow("data/groups.js");
+if (buildGw.PREVIEW_GROUPS && buildGw.PREVIEW_GROUPS.length) {
+  throw new Error("Move preview records out of public data/groups.js into private preview storage. See README.md.");
+}
+if ((buildGw.LIVE_GROUPS || []).some(function (g) { return g && g.preview; })) {
+  throw new Error("A preview record is in LIVE_GROUPS. Use private preview storage or remove preview: true after approval.");
+}
+function safeJSON(v) {
+  return JSON.stringify(v).replace(/</g, "\\u003c").split("\u2028").join("\\u2028").split("\u2029").join("\\u2029");
+}
+var PRIVATE_DATA = [];
+if (fs.existsSync(PRIVATE_PREVIEWS)) {
+  var privateText = fs.readFileSync(PRIVATE_PREVIEWS, "utf8");
+  var privateBox = { window: {} };
+  vm.runInNewContext(privateText, privateBox, { filename: "private previews" });
+  PRIVATE_DATA = privateBox.window.PREVIEW_GROUPS || [];
+  var beforePrivate = JSON.stringify(PRIVATE_DATA);
+  PRIVATE_DATA.forEach(function (g) {
+    if (!g || !g.name) return;
+    g.preview = true;
+    var existing = g.legacyPreview && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(String(g.slug || ""));
+    var random = g.randomPreview && /^p\/[a-z0-9]+(?:-[a-z0-9]+)*-[a-z0-9]{6}$/.test(String(g.slug || ""));
+    if (!existing && !random) {
+      var base = slugify({ name: g.slug ? String(g.slug).replace(/^p\//, "") : g.name }) || "preview";
+      var alphabet = "abcdefghijklmnopqrstuvwxyz0123456789";
+      var candidate;
+      do {
+        var suffix = "";
+        for (var i = 0; i < 6; i++) suffix += alphabet[crypto.randomInt(alphabet.length)];
+        candidate = "p/" + base + "-" + suffix;
+      } while (fs.existsSync(path.join(ROOT, candidate)) || PRIVATE_DATA.some(function (o) { return o && o.slug === candidate; }));
+      g.slug = candidate;
+      g.randomPreview = true;
+      delete g.legacyPreview;
+    }
+    (function encodeAll(v) {
+      if (!v || typeof v !== "object") return;
+      Object.keys(v).forEach(function (k) {
+        if ((k === "whatsapp" || k === "tel") && v[k] && String(v[k]).indexOf("enc:") !== 0) v[k] = "enc:" + encodeContact(v[k]);
+        else encodeAll(v[k]);
+      });
+    })(g);
+  });
+  if (beforePrivate !== JSON.stringify(PRIVATE_DATA)) {
+    var comment = /^(?:\/\*[\s\S]*?\*\/\s*)*/.exec(privateText)[0];
+    fs.writeFileSync(PRIVATE_PREVIEWS, comment + "window.PREVIEW_GROUPS = " + JSON.stringify(PRIVATE_DATA, null, 2) + ";\n", { mode: 0o600 });
+  }
+  var seen = {};
+  (buildGw.LIVE_GROUPS || []).forEach(function (g) { if (g) seen[slugify(g)] = true; });
+  PRIVATE_DATA.forEach(function (g) {
+    if (!g || !g.name) return;
+    var s = slugify(g);
+    if (seen[s]) throw new Error("Duplicate listing path. Give the approved live listing a clean public slug and remove its old preview.");
+    seen[s] = true;
+  });
+} else {
+  console.warn("Private preview data not found. Existing preview pages will be kept.");
+}
+
 /* ---------------- Groups ---------------- */
 var gw = loadWindow("data/groups.js");
 var LIVE = (gw.LIVE_GROUPS || []).filter(function (g) { return g && !g.example && g.name; });
-var PREVIEW = (gw.PREVIEW_GROUPS || []).filter(function (g) { return g && g.name; });
+var PREVIEW = PRIVATE_DATA.filter(function (g) { return g && g.name; });
+PREVIEW.forEach(function (g) {
+  var raw = String(g.category || "").trim();
+  var category = (gw.PAMONI_CATEGORY_ALIASES || {})[raw] || raw;
+  var type = String(g.listingType || "").trim().toLowerCase();
+  g.isSeller = type ? type === "seller" : (gw.PAMONI_SELLER_CATEGORIES || []).indexOf(category) !== -1 || !!String(g.sellsTo || "").trim();
+});
 var ALIASES = gw.PAMONI_CATEGORY_ALIASES || {};
 function catOf(g) { var c = String(g.category || "").trim(); return ALIASES[c] || c; }
 function plansOf(g) { return (g.plans || g.packages || g.services || []).filter(function (p) { return p && typeof p === "object"; }); }
@@ -224,7 +345,7 @@ function staticListing(g) {
   else [["Cycle", g.cycle], ["Schedule", g.schedule], ["Distribution", g.distribution], ["Entry fee", g.entry]].forEach(function (f) { if (f[1]) facts.push(f); });
   if (facts.length) h.push('<ul>' + facts.map(function (f) { return '<li>' + esc(f[0]) + ": " + esc(f[1]) + '</li>'; }).join("") + '</ul>');
   var photos = Array.isArray(g.photos) ? g.photos.filter(function (p) { return p && p.src; }) : [];
-  if (photos.length) h.push('<div class="' + (g.heroPhoto ? 'photos photos-hero' : '') + ' photo-strip">' + photos.map(function (p, i) { return '<img src="../' + esc(stripThumb(p.src)) + '" alt="' + esc(p.alt || p.caption || g.name) + '" width="160" height="100"' + (i === 0 ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async">'; }).join("") + '</div>');
+  if (photos.length) h.push('<div class="' + (g.heroPhoto ? 'photos photos-hero' : '') + ' photo-strip">' + photos.map(function (p, i) { return '<img src="../' + esc(stripThumb(p.src, g)) + '" alt="' + esc(p.alt || p.caption || g.name) + '" width="160" height="100"' + (i === 0 ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async">'; }).join("") + '</div>');
   var plans = plansOf(g);
   if (plans.length) {
     h.push('<h2>' + esc(g.plansTitle || "Packages") + '</h2>');
@@ -254,7 +375,8 @@ function citySlugFor(g) {
 }
 
 function groupPage(home, g, slug) {
-  var html = rebase(home, 1);
+  var depth = g.preview && slug.indexOf("p/") === 0 ? 2 : 1;
+  var html = rebase(home, depth);
   /* The festive announcement bar is for the homepage only */
   html = html.replace(/<script>\n\/\* Festive announcement bar[\s\S]*?<\/script>\n/, "");
   html = html.replace(/<div class="festive-bar"[\s\S]*?<\/div>\n\n/, "");
@@ -328,6 +450,17 @@ function groupPage(home, g, slug) {
     html = html.replace("</head>", '<script type="application/ld+json">\n' + JSON.stringify(ld, null, 2).replace(/</g, "\\u003c") + "\n<\/script>\n</head>");
   }
 
+  if (preview) {
+    var own = { LIVE_GROUPS: [], PREVIEW_GROUPS: [g] };
+    ["PAMONI_CATEGORIES", "PAMONI_CATEGORY_CHIPS", "PAMONI_CATEGORY_ALIASES", "PAMONI_CITIES", "PAMONI_SELLER_CATEGORIES"].forEach(function (k) {
+      if (gw[k] !== undefined) own[k] = gw[k];
+    });
+    var embedded = "<script>" + Object.keys(own).map(function (k) { return "window." + k + "=" + safeJSON(own[k]) + ";"; }).join("") + "<\/script>";
+    var dataTag = /<script src="(?:\.\.\/)+data\/groups\.js[^"]*"[^>]*><\/script>/;
+    if (!dataTag.test(html)) throw new Error("Could not replace shared group data on preview page.");
+    html = html.replace(dataTag, function () { return embedded; });
+  }
+
   /* The home hero heading must not be a second H1 here. It is hidden on group pages anyway. */
   html = html.replace(/<h1 id="hero-title">([\s\S]*?)<\/h1>/, '<p class="hero-title-copy" id="hero-title">$1</p>');
 
@@ -375,6 +508,9 @@ function groupPage(home, g, slug) {
   var fsAt = html.indexOf('<div class="sheet-root" id="find-sheet"');
   var vsAt = html.indexOf('<div class="sheet-root" id="verify-sheet"');
   if (fsAt > -1 && vsAt > fsAt) html = html.slice(0, fsAt) + html.slice(vsAt);
+  if (depth === 2) {
+    html = html.replace(/\b(href|src|data-root)="\.\.\/(?!\.\.\/)/g, '$1="../../');
+  }
   return "<!-- Built by scripts/build-group-pages.js from data/groups.js and index.html. Edit those, then rebuild. -->\n" + html;
 }
 
@@ -696,11 +832,12 @@ function directoryData() {
 /* ---------------- Run ---------------- */
 write("index.html", read("index.html"));
 var home = read("index.html");
-var reserved = ["find", "assets", "data", "scripts", "tracker-demo", "prices", "verify", "terms", "privacy"];
+var reserved = ["p", "api", "find", "assets", "data", "scripts", "tracker-demo", "prices", "verify", "terms", "privacy"];
 var builtGroups = [];
 LIVE.concat(PREVIEW).forEach(function (g) {
   var slug = slugify(g);
-  if (!/^[a-z0-9-]+$/.test(slug) || reserved.indexOf(slug) !== -1) {
+  var privatePath = !!g.preview && /^p\/[a-z0-9-]+$/.test(slug);
+  if ((!/^[a-z0-9-]+$/.test(slug) && !privatePath) || reserved.indexOf(slug) !== -1) {
     console.error("Skipped " + g.name + ": invalid or reserved slug '" + slug + "'");
     return;
   }
@@ -732,10 +869,16 @@ write("robots.txt", "User-agent: *\nAllow: /\n\nSitemap: " + SITE + "sitemap.xml
 
 console.log("Group pages: " + builtGroups.join(", "));
 console.log("Price pages: prices/, " + builtCities.join(", "));
-// Static pages that are not otherwise generated also need protected contact links.
-fs.readdirSync(ROOT).filter(function (f) { return /\.html$/.test(f) || (fs.statSync(path.join(ROOT, f)).isDirectory() && fs.existsSync(path.join(ROOT, f, "index.html"))); }).forEach(function (f) {
-  var file = /\.html$/.test(f) ? f : path.join(f, "index.html");
-  if (file.indexOf(".git") === 0) return;
-  write(file, read(file));
-});
+// Apply shared security settings to every generated and static page.
+(function finalPass(folder, prefix) {
+  fs.readdirSync(folder, { withFileTypes: true }).forEach(function (entry) {
+    if (entry.name.charAt(0) === "." || entry.name === "node_modules") return;
+    var rel = prefix + entry.name;
+    if (entry.isDirectory()) {
+      if (["assets", "data", "scripts", "functions", "cloudflare", "dist"].indexOf(entry.name) === -1) finalPass(path.join(folder, entry.name), rel + "/");
+    } else if (entry.name.endsWith(".html")) {
+      write(rel, read(rel));
+    }
+  });
+})(ROOT, "");
 console.log("Sitemap: " + urls.length + " URLs");

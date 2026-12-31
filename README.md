@@ -17,6 +17,17 @@ This writes:
 
 Group pages are copies of `index.html`, so rebuild after editing the home page too.
 
+## Private previews
+
+Preview source data is stored outside the repository in /workspace/group-buy-pilot/preview-data/previews.js.
+On another build machine, use the gitignored .private/previews.js, or set PAMONI_PREVIEW_FILE to a private file.
+Add a preview there with preview: true and no slug. The build saves a stable, unguessable path such as /p/name-a1b2c3/.
+Each preview embeds only its own listing, is noindex and is excluded from the sitemap. Anyone who has the link can open it, so send it only to that Organizer.
+
+Existing previews keep the links already shared with their Organizers.
+After approval, copy the record into LIVE_GROUPS, set a clean public slug, and remove preview, legacyPreview and randomPreview.
+Remove the record from private preview storage, rebuild, and delete the old preview folder.
+
 ## Daily prices (data/prices.js)
 
 `data/prices.js` holds one line per price. To add today's prices:

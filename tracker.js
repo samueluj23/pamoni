@@ -258,7 +258,7 @@
     html += '<div class="pt-rec-head"><div><p class="pt-rec-name">' + esc(m.name) + '</p><p class="pt-rec-sub">' + esc(c.plan ? c.plan.name + " package" : m.package || "") + "</p></div>" +
       '<span class="pt-status ' + statusClass(c) + '">' + esc(statusLabel(t, c)) + "</span></div>";
     html += '<div class="pt-totals"><div><p class="pt-k">Paid so far</p><p class="pt-v">' + naira(c.paidAmt) + '</p></div><div><p class="pt-k">Left to pay</p><p class="pt-v">' + naira(c.left) + "</p></div></div>";
-    html += '<div class="pt-progress"><div class="pt-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + c.count + '" aria-valuenow="' + c.paid + '" aria-label="Payments made"><div style="width:' + pct + '%"></div></div>' +
+    html += '<div class="pt-progress"><div class="pt-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + c.count + '" aria-valuenow="' + c.paid + '" aria-label="Payments made"><div data-pt-width="' + esc(pct) + '%"></div></div>' +
       '<p class="pt-progress-text">' + c.paid + " of " + c.count + " " + unitWord(t, 2) + " paid" + (c.each ? ", " + naira(c.each) + " each" : "") + "</p></div>";
     html += monthsHTML(t, c);
     if (c.behind && t.dueDate) html += '<p class="pt-due-note">Next payment due by ' + esc(t.dueDate) + ".</p>";
@@ -775,7 +775,7 @@
 
     var t = trackerFor(slug);
     var key = param("o");
-    var isOrganizer = !!(t && key && t.organizerKey && key === t.organizerKey);
+    var isOrganizer = !!(t && key && t.organizerKeyHash && organizerHash === t.organizerKeyHash);
     setNoIndex(isOrganizer);
     document.body.classList.toggle("pt-organizer-mode", isOrganizer);
     if (!t) return;
@@ -786,6 +786,7 @@
     if (isOrganizer) {
       state.filter = "owing";
       root.innerHTML = organizerHTML(g, t, slug);
+      applyWidths(root);
     } else {
       root.innerHTML = selfCheckHTML(g, t, slug);
     }
@@ -811,12 +812,25 @@
     d.innerHTML = html;
     return d.firstChild;
   }
+  function applyWidths(root) {
+    root.querySelectorAll("[data-pt-width]").forEach(function (el) { el.style.width = el.getAttribute("data-pt-width"); });
+  }
   function refreshRows(g, t) {
     var rows = document.getElementById("pt-rows");
     if (!rows) return;
     var r = rowsHTML(g, t, state.filter);
     rows.innerHTML = r.html;
+    applyWidths(rows);
     document.getElementById("pt-rows-empty").hidden = !r.empty;
+  }
+
+  var organizerHash = "";
+  var suppliedKey = param("o");
+  if (suppliedKey && window.crypto && window.crypto.subtle) {
+    window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(suppliedKey)).then(function (buf) {
+      organizerHash = Array.prototype.map.call(new Uint8Array(buf), function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+      scheduleRender();
+    }).catch(function () {});
   }
 
   var scheduled = false;

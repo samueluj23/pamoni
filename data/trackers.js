@@ -6,12 +6,15 @@
   members' phone numbers here. Use first names or initials only, and only names
   the Organizer has agreed to show.
 
+  Never publish the Organizer key itself. Keep it in private storage outside the repository.
+  All tracker records are downloaded by the browser; the hash only controls which view opens.
+
   To switch a group's payment tracker on, set trackerOn: true and add members.
   Until then, the group page looks exactly as it does today.
 
   mimi: {
     trackerOn: true,
-    organizerKey: "...",        // private part of the Organizer link: ?group=mimi&o=KEY
+    organizerKeyHash: "SHA-256 hash", // Hash of the private part of the Organizer link: ?group=mimi&o=KEY
     schedule: "monthly",        // "monthly", or leave out for daily or weekly plans
     months: 11,                 // number of payments in the cycle (monthly plans)
     current: 3,                 // payment number due now, counting from 1. Update each month.
@@ -33,7 +36,7 @@
 window.PAMONI_TRACKERS = {
   mimi: {
     trackerOn: false,
-    organizerKey: "O9IDhafrgEel",
+    organizerKeyHash: "f8dcd5013df2ce1d72ecf980e30ba38db9d7ead0e729b8b86f3b64f07e21a1c2",
     schedule: "monthly",
     months: 11,
     current: null,

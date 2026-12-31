@@ -131,7 +131,6 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     "assets/mimi/mimi-haul-3.jpg": "assets/avatars/mimi-haul-3-96.webp",
     "assets/mimi/mimi-haul-4.jpg": "assets/avatars/mimi-haul-4-96.webp",
     "assets/groups/rewagold-sharing-1.jpg": "assets/avatars/rewagold-sharing-1-96.webp",
-    "assets/groups/honeypot-flyer.jpg": "assets/avatars/honeypot-flyer-96.webp",
     "assets/groups/vee-flyer.jpg": "assets/avatars/vee-flyer-96.webp"
   };
   /* Smaller copies (330 px wide) for the photo strips; the full photo opens in the viewer */
@@ -141,7 +140,6 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     "assets/mimi/mimi-haul-3.jpg": "assets/thumbs/mimi-haul-3-360.webp",
     "assets/mimi/mimi-haul-4.jpg": "assets/thumbs/mimi-haul-4-360.webp",
     "assets/groups/rewagold-sharing-1.jpg": "assets/thumbs/rewagold-sharing-1-360.webp",
-    "assets/groups/honeypot-flyer.jpg": "assets/thumbs/honeypot-flyer-360.webp",
     "assets/groups/vee-flyer.jpg": "assets/thumbs/vee-flyer-360.webp"
   };
   function stripSrc(src) {
@@ -156,9 +154,14 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     "assets/mimi/mimi-haul-3.jpg": "assets/thumbs/mimi-haul-3-300.webp",
     "assets/mimi/mimi-haul-4.jpg": "assets/thumbs/mimi-haul-4-300.webp",
     "assets/groups/rewagold-sharing-1.jpg": "assets/thumbs/rewagold-sharing-1-300.webp",
-    "assets/groups/honeypot-flyer.jpg": "assets/thumbs/honeypot-flyer-300.webp",
     "assets/groups/vee-flyer.jpg": "assets/thumbs/vee-flyer-300.webp"
   };
+  groups.concat(previewGroups).forEach(function (g) {
+    if (!g || !g.thumbs) return;
+    Object.assign(AVATAR_THUMBS, g.thumbs.avatar || {});
+    Object.assign(STRIP_THUMBS, g.thumbs.strip || {});
+    Object.assign(DIR_THUMBS, g.thumbs.dir || {});
+  });
   function dirPhotoAttrs(src) {
     src = String(src || "");
     var small = DIR_THUMBS[src];
@@ -308,8 +311,9 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
   }
 
   /* Clean per-group link, e.g. https://usepamoni.com/mimi/ (built by scripts/build-group-pages.js) */
+  function groupPath(g) { return groupSlug(g).split("/").map(encodeURIComponent).join("/"); }
   function groupUrl(g) {
-    var slug = encodeURIComponent(groupSlug(g));
+    var slug = groupPath(g);
     /* ?from=share lets GA4 tell shared links apart from outreach links */
     if (location.protocol !== "file:" && location.origin && location.origin !== "null") return location.origin + siteBasePath() + slug + "/?from=share";
     return "https://usepamoni.com/" + slug + "/?from=share";
@@ -707,7 +711,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     });
     return best || groupPlans(g)[0] || null;
   }
-  function groupHref(g) { return ROOT + encodeURIComponent(groupSlug(g)) + "/"; }
+  function groupHref(g) { return ROOT + groupPath(g) + "/"; }
 
   function dirPhotosHTML(g, id) {
     var photos = Array.isArray(g.photos) ? g.photos.filter(function (p) { return p && p.src && !p.flyer; }) : [];
@@ -1132,7 +1136,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     try { q = new URLSearchParams(location.search); } catch (err) { q = new URLSearchParams(); }
     q.delete("group");
     var qs = q.toString();
-    location.replace(ROOT + encodeURIComponent(groupSlug(g)) + "/" + (qs ? "?" + qs : "") + location.hash);
+    location.replace(ROOT + groupPath(g) + "/" + (qs ? "?" + qs : "") + location.hash);
   })();
 
   /* Update or claim a listing sheet, and organizer tools links (?claim=slug, ?intent=tools) */
