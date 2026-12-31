@@ -476,6 +476,50 @@ window.PREVIEW_GROUPS = [
     "reviews": []
   },
   {
+    "name": "Rukkies Food Bank 2027",
+    "initials": "RF",
+    "slug": "rukkies",
+    "preview": true,
+    "ogDescription": "Preview page for Rukkies Food Bank 2027, Udu Road, Delta. Daily food contribution plans.",
+    "tag": "Preview",
+    "category": "Foodstuff savings",
+    "city": "Udu Road",
+    "country": "Nigeria",
+    "state": "Delta",
+    "coverage": "Single state",
+    "states": [
+      "Delta"
+    ],
+    "location": "Udu Road, Delta",
+    "facts": [
+      {
+        "label": "One-time registration fee",
+        "value": "₦2,000"
+      }
+    ],
+    "plansTitle": "Packages",
+    "priceUnit": "daily",
+    "plans": [
+      {
+        "name": "₦1,200 plan",
+        "monthly": "₦1,200",
+        "priceOnly": true,
+        "total": "₦36,000 monthly"
+      },
+      {
+        "name": "₦1,500 plan",
+        "monthly": "₦1,500",
+        "priceOnly": true,
+        "total": "₦45,000 monthly",
+        "note": "Includes a goat"
+      }
+    ],
+    "whatsapp": "08166062361",
+    "whatsappDisplay": "0816 606 2361",
+    "whatsappText": "Hi Rukkies Food Bank 2027, I found your group on Pamoni and would like to join.",
+    "reviews": []
+  },
+  {
     name: "Chilee Foods N More",
     slug: "chilee",
     preview: true,

@@ -181,7 +181,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
       var altText = g.logo ? (g.name + " logo") : (g.name + " delivery photo");
       return '<img class="avatar" src="' + esc(avatarSrc(imgSrc)) + '" alt="' + esc(altText) + '" width="48" height="48" loading="lazy" decoding="async">';
     }
-    return '<span class="avatar avatar-mono" aria-hidden="true">' + esc(initials(g.name)) + '</span>';
+    return '<span class="avatar avatar-mono" aria-hidden="true">' + esc(g.initials || initials(g.name)) + '</span>';
   }
 
   /* "Package 2 package" reads badly, so drop the plan word when the name already ends with it */
@@ -482,7 +482,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
       var pid = "contents-" + id + "-" + i;
       return '<div class="plan-item"><button class="plan' + (p.priceOnly ? ' plan-price-only' : '') + (p.weekly ? ' has-weekly' : '') + '" type="button" aria-pressed="false" ' + (hasItems ? 'aria-expanded="false" aria-controls="' + pid + '" ' : '') + 'data-plan="' + i + '"><span class="plan-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><div class="plan-name">' + esc(p.displayName || p.name) + '</div>' +
         '<div class="plan-price">' + esc(p.monthly) + unitHTML(g, p) + '</div>' +
-        (planAltText(p) ? '<div class="plan-total">' + planAltText(p) + '</div>' : '') +
+        (planAltText(p) ? '<div class="plan-total">' + planAltText(p) + (p.note ? '<span class="plan-note">' + esc(p.note) + '</span>' : '') + '</div>' : '') +
         (hasItems ? '<span class="plan-view">View items<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>' : '') +
         '</button>' +
         (hasItems ? '<div class="plan-items" id="' + pid + '" role="region" aria-label="What is in ' + esc(p.name) + '" hidden></div>' : '') +

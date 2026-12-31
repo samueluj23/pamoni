@@ -1817,3 +1817,23 @@ body[data-page-group="merit"] .listing-detail .info-strip[data-facts="2"]{grid-t
  body[data-page-group="merit"] .listing-detail .plan,
  body[data-page-group="merit"] .listing-detail .plan[aria-pressed="true"]{padding-left:10px;padding-right:10px;column-gap:8px}
 }
+
+/* Rukkies: daily price on the left, monthly amount on the right */
+body[data-page-group="rukkies"] .listing-detail .plan.plan-price-only{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"price total";align-items:center;justify-items:stretch;column-gap:10px;text-align:left}
+body[data-page-group="rukkies"] .listing-detail .plan.plan-price-only .plan-price{grid-area:price;text-align:left;font-size:1.125rem}
+body[data-page-group="rukkies"] .listing-detail .plan.plan-price-only .plan-price .price-unit{font-size:.8125rem}
+body[data-page-group="rukkies"] .listing-detail .plan.plan-price-only .plan-total{grid-area:total;text-align:right;font-size:.8125rem;white-space:nowrap}
+body[data-page-group="rukkies"] .plan-note{display:block;margin-top:3px;color:var(--pine);font-weight:600}
+@media (min-width:640px){
+ body[data-page-group="rukkies"] .listing-detail .plan.plan-price-only{grid-template-columns:minmax(0,1fr);grid-template-areas:"price" "total";row-gap:6px;padding:16px}
+ body[data-page-group="rukkies"] .listing-detail .plan.plan-price-only .plan-price{font-size:1.25rem}
+ body[data-page-group="rukkies"] .listing-detail .plan.plan-price-only .plan-total{text-align:left;font-size:.875rem}
+}
+
+@media (min-width:640px){
+ body[data-page-group="rukkies"] .listing-detail .plans{align-items:stretch}
+ body[data-page-group="rukkies"] .listing-detail .plan-item>.plan.plan-price-only{align-content:start}
+}
+@media (max-width:639px){
+ body[data-page-group="rukkies"] .listing-detail .plan.plan-price-only[aria-pressed="true"]{padding-right:30px}
+}

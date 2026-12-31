@@ -184,6 +184,7 @@ function staticListing(g) {
       h.push('<h3>' + (p.priceOnly ? esc(price) + (g.priceUnit ? " " + esc(g.priceUnit) : "") : esc(p.displayName || p.name) + (price ? ", " + esc(price) + (p.unit ? " " + esc(p.unit) : "") : "")) + '</h3>');
       var alt = [p.weekly ? p.weekly + " weekly" : "", p.total || ""].filter(Boolean).join(", ");
       if (alt) h.push('<p>' + esc(alt) + '</p>');
+      if (p.note) h.push('<p>' + esc(p.note) + '</p>');
       if (Array.isArray(p.items) && p.items.length) h.push('<ul>' + p.items.map(function (it) { return '<li>' + esc(it) + '</li>'; }).join("") + '</ul>');
     });
   }
