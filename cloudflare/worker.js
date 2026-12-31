@@ -44,50 +44,32 @@ async function forms(request, env, url) {
   const hosts = String(env.ALLOWED_HOSTS || "").split(",").map(s => s.trim()).filter(Boolean);
   if (!origin || origin !== url.origin || !hosts.includes(url.hostname)) return json(403, false, "This request is not allowed.");
   if (!(request.headers.get("Content-Type") || "").toLowerCase().startsWith("application/json")) return json(415, false, "Unsupported request.");
-  if (!env.TURNSTILE_SECRET || !env.WEB3FORMS_KEY) return json(503, false, "Forms are temporarily unavailable.");
+  if (!env.TURNSTILE_SECRET) return json(503, false, "Forms are temporarily unavailable.");
 
   let body;
-  try { body = JSON.parse(await readLimited(request, 65536)); }
+  try { body = JSON.parse(await readLimited(request, 16384)); }
   catch (e) { return json(e instanceof RangeError ? 413 : 400, false, "Invalid request."); }
-  if (!body || typeof body !== "object" || !body.data || typeof body.data !== "object" || Array.isArray(body.data)) return json(400, false, "Invalid request.");
+  if (!body || typeof body !== "object") return json(400, false, "Invalid request.");
   const token = body.token;
   if (typeof token !== "string" || !token || token.length > 2048) return json(403, false, "Please complete the security check.");
 
   try {
+    const params = new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: token });
+    const ip = request.headers.get("CF-Connecting-IP");
+    if (ip) params.set("remoteip", ip);
     const check = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: token, ...(request.headers.get("CF-Connecting-IP") ? { remoteip: request.headers.get("CF-Connecting-IP") } : {}) }),
+      body: params,
       signal: AbortSignal.timeout(10000)
     });
     const verified = await check.json();
     if (!check.ok || verified.success !== true || verified.hostname !== url.hostname || verified.action !== "pamoni_form") {
       return json(403, false, "Please complete the security check again.");
     }
-
-    const blocked = new Set(["access_key", "cc", "bcc", "to", "redirect", "redirecturl", "cf-turnstile-response", "__proto__", "constructor", "prototype"]);
-    const entries = Object.entries(body.data);
-    if (entries.length > 80) return json(400, false, "Invalid request.");
-    const forwarded = Object.create(null);
-    for (const [k, v] of entries) {
-      if (blocked.has(k.toLowerCase())) continue;
-      if (v === null || v === undefined) continue;
-      if (!["string", "number", "boolean"].includes(typeof v)) return json(400, false, "Invalid request.");
-      forwarded[k] = v;
-    }
-    if (forwarded.botcheck) return json(400, false, "Invalid request.");
-    forwarded.access_key = env.WEB3FORMS_KEY;
-    const sent = await fetch("https://api.web3forms.com/submit", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Accept": "application/json", "Origin": "https://usepamoni.com", "Referer": "https://usepamoni.com/" },
-      body: JSON.stringify(forwarded),
-      signal: AbortSignal.timeout(15000)
-    });
-    const result = await sent.json().catch(() => ({}));
-    if (!sent.ok || result.success !== true) return json(502, false, "Your message was not sent. Please try again.");
-    return json(200, true, "Sent.");
+    return json(200, true, "Verified.");
   } catch (e) {
-    return json(502, false, "Your message was not sent. Please try again.");
+    return json(502, false, "Security check could not be verified. Please try again.");
   }
 }
 

@@ -41,7 +41,7 @@ for (const f of ["app.js","prices-view.js"]) {
   fs.writeFileSync(p, prefix + s);
 }
 fs.copyFileSync(path.join(ROOT, "cloudflare", "forms-client.js"), path.join(OUT, "cloudflare-forms.js"));
-fs.appendFileSync(path.join(OUT, "styles.css"), "\n.pamoni-check{margin:16px 0;max-width:100%;min-width:0}\n.pamoni-check-message{margin:0 0 8px;color:#9B1C1C;background:#FFF7F5;padding:8px;border-radius:6px;font-size:.875rem;line-height:1.4}\n.pamoni-send-hint{margin:0 0 8px;color:#3E4C46;font-size:.875rem;line-height:1.4}\n.pamoni-form-error{margin:0 0 10px}\n.pamoni-form-error p{margin:0 0 8px;color:#9B1C1C;font-size:.875rem;line-height:1.4}\n.pamoni-try-again{min-height:44px}\n.pamoni-form-error-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px}\n.pamoni-error-wa{color:#0B3B2E;font-size:.875rem}\n#claim-foot-form .pamoni-check{margin:8px 0}\n.btn.pamoni-send-locked:disabled{opacity:.55;cursor:not-allowed}\n#claim-foot-form .pamoni-send-hint,#claim-foot-form .pamoni-form-error{margin-left:0;margin-right:0}\n");
+fs.appendFileSync(path.join(OUT, "styles.css"), "\n.pamoni-check{margin:16px 0;max-width:100%;min-width:0}\n.pamoni-check-message{margin:0 0 8px;color:#9B1C1C;background:#FFF7F5;padding:8px;border-radius:6px;font-size:.875rem;line-height:1.4}\n.pamoni-send-hint{margin:0 0 8px;color:#3E4C46;font-size:.875rem;line-height:1.4}\n.pamoni-form-error{margin:0 0 10px}\n.pamoni-form-error p{margin:0 0 8px;color:#9B1C1C;font-size:.875rem;line-height:1.4}\n.pamoni-try-again{min-height:44px}\n.pamoni-form-error-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px}\n.pamoni-error-wa{color:#0B3B2E;font-size:.875rem}\n#claim-foot-form .pamoni-check{margin:8px 0}\n#claim-send-error,#find-send-error,.rv-send-error,#e-step2{display:none!important}\n.btn.pamoni-send-locked:disabled{opacity:.55;cursor:not-allowed}\n#claim-foot-form .pamoni-send-hint,#claim-foot-form .pamoni-form-error{margin-left:0;margin-right:0}\n");
 
 function walk(d, pre="") {
   return fs.readdirSync(d,{withFileTypes:true}).flatMap(e => e.isDirectory() ? walk(path.join(d,e.name),pre+e.name+"/") : [pre+e.name]);
@@ -60,15 +60,15 @@ for (const f of walk(OUT)) {
   if (!f.endsWith(".html")) continue;
   const p = path.join(OUT,f);
   let h = fs.readFileSync(p,"utf8");
-  h = h.replace(/\?v=20261231t/g, "?v=20261231cf");
+  h = h.replace(/\?v=20261231t/g, "?v=20261231cf2");
   if (siteNeedsForms(h)) {
-    h = h.replace("</head>", '<script src="/cloudflare-forms.js?v=20261231cf" data-sitekey="' + esc(cfg.turnstileSiteKey || "") + '" defer><\/script>\n' +
-      (h.includes("styles.css") ? "" : '<link rel="stylesheet" href="/styles.css?v=20261231cf">\n') + "</head>");
+    h = h.replace("</head>", '<script src="/cloudflare-forms.js?v=20261231cf2" data-sitekey="' + esc(cfg.turnstileSiteKey || "") + '" defer><\/script>\n' +
+      (h.includes("styles.css") ? "" : '<link rel="stylesheet" href="/styles.css?v=20261231cf2">\n') + "</head>");
   }
   h = h.replace(/(<meta http-equiv="Content-Security-Policy" content=")([^"]*)(")/, function (all,a,csp,b) {
     csp = csp.replace("script-src ", "script-src https://challenges.cloudflare.com ")
       .replace("frame-src 'none'", "frame-src https://challenges.cloudflare.com")
-      .replace(" https://api.web3forms.com", "");
+      ;
     return a + csp + b;
   });
   if (f === "privacy/index.html") {

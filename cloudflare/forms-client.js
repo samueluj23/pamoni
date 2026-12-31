@@ -7,6 +7,8 @@
   var activeForm = null;
   var loading = null;
   var REQUEST_MS = 15000;
+  var CHECKING_HINT = "Checking you're human\u2026";
+  var TICK_HINT = "Tick the box above to send";
 
   function load() {
     if (window.turnstile) return Promise.resolve(window.turnstile);
@@ -66,17 +68,9 @@
     else form.appendChild(box);
   }
 
-  function placeHint(form, hint) {
-    var button = visibleButton(form);
-    if (form.id === "claim-form") {
-      var foot = document.getElementById("claim-foot-form");
-      if (foot) {
-        foot.insertBefore(hint, foot.firstChild);
-        return;
-      }
-    }
-    if (button && button.parentNode) button.parentNode.insertBefore(hint, button);
-    else form.appendChild(hint);
+  function setHint(state, text) {
+    if (!state || !state.hint) return;
+    if (text) state.hint.textContent = text;
   }
 
   function sync(form) {
@@ -99,12 +93,14 @@
     try { state.holder.focus({ preventScroll: true }); } catch (e) { state.holder.focus(); }
   }
 
-  function clearToken(state) {
+  function clearToken(state, hintText) {
     state.token = "";
+    if (hintText) setHint(state, hintText);
     sync(state.form);
   }
 
   function render(state) {
+    setHint(state, CHECKING_HINT);
     return load().then(function (ts) {
       if (!sitekey) throw new Error("Check not configured");
       if (state.id !== null) {
@@ -124,19 +120,23 @@
           state.message.hidden = true;
           sync(state.form);
         },
+        "before-interactive-callback": function () {
+          setHint(state, TICK_HINT);
+          sync(state.form);
+        },
         "expired-callback": function () {
-          clearToken(state);
-          state.message.textContent = "The security check expired. Tick the box again.";
+          clearToken(state, CHECKING_HINT);
+          state.message.textContent = "The security check expired. Please verify again.";
           state.message.hidden = false;
         },
         "error-callback": function () {
-          clearToken(state);
-          state.message.textContent = "The security check did not finish. Tick the box again.";
+          clearToken(state, CHECKING_HINT);
+          state.message.textContent = "The security check did not finish. Try again.";
           state.message.hidden = false;
         },
         "timeout-callback": function () {
-          clearToken(state);
-          state.message.textContent = "The security check timed out. Tick the box again.";
+          clearToken(state, CHECKING_HINT);
+          state.message.textContent = "The security check timed out. Try again.";
           state.message.hidden = false;
         }
       });
@@ -162,7 +162,7 @@
 
     var hint = document.createElement("p");
     hint.className = "pamoni-send-hint";
-    hint.textContent = "Tick the box above to send";
+    hint.textContent = CHECKING_HINT;
 
     var error = document.createElement("div");
     error.className = "pamoni-form-error";
@@ -189,7 +189,6 @@
     error.appendChild(actions);
 
     placeBox(form, box);
-    placeHint(form, hint);
     if (box.parentNode) {
       box.parentNode.insertBefore(hint, box.nextSibling);
       box.parentNode.insertBefore(error, hint.nextSibling);
@@ -225,6 +224,7 @@
     if (!state) return;
     state.token = "";
     state.sending = false;
+    setHint(state, CHECKING_HINT);
     if (state.id !== null && window.turnstile) {
       try { window.turnstile.reset(state.id); } catch (e) {}
     }
@@ -244,18 +244,15 @@
       state.token = "";
       state.ready = render(state).catch(function () {});
     } else if (!open && state.sheetWasOpen) {
-      state.token = "";
-      state.sending = false;
-      if (state.id !== null && window.turnstile) {
-        try { window.turnstile.reset(state.id); } catch (e) {}
-      }
-      sync(form);
+      resetWidget(state);
     }
     state.sheetWasOpen = open;
     if (open) {
       var button = visibleButton(form);
       if (button && state.box.nextSibling !== button && form.id !== "claim-form" && button.parentNode) {
         button.parentNode.insertBefore(state.box, button);
+        button.parentNode.insertBefore(state.hint, state.box.nextSibling);
+        button.parentNode.insertBefore(state.error, state.hint.nextSibling);
       }
     }
   }
@@ -301,7 +298,7 @@
     if (!state) return;
     var text = "We could not send your message right now. Try again.";
     if (kind === "network") text = "Could not send. Check your connection and try again.";
-    if (kind === "token") text = "The security check was not accepted. Tick the box again, then try again.";
+    if (kind === "token") text = "The security check was not accepted. Please verify again, then try again.";
     if (kind === "send") text = "We could not send your message right now. Try again.";
     state.errorText.textContent = text;
     state.error.hidden = false;
@@ -309,23 +306,8 @@
     if (form.id === "apply-form") {
       var edit = document.getElementById("edit-btn");
       if (edit) edit.textContent = "Try again";
-      var confirmBox = document.getElementById("confirm");
-      if (confirmBox) {
-        confirmBox.hidden = false;
-        var wa = document.getElementById("fallback-wa");
-        if (wa) wa.hidden = false;
-      }
     }
-    var existing = form.querySelector("#claim-send-error, #find-send-error, .sheet-error, #e-step2");
-    if (existing) existing.hidden = false;
     state.error.scrollIntoView({ block: "nearest", behavior: "auto" });
-  }
-
-  function failureKind(status, body) {
-    if (status === 403) return "token";
-    if (status === 502 || status === 503) return "send";
-    if (body && body.success === false && /security check/i.test(body.message || "")) return "token";
-    return "send";
   }
 
   window.PamoniForms = {
@@ -338,13 +320,6 @@
         if (state) focusCheck(state);
         return Promise.resolve(new Response(JSON.stringify({ success: false, message: "Please complete the security check." }), { status: 403, headers: { "Content-Type": "application/json" } }));
       }
-      var data = {};
-      if (options.body instanceof FormData) {
-        options.body.forEach(function (v, k) { data[k] = String(v); });
-      } else {
-        try { data = JSON.parse(options.body || "{}"); } catch (e) { data = {}; }
-      }
-      delete data.access_key;
       var token = state.token;
       state.sending = true;
       state.error.hidden = true;
@@ -354,19 +329,37 @@
         if (options.signal.aborted) ctrl.abort();
         else options.signal.addEventListener("abort", function () { ctrl.abort(); }, { once: true });
       }
+
       return window.fetch("/api/forms", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
         credentials: "same-origin",
-        body: JSON.stringify({ data: data, token: token }),
+        body: JSON.stringify({ token: token }),
         signal: ctrl.signal
-      }).then(function (response) {
-        return response.json().catch(function () { return {}; }).then(function (body) {
-          var ok = response.ok && body && body.success === true;
-          if (!ok) showError(form, failureKind(response.status, body));
-          return new Response(JSON.stringify(body && typeof body === "object" ? body : { success: ok }), {
-            status: response.status,
-            headers: { "Content-Type": "application/json" }
+      }).then(function (verifyRes) {
+        return verifyRes.json().catch(function () { return {}; }).then(function (verifyBody) {
+          if (!verifyRes.ok || !verifyBody || verifyBody.success !== true) {
+            showError(form, verifyRes.status === 403 ? "token" : "send");
+            return new Response(JSON.stringify({ success: false, message: verifyBody && verifyBody.message || "Security check failed." }), {
+              status: verifyRes.status || 403,
+              headers: { "Content-Type": "application/json" }
+            });
+          }
+          var forwardHeaders = options.headers || { "Accept": "application/json" };
+          return window.fetch(url || "https://api.web3forms.com/submit", {
+            method: options.method || "POST",
+            headers: forwardHeaders,
+            body: options.body,
+            signal: ctrl.signal
+          }).then(function (sendRes) {
+            return sendRes.json().catch(function () { return {}; }).then(function (sendBody) {
+              var ok = sendRes.ok && sendBody && sendBody.success === true;
+              if (!ok) showError(form, "send");
+              return new Response(JSON.stringify(sendBody && typeof sendBody === "object" ? sendBody : { success: ok }), {
+                status: ok ? 200 : (sendRes.status || 502),
+                headers: { "Content-Type": "application/json" }
+              });
+            });
           });
         });
       }).catch(function () {
@@ -375,8 +368,8 @@
       }).then(function (response) {
         clearTimeout(timer);
         resetWidget(state);
-        setTimeout(function () { resetWidget(state); }, 0);
-        setTimeout(function () { resetWidget(state); }, 50);
+        setTimeout(function () { sync(form); }, 0);
+        setTimeout(function () { sync(form); }, 60);
         return response;
       });
     }
