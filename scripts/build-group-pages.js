@@ -649,7 +649,7 @@ function groupPage(home, g, slug) {
   var vsAt = html.indexOf('<div class="sheet-root" id="verify-sheet"');
   if (fsAt > -1 && vsAt > fsAt) html = html.slice(0, fsAt) + html.slice(vsAt);
   if (g.isSeller) {
-    html = html.replace(/(app\.js\?v=)[0-9a-z]+/g, "$120261231x");
+    html = html.replace(/(app\.js\?v=)[0-9a-z]+/g, "$120261231y");
     html = html.replace('<p>Payments go directly to the group.</p>', '<p>Payments go directly to the seller.</p>');
   }
   if (g.compactProducts) {

@@ -492,6 +492,7 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
         social.push({ key: "facebook", name: "Facebook", handle: fbName || (fh ? (first === "pages" || first === "p" || first === "people" ? fh.replace(/-/g, " ") : "@" + fh) : "Facebook page"), url: fb.href });
       }
     }
+    if (g.preferFacebook) social.sort(function (a, b) { return (b.key === "facebook") - (a.key === "facebook"); });
 
     var html = "";
     var items = offers.map(function (o) {

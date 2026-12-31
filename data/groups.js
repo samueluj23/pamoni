@@ -872,7 +872,9 @@ window.LIVE_GROUPS = [
       }
     ],
     "instagram": "anniessuperstores",
-    "facebook": "",
+    "facebook": "https://www.facebook.com/anita.aluka.2025",
+    "facebookName": "Anita Aluka",
+    "preferFacebook": true,
     "sellAllLabel": "See everything she sells",
     "productGroups": [
       {"name":"Seafood","icon":"seafood","items":["Fresh shrimps","Fresh crabs","Fresh seafood","Periwinkle (fresh and dried)"]},
