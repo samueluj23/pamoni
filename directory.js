@@ -120,7 +120,7 @@
       ? '<img src="' + esc(root + (thumbs[src] || src)) + '" alt="" width="64" height="64" loading="lazy" decoding="async" data-initials="' + ini + '">'
       : '<span aria-hidden="true">' + ini + '</span>';
     var verified = g.verified !== false;
-    var tag = verified ? '<span class="pl-tag pl-verified"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></svg>Verified</span>'
+    var tag = verified ? '<span class="pl-tag pl-verified"><svg class="verified-seal" viewBox="0 0 24 24" aria-hidden="true"><path class="seal-shape" d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path class="seal-check" d="m9 12 2 2 4-4"/></svg>Verified</span>'
       : (g.tag ? '<span class="pl-tag pl-founding">' + esc(g.tag) + '</span>' : "");
     var p = price(g);
     return '<li class="pl-item"><a class="pl-row' + (p ? '' : ' pl-no-price') + '" data-group="' + esc(D.slug(g)) + '" href="' + esc(root + encodeURIComponent(D.slug(g))) + '">' +
