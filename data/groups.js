@@ -266,6 +266,166 @@ window.LIVE_GROUPS = [
   node scripts/build-group-pages.js
 */
 window.PREVIEW_GROUPS = [
+
+  {
+    name: "AMVY Shopping Plaza",
+    slug: "amvy",
+    preview: true,
+    ogDescription: "Preview page for AMVY Shopping Plaza, Polytechnic Nekede, Owerri, Imo. Foodstuff contribution plans from \u20A6400 daily.",
+    tag: "Preview",
+    category: "Foodstuff savings",
+    city: "Owerri",
+    country: "Nigeria",
+    state: "Imo",
+    coverage: "Single state",
+    states: ["Imo"],
+    location: "Polytechnic Nekede, Owerri, Imo State",
+    facts: [
+      { label: "Payment", value: "Daily, weekly or monthly" },
+      { label: "Registration", value: "\u20A6800 on the yearly plan" }
+    ],
+    plansTitle: "Packages",
+    priceUnit: "daily",
+    plans: [
+      { name: "Yearly plan, \u20A6400", monthly: "\u20A6400", items: [
+        "50kg rice", "1 carton Indomitable", "1 carton sachet tomatoes", "3 litres Kings oil", "3 litres red oil",
+        "2 packs of Knorr", "2 big salts", "500g milk", "500g Milo", "Half carton of spaghetti", "1 plastic Coke"
+      ] },
+      { name: "Yearly plan, \u20A6500", monthly: "\u20A6500", items: [
+        "50kg rice", "1 carton Indomitable", "4 litres palm oil", "5 litres Kings oil", "Half carton tin tomatoes",
+        "2 big salts", "1 paint of crayfish", "1 paint of beans", "Half carton spaghetti", "2 packs of Knorr Maggi",
+        "500g milk", "500g Milo", "1 pack of Coke"
+      ] },
+      { name: "Food contribution, \u20A6500", monthly: "\u20A6500", weekly: "\u20A63,500", total: "or \u20A615,500 monthly", items: [
+        "1 bag of foreign rice", "Half carton tomato paste", "4 litres groundnut oil", "2 litres palm oil",
+        "5 pieces spaghetti", "1 carton Indomie", "1 custard bucket crayfish", "5 tubers of yam", "Refill milk",
+        "Refill Milo", "1 sachet big salt", "Knorr Maggi", "1 live chicken", "5 pieces stockfish"
+      ] }
+    ],
+    howItWorksTitle: "How it works",
+    howItWorks: [
+      { label: "Payment", text: "Pay small small, daily, weekly or monthly." },
+      { label: "Registration fee", text: "The yearly plan lists an \u20A6800 registration fee." },
+      { label: "Refunds", text: "No refund after payment." },
+      { label: "Payment timing", text: "Please pay on time." }
+    ],
+    whatsapp: "08104188625",
+    whatsappDisplay: "0810 418 8625",
+    whatsappText: "Hi AMVY Shopping Plaza, I found your group on Pamoni and would like to join.",
+    reviews: [],
+    photosTitle: "Packed foodstuff",
+    photos: [
+      { src: "assets/groups/amvy-packages.jpg", alt: "Packed foodstuff with rice bags, pots, a gas cylinder and cartons" }
+    ]
+  },
+  {
+    name: "Victory Foodstuff Ventures",
+    slug: "victory",
+    preview: true,
+    ogDescription: "Preview page for Victory Foodstuff Ventures, a foodstuff seller with nationwide delivery. Stockfish heads, dried fish, periwinkle, dried prawns, crayfish, pepper, egusi and ogbono.",
+    tag: "Preview",
+    category: "Food marts and wholesalers",
+    location: "Nationwide delivery",
+    facts: [
+      { label: "Delivery", value: "Nationwide" },
+      { label: "Orders", value: "On WhatsApp" }
+    ],
+    plansTitle: "What we sell",
+    plansLabel: "Products",
+    priceUnit: "",
+    plans: [
+      { name: "Stockfish heads", unit: "" },
+      { name: "Dried fish", unit: "" },
+      { name: "Periwinkle", unit: "" },
+      { name: "Dried prawns", unit: "" },
+      { name: "Crayfish", unit: "" },
+      { name: "Pepper", unit: "" },
+      { name: "Ground pepper", unit: "" },
+      { name: "Egusi", unit: "" },
+      { name: "Ogbono", unit: "" }
+    ],
+    packagesNote: "Message us on WhatsApp for prices and to place an order.",
+    whatsapp: "07043995116",
+    whatsappDisplay: "0704 399 5116",
+    whatsappText: "Hi Victory Foodstuff Ventures, I found you on Pamoni and would like to ask about your foodstuff.",
+    reviews: [],
+    photosTitle: "Our foodstuff",
+    photos: [
+      { src: "assets/groups/victory-stockfish-heads.jpg", alt: "Stockfish heads stacked in a woven basket" },
+      { src: "assets/groups/victory-periwinkle.jpg", alt: "Periwinkle in a yellow bowl" },
+      { src: "assets/groups/victory-dried-prawns.jpg", alt: "Dried prawns in a clear bag" },
+      { src: "assets/groups/victory-crayfish-sacks.jpg", alt: "Sacks of crayfish lined up under a shed" },
+      { src: "assets/groups/victory-ground-pepper.jpg", alt: "A mound of ground pepper on a tray" },
+      { src: "assets/groups/victory-market-stall.jpg", alt: "Market stall with crayfish, ground pepper and dried pepper in bowls and sacks" },
+      { src: "assets/groups/victory-stockfish-heads-tied.jpg", alt: "Stockfish heads tied with string in a basket" },
+      { src: "assets/groups/victory-ogbono.jpg", alt: "A bowl of ogbono seeds" },
+      { src: "assets/groups/victory-egusi.jpg", alt: "Egusi seeds held in a hand" }
+    ]
+  },
+  {
+    name: "Chilee Foods N More",
+    slug: "chilee",
+    preview: true,
+    ogDescription: "Preview page for Chilee Foods N More, Tank, Rumuokwurushi, Port Harcourt. 4 packages from \u20A6270 a day. Registration fee \u20A61,000.",
+    tag: "Preview",
+    category: "Foodstuff savings",
+    city: "Port Harcourt",
+    country: "Nigeria",
+    state: "Rivers",
+    coverage: "Single state",
+    states: ["Rivers"],
+    location: "Tank, Rumuokwurushi, Port Harcourt",
+    facts: [
+      { label: "Payment", value: "Daily" },
+      { label: "Registration fee", value: "\u20A61,000" }
+    ],
+    plansTitle: "Packages",
+    priceUnit: "daily",
+    plans: [
+      { name: "Silver", monthly: "\u20A6270", total: "or \u20A68,370 monthly" },
+      { name: "Silver Pro", monthly: "\u20A6750", total: "or \u20A623,250 monthly" },
+      { name: "Gold", monthly: "\u20A6880", total: "or \u20A627,280 monthly" },
+      { name: "Platinum", monthly: "\u20A61,000", total: "or \u20A631,000 monthly" }
+    ],
+    howItWorksTitle: "How it works",
+    howItWorks: [
+      { label: "Registration fee", text: "There is a \u20A61,000 registration fee." },
+      { label: "Refunds", text: "No refund after payment." }
+    ],
+    whatsapp: "08082106070",
+    whatsappDisplay: "0808 210 6070",
+    whatsappText: "Hi Chilee Foods N More, I found your group on Pamoni and would like to join.",
+    reviews: []
+  },
+  {
+    name: "Veeluxe Food Bank",
+    slug: "veeluxe",
+    preview: true,
+    ogDescription: "Preview page for Veeluxe Food Bank. 2027 Food Bank Savings, \u20A61,000 or \u20A6500 daily, January to November.",
+    tag: "Preview",
+    category: "Foodstuff savings",
+    country: "Nigeria",
+    facts: [
+      { label: "Payment", value: "Daily" },
+      { label: "Season", value: "January to November" }
+    ],
+    plansTitle: "2027 Food Bank Savings",
+    priceUnit: "daily",
+    plans: [
+      { name: "\u20A61,000 plan", monthly: "\u20A61,000" },
+      { name: "\u20A6500 plan", monthly: "\u20A6500" }
+    ],
+    whatsapp: "09076462828",
+    whatsappDisplay: "0907 646 2828",
+    whatsappText: "Hi Veeluxe Food Bank, I found your group on Pamoni and would like to join.",
+    reviews: [],
+    photosTitle: "Past sharing day",
+    photos: [
+      { src: "assets/groups/veeluxe-sharing-1.jpg", alt: "Foodstuff packages laid out for a sharing day, with oil, cartons and bags" },
+      { src: "assets/groups/veeluxe-sharing-2.jpg", alt: "Rows of packed foodstuff packages ready for sharing" },
+      { src: "assets/groups/veeluxe-sharing-3.jpg", alt: "Packed foodstuff packages with oil and cartons on a past sharing day" }
+    ]
+  },
   {
     name: "Honeypot Kitchen",
     slug: "honeypot-kitchen",
