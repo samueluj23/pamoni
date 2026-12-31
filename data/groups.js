@@ -55,6 +55,7 @@
     // Optional Status picture settings for sellers:
     //   statusHeadline: short headline saying what the seller sells (otherwise built from the first product names).
     //   statusPhotos: four real product photos, each { src, focusX, focusY } (focus from 0 to 1). Otherwise the first four photos.
+    //   statusCrop on a photo: optional [left, top, right, bottom], each from 0 to 1. Overrides focusX and focusY in the Status picture.
     //   statusPrice: starting price such as "₦5,000". Otherwise uses the lowest listed product price. Hidden when there is none.
 
     // Optional, for sellers: sellsTo ("Individuals", "Groups" or "Both"), market ("Mile 12"),
@@ -612,22 +613,26 @@ window.LIVE_GROUPS = [
       {
         "src": "assets/groups/annies-o9s6hy-dried-snail.jpg",
         "focusX": 0.5,
-        "focusY": 0.49
+        "focusY": 0.49,
+        "statusCrop": [0, 0, 1, 0.9171]
       },
       {
         "src": "assets/groups/annies-o9s6hy-deboned-bonga.jpg",
         "focusX": 0.5,
-        "focusY": 0.57
+        "focusY": 0.57,
+        "statusCrop": [0.1046, 0, 0.8954, 0.8449]
       },
       {
         "src": "assets/groups/annies-o9s6hy-bayelsa-magala.jpg",
         "focusX": 0.5,
-        "focusY": 0.53
+        "focusY": 0.53,
+        "statusCrop": [0, 0, 1, 0.7132]
       },
       {
         "src": "assets/groups/annies-o9s6hy-nembe-oporo.jpg",
         "focusX": 0.5,
-        "focusY": 0.51
+        "focusY": 0.51,
+        "statusCrop": [0.096, 0, 0.904, 0.8218]
       }
     ],
     "verified": false,

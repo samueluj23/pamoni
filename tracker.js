@@ -404,7 +404,7 @@
       '<button class="pt-status-btn" type="button" data-pt-status="open" aria-expanded="false" aria-controls="pt-status-panel">' + I.image + "<span>Share to Status</span></button>" +
       '<div class="pt-status-panel" id="pt-status-panel" hidden>' +
         '<p class="pt-status-title">Share on WhatsApp Status</p>' +
-        '<div class="pt-status-body"><img class="pt-status-img" id="pt-status-img" alt="Status picture for ' + esc(g.name) + '" width="1080" height="1350" hidden>' +
+        '<div class="pt-status-body"><img class="pt-status-img" id="pt-status-img" alt="Status picture for ' + esc(g.name) + '" width="1080" height="' + (g.isSeller ? 1920 : 1350) + '" hidden>' +
         '<div class="pt-status-side"><pre class="pt-preview" id="pt-status-text">' + esc(statusText(g, slug)) + "</pre>" +
         '<div class="pt-actions pt-actions-stack">' +
           '<button class="pt-btn pt-btn-pine" type="button" data-pt-status="image">' + I.share + "<span>Share picture</span></button>" +
@@ -470,18 +470,51 @@
     if (names.length === 1) return names[0];
     return String(g.category || "Foodstuff");
   }
+  // Status crops are fractions of the photo: [left, top, right, bottom].
+  // By default keep the top of a tall photo and trim the bottom, where buckets usually are.
+  function sellerStatusCrop(im, p, target) {
+    var clamp = function (v, lo, hi) { return Math.max(lo, Math.min(hi, v)); };
+    var num = function (v) { return typeof v === "number" && isFinite(v); };
+    var l = 0, t = 0, r = im.width, b = im.height, manual = false;
+    var c = p.statusCrop;
+    if (Array.isArray(c) && c.length === 4 && c.every(num) &&
+        c[0] >= 0 && c[1] >= 0 && c[2] <= 1 && c[3] <= 1 && c[2] > c[0] && c[3] > c[1]) {
+      l = c[0] * im.width; t = c[1] * im.height; r = c[2] * im.width; b = c[3] * im.height;
+      manual = true;
+    }
+    var rw = r - l, rh = b - t, aspect = rw / rh;
+    var sw = rw, sh = rh;
+    var fx = num(p.focusX) ? clamp(p.focusX, 0, 1) : .5;
+    var fy = num(p.focusY) ? clamp(p.focusY, 0, 1) : 0;
+    if (manual) { fx = .5; fy = 0; }
+    if (aspect > target) sw = rh * target;
+    else if (aspect < target) sh = rw / target;
+    var sx = l + (rw - sw) * fx;
+    var sy = t + (rh - sh) * fy;
+    return [sx, sy, sw, sh];
+  }
+
   function buildSellerStatusImage(g, slug) {
-    var W = 1080, H = 1350, M = 48;
+    var W = 1080, H = 1920, M = 48;
     var canvas = document.createElement("canvas");
     canvas.width = W; canvas.height = H;
     var ctx = canvas.getContext("2d");
     var source = Array.isArray(g.statusPhotos) && g.statusPhotos.length ? g.statusPhotos : (g.photos || []);
     var excluded = {};
     (g.photos || []).forEach(function (p) { if (p && (p.flyer || p.excludeFromStatus || p.watermarked)) excluded[p.src] = true; });
+    var galleryCrops = {};
+    (g.photos || []).forEach(function (p) { if (p && p.src && p.statusCrop) galleryCrops[p.src] = p.statusCrop; });
     var seen = {};
     var photos = source.map(function (p) { return typeof p === "string" ? { src: p } : p; }).filter(function (p) {
       if (!p || !p.src || p.flyer || p.excludeFromStatus || p.watermarked || excluded[p.src] || seen[p.src]) return false;
       seen[p.src] = true; return true;
+    });
+    photos = photos.map(function (p) {
+      if (p.statusCrop || !galleryCrops[p.src]) return p;
+      var copy = {};
+      for (var k in p) copy[k] = p[k];
+      copy.statusCrop = galleryCrops[p.src];
+      return copy;
     });
     function url(src) { return /^(https?:|data:|\/)/.test(src) ? src : ROOT + src; }
     var fontsReady = document.fonts && document.fonts.load ? Promise.all([
@@ -512,7 +545,7 @@
       }
       var J = "'Plus Jakarta Sans', sans-serif", I = "'Inter', sans-serif";
       var headline = sellerStatusHeadline(g);
-      var hs = imgs.length ? 88 : 112, lines = [];
+      var hs = imgs.length ? 70 : 112, lines = [];
       for (; hs >= 48; hs -= 2) {
         ctx.font = "800 " + hs + "px " + J;
         lines = wrapText(ctx, headline, W - M * 2);
@@ -533,7 +566,7 @@
       }
       ctx.fillStyle = "#06241C"; ctx.font = "800 " + hs + "px " + J;
       var lh = Math.round(hs * 1.06);
-      var hy = 42 + Math.round(hs * .78);
+      var hy = (imgs.length ? 70 : 110) + Math.round(hs * .78);
       lines.forEach(function (line, i) { ctx.fillText(line, M, hy + i * lh); });
 
       var footH = 156, footTop = H - footH;
@@ -557,37 +590,54 @@
       }
       var maxPlaceSameRow = (W - M * 2) - (badgeW ? badgeW + 24 : 0) - (priceW ? priceW + 24 : 0);
       var twoInfoRows = !!(place && (badgeW || priceW) && maxPlaceSameRow < 220);
-      var infoTop = footTop - (twoInfoRows ? 248 : 194);
-      var gridTop = hy + (lines.length - 1) * lh + 54;
-      var gridBottom = infoTop - 4;
-      var gridW = W - M * 2, gridH = gridBottom - gridTop, gap = 12;
-      var cw = (gridW - gap) / 2, ch = (gridH - gap) / 2;
+      var infoSpace = twoInfoRows ? 272 : 194;
+      var infoTop = footTop - infoSpace;
+      var gridTop = imgs.length ? hy + (lines.length - 1) * lh + Math.round(hs * .24) + 44 : hy + (lines.length - 1) * lh + 54;
+      var gap = 14, availH = infoTop - gridTop, availW = W - M * 2;
+      var rows = imgs.length >= 3 ? 2 : 1;
+      var cols = imgs.length >= 2 ? 2 : 1;
+      var ch = Math.floor((availH - gap * (rows - 1)) / rows);
+      var cw = Math.floor(ch * .75);
+      var maxCw = Math.floor((availW - gap * (cols - 1)) / cols);
+      if (cw > maxCw) { cw = maxCw; ch = Math.floor(cw * 4 / 3); }
+      // Use the approved 486 x 648 portrait tiles; single photos can be larger.
+      if (imgs.length >= 2 && cw > 486) { cw = 486; ch = 648; }
+      // Distribute spare height, for example under a one-line headline, around the whole content block.
+      var gridW = cols * cw + (cols - 1) * gap;
+      var gridH = rows * ch + (rows - 1) * gap;
+      var gridX = Math.round((W - gridW) / 2);
+      var spare = Math.max(0, availH - gridH);
+      if (imgs.length === 1) {
+        // One photo fills more of the screen, but don't enlarge a small source too far.
+        var singleMax = Math.max(486, Math.min(720, Math.round(imgs[0].im.width * 1.25)));
+        if (cw > singleMax) {
+          cw = singleMax; ch = Math.round(cw * 4 / 3);
+          gridW = cw; gridH = ch; gridX = Math.round((W - cw) / 2);
+          spare = Math.max(0, availH - gridH);
+        }
+      }
+      if (imgs.length) {
+        gridTop += Math.floor(spare / 2);
+        // Keep the seller details directly below the photos, as in the approved four-photo layout.
+        infoTop = gridTop + gridH + 20;
+      }
       var cells = [];
-      if (imgs.length >= 4) {
-        cells = [[M, gridTop, cw, ch], [M + cw + gap, gridTop, cw, ch],
-                 [M, gridTop + ch + gap, cw, ch], [M + cw + gap, gridTop + ch + gap, cw, ch]];
-      } else if (imgs.length === 3) {
-        cells = [[M, gridTop, cw, gridH], [M + cw + gap, gridTop, cw, ch], [M + cw + gap, gridTop + ch + gap, cw, ch]];
-      } else if (imgs.length === 2) {
-        cells = [[M, gridTop, cw, gridH], [M + cw + gap, gridTop, cw, gridH]];
-      } else if (imgs.length === 1) {
-        cells = [[M, gridTop, gridW, gridH]];
-      }
-      if (cells.length) {
-        ctx.save(); roundRect(ctx, M, gridTop, gridW, gridH, 24); ctx.clip();
-        cells.forEach(function (c, i) {
-          var im = imgs[i].im, p = imgs[i].p;
-          var x = c[0], y = c[1], w = c[2], h = c[3];
-          var r = Math.max(w / im.width, h / im.height);
-          var sw = w / r, sh = h / r;
-          var fx = typeof p.focusX === "number" ? p.focusX : .5;
-          var fy = typeof p.focusY === "number" ? p.focusY : .5;
-          ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
-          ctx.drawImage(im, (im.width - sw) * fx, (im.height - sh) * fy, sw, sh, x, y, w, h);
-          ctx.restore();
-        });
+      imgs.slice(0, 4).forEach(function (_, idx) {
+        var row = Math.floor(idx / cols), col = idx % cols;
+        var x = gridX + col * (cw + gap);
+        if (imgs.length === 3 && idx === 2) x = Math.round((W - cw) / 2);
+        cells.push([x, gridTop + row * (ch + gap), cw, ch]);
+      });
+      cells.forEach(function (c, i) {
+        var im = imgs[i].im, p = imgs[i].p;
+        var x = c[0], y = c[1], w = c[2], h = c[3];
+        var crop = sellerStatusCrop(im, p, w / h);
+        ctx.save();
+        roundRect(ctx, x, y, w, h, 24); ctx.clip();
+        ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(im, crop[0], crop[1], crop[2], crop[3], x, y, w, h);
         ctx.restore();
-      }
+      });
 
       var nameY = infoTop + 64;
       ctx.fillStyle = "#06241C";
@@ -1062,7 +1112,7 @@
               state.statusBlob = blob;
               var url = URL.createObjectURL(blob);
               var img = document.getElementById("pt-status-img");
-              if (img) { img.src = url; img.hidden = false; }
+              if (img) { img.width = canvas.width; img.height = canvas.height; img.src = url; img.hidden = false; }
               var dl = document.getElementById("pt-status-download");
               if (dl) { dl.href = url; dl.hidden = false; }
               try { state.statusFile = new File([blob], slug + "-pamoni-status.jpg", { type: "image/jpeg" }); } catch (err) { state.statusFile = null; }
