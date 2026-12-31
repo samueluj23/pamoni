@@ -2,6 +2,7 @@
   Pamoni directory data.
 
   LIVE_GROUPS: add one object per organizer AFTER they approve their preview.
+  Set updatedAt to the date of the latest change to each listing. It is used to rank the directory.
   Copy the template below, fill it in, and save. Filters, search and cards update automatically.
 
   {
@@ -103,6 +104,7 @@ window.LIVE_GROUPS = [
   {
     name: "MIMI Foodstuff Savings Club",
     slug: "mimi",
+    updatedAt: "2026-12-21",
     ogDescription: "Calabar foodstuff savings. Plans from ₦12,000/mo with full item lists and past delivery photos.",
     tag: "Founding Group",
     status: "Open",
@@ -151,6 +153,7 @@ window.LIVE_GROUPS = [
   {
     name: "Rewagold Food Hub",
     slug: "rewagold",
+    updatedAt: "2026-12-24",
     ogDescription: "Lokogoma, Abuja foodstuff contribution for 2027. Packages from \u20A6250 a day with full item lists and a past sharing photo.",
     tag: "Founding Group",
     category: "Foodstuff savings",
@@ -214,6 +217,7 @@ window.LIVE_GROUPS = [
   {
     name: "Vee Foodstuffs",
     slug: "vee-foodstuffs",
+    updatedAt: "2026-12-24",
     ogDescription: "Lagos foodstuff savings group. VEE 2027 Foodstuffs Contributions at \u20A64,000 weekly, with the full item list and nationwide delivery.",
     tag: "Founding Group",
     status: "Open",
@@ -265,6 +269,7 @@ window.LIVE_GROUPS = [
   {
     "name": "Merit Agrofoods",
     "slug": "merit",
+    "updatedAt": "2026-12-31T11:06:00+01:00",
     "verified": false,
     "ogDescription": "Merit Agrofoods, Independence Layout, Enugu. 2027 weekly foodstuff contribution from ₦3,500 a week.",
     "tag": "Founding Group",
@@ -315,6 +320,7 @@ window.LIVE_GROUPS = [
     "name": "Rukkies Food Bank 2027",
     "initials": "RF",
     "slug": "rukkies",
+    "updatedAt": "2026-12-31T11:13:00+01:00",
     "ogDescription": "Rukkies Food Bank 2027, Udu Road, Delta. Daily food contribution plans from ₦1,200 a day.",
     "tag": "Founding Group",
     "category": "Foodstuff savings",
@@ -404,6 +410,7 @@ window.LIVE_GROUPS = [
   {
     name: "Victory Foodstuff Ventures",
     slug: "victory",
+    updatedAt: "2026-12-31T11:21:00+01:00",
     statusHeadline: "Stockfish, prawns, pepper and egusi",
     statusPrice: "",
     statusPhotos: [

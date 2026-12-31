@@ -414,7 +414,7 @@ function priceShell(opts) {
   L.push('<a class="skip-link" href="#main">Skip to content</a>');
   L.push('<header class="site-header"><div class="container header-inner">');
   L.push('  <a class="brand" href="' + root + '" aria-label="Pamoni home"><img src="' + root + 'assets/pamoni-pfp-1-together-p.svg" alt="" width="36" height="36" class="brand-mark"><span class="brand-name">Pamoni</span></a>');
-  L.push('  <a class="legal-back" href="' + root + '#groups">Find sellers and groups</a>');
+  L.push('  <a class="legal-back" href="' + root + 'find">Find sellers and groups</a>');
   L.push("</div></header>");
   L.push('<main id="main" class="prices-page"><div class="prices-inner">');
   L.push(opts.body);
@@ -423,7 +423,7 @@ function priceShell(opts) {
   L.push('  <div class="footer-brand"><a class="brand" href="' + root + '" aria-label="Pamoni home"><img src="' + root + 'assets/pamoni-pfp-1-together-p.svg" alt="" width="32" height="32" class="brand-mark" loading="lazy"><span class="brand-name">Pamoni</span></a>');
   L.push('  <p class="footer-disclaimer">Pamoni helps people find fresh food, trusted sellers and food groups near them. Payments go directly to each seller or group.</p></div>');
   L.push('  <nav class="footer-nav" aria-label="Footer">');
-  L.push('    <a href="' + root + 'prices/">Prices</a><a href="' + root + '#groups">Find sellers and groups</a><a href="' + root + 'verify/">How we verify</a><a href="' + root + 'terms/">Terms</a><a href="' + root + 'privacy/">Privacy</a>');
+  L.push('    <a href="' + root + 'prices/">Prices</a><a href="' + root + 'find">Find sellers and groups</a><a href="' + root + 'verify/">How we verify</a><a href="' + root + 'terms/">Terms</a><a href="' + root + 'privacy/">Privacy</a>');
   L.push('    <span class="footer-contact">');
   L.push('      <span class="footer-social">');
   L.push('        <a class="footer-social-link" href="https://x.com/usepamoni" target="_blank" rel="noopener" aria-label="Pamoni on X"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg></a>');
@@ -570,9 +570,61 @@ function pricesHome() {
   return priceShell({ root: "../", path: "prices/", page: "all", title: "Food prices by city in Nigeria | Pamoni", desc: "Weekly food prices in Lagos, Abuja, Port Harcourt, Benin City, Calabar and Uyo, from sellers, Organizers and shoppers.", indexable: anyIndexable, body: body, ld: null });
 }
 
+function findPage() {
+  var v = assetVersion();
+  var root = "../";
+  var body = [
+    '<div class="pl-head"><h1>Sellers and groups</h1></div>',
+    '<div id="pl-controls" class="pl-controls">',
+    '<form id="pl-form" role="search" action="/find" method="get"><label class="search"><span class="sr-only">Search by name or food item</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="search" id="pl-search" name="q" placeholder="Search by name or food item" autocomplete="off" enterkeyhint="search"></label></form>',
+    '<div class="pl-control-line">',
+    '<div class="pl-switch" role="group" aria-label="Show groups or sellers"><button type="button" data-type="all" aria-pressed="true">All</button><button type="button" data-type="groups" aria-pressed="false">Groups</button><button type="button" data-type="sellers" aria-pressed="false">Sellers</button></div>',
+    '<label class="pl-other-wrap"><span class="sr-only">Choose another state</span><select id="pl-other"><option value="">Other states</option></select></label>',
+    '</div>',
+    '<div class="pl-chips" id="pl-states" role="group" aria-label="Filter by state"></div>',
+    '</div>',
+    '<p class="pl-count" id="pl-count" role="status" aria-live="polite"></p>',
+    '<div id="pl-results" aria-busy="true">LOADING</div>'.replace("LOADING", '<div class="pl-loading" role="status"><span class="sr-only">Loading sellers and groups</span><div class="pl-skeleton" aria-hidden="true"><i></i><span><b></b><b></b></span></div><div class="pl-skeleton" aria-hidden="true"><i></i><span><b></b><b></b></span></div><div class="pl-skeleton" aria-hidden="true"><i></i><span><b></b><b></b></span></div></div>'),
+    '<noscript><p class="pl-empty">Turn on JavaScript to search and filter sellers and groups. You can also <a href="../#groups">visit the Pamoni home page</a>.</p></noscript>'
+  ].join("\n");
+  var html = priceShell({
+    root: root, path: "find/", title: "Find food sellers and groups in Nigeria | Pamoni",
+    desc: "Search food sellers and foodstuff savings groups on Pamoni by name, food item or state.",
+    indexable: true, page: "find", body: body
+  });
+  html = html.replace("<!-- Built by scripts/build-group-pages.js. Edit data/prices.js, then rebuild. -->", "<!-- Built by scripts/build-group-pages.js. Edit data/groups.js, then rebuild. -->");
+  html = html.split("\n").filter(function (line) { return line.indexOf('src="../data/prices.js') === -1 && line.indexOf('src="../prices-view.js') === -1; }).join("\n");
+  html = html.replace("</head>",
+    '<script src="../data/directory.js?v=' + v + '" defer></script>\n' +
+    '<script src="../directory.js?v=' + v + '" defer></script>\n' +
+    '<script src="../find.js?v=' + v + '" defer></script>\n</head>');
+  html = html.replace('<a class="legal-back" href="../find">Find sellers and groups</a>', '<a class="legal-back" href="../">Pamoni home</a>');
+  html = html.replace('<main id="main" class="prices-page"><div class="prices-inner">', '<main id="main" class="find-page"><div class="container find-inner">');
+  html = html.split('href="../#groups">Find sellers and groups</a>').join('href="../find">Find sellers and groups</a>');
+  return html;
+}
+
+function directoryData() {
+  var out = LIVE.filter(function (g) { return !g.preview; }).map(function (g) {
+    var o = {};
+    ["name","slug","initials","tag","verified","category","isSeller","city","state","states","location","country","region","coverage","priceUnit","updatedAt","updated"].forEach(function (k) {
+      if (g[k] !== undefined) o[k] = g[k];
+    });
+    o.slug = slugify(g);
+    o.plans = plansOf(g).map(function (p) {
+      var q = {};
+      ["name","displayName","monthly","price","unit","items"].forEach(function (k) { if (p[k] !== undefined) q[k] = p[k]; });
+      return q;
+    });
+    o.photos = (g.photos || []).filter(function (p) { return p && p.src && !p.flyer; }).map(function (p) { return { src: p.src }; });
+    return o;
+  });
+  return "/* Generated public directory. Live listings only. */\nwindow.PAMONI_DIRECTORY = " + JSON.stringify(out) + ";\n";
+}
+
 /* ---------------- Run ---------------- */
 var home = read("index.html");
-var reserved = ["assets", "data", "scripts", "tracker-demo", "prices", "verify", "terms", "privacy"];
+var reserved = ["find", "assets", "data", "scripts", "tracker-demo", "prices", "verify", "terms", "privacy"];
 var builtGroups = [];
 LIVE.concat(PREVIEW).forEach(function (g) {
   var slug = slugify(g);
@@ -584,6 +636,8 @@ LIVE.concat(PREVIEW).forEach(function (g) {
   builtGroups.push(slug + (g.preview ? " (preview, noindex)" : ""));
 });
 
+write("data/directory.js", directoryData());
+write("find/index.html", findPage());
 write("prices/index.html", pricesHome());
 var builtCities = [];
 (PRICES.cities || []).forEach(function (c) {
@@ -592,7 +646,7 @@ var builtCities = [];
   builtCities.push(c.slug + " (" + st.rows + " current prices, " + st.sellers + " sellers, " + (st.indexable ? "index" : "noindex") + ")");
 });
 
-var urls = [{ loc: SITE }, { loc: SITE + "verify/" }, { loc: SITE + "terms/" }, { loc: SITE + "privacy/" }];
+var urls = [{ loc: SITE }, { loc: SITE + "find/" }, { loc: SITE + "verify/" }, { loc: SITE + "terms/" }, { loc: SITE + "privacy/" }];
 LIVE.forEach(function (g) { urls.push({ loc: SITE + slugify(g) + "/", lastmod: g.updated }); });
 if ((PRICES.cities || []).some(function (c) { return cityState(c.slug).indexable; })) urls.push({ loc: SITE + "prices/" });
 (PRICES.cities || []).forEach(function (c) {

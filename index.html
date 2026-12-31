@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <!-- Google Analytics 4 (Pamoni), loaded by analytics.js unless this browser is excluded -->
-<script src="analytics.js?v=20261231q" defer></script>
-<script src="contact-email.js?v=20261231q" defer></script>
+<script src="analytics.js?v=20261231r" defer></script>
+<script src="contact-email.js?v=20261231r" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>Pamoni | Fresh food, prices and sellers near you</title>
@@ -63,13 +63,16 @@
 /* Festive announcement bar: decide before first paint which message shows (Africa/Lagos time, UTC+1), so nothing jumps */
 (function(){try{if(sessionStorage.getItem("pamoni_festive_closed")==="1")return;var t=Date.now()+3600000;var r=document.documentElement;if(t<Date.UTC(2027,0,1))r.classList.add("festive-xmas");else if(t<Date.UTC(2027,0,8))r.classList.add("festive-ny");}catch(e){}})();
 </script>
-<link rel="stylesheet" href="styles.css?v=20261231q">
-<script src="data/groups.js?v=20261231q" defer></script>
-<script src="data/trackers.js?v=20261231q" defer></script>
-<script src="data/prices.js?v=20261231q" defer></script>
-<script src="prices-view.js?v=20261231q" defer></script>
-<script src="app.js?v=20261231q" defer></script>
-<script src="tracker.js?v=20261231q" defer></script>
+<link rel="stylesheet" href="styles.css?v=20261231r">
+<script src="data/groups.js?v=20261231r" defer></script>
+<script src="data/trackers.js?v=20261231r" defer></script>
+<script src="data/prices.js?v=20261231r" defer></script>
+<script src="prices-view.js?v=20261231r" defer></script>
+<script src="directory.js?v=20261231r" defer></script>
+<script src="app.js?v=20261231r" defer></script>
+<script src="tracker.js?v=20261231r" defer></script>
+<script defer src="directory-status.js?v=20261231r"></script>
+<noscript><style>#directory .pl-loading{display:none}</style></noscript>
 </head>
 <body id="top">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -85,11 +88,11 @@
       <img src="assets/pamoni-pfp-1-together-p.svg" alt="" width="36" height="36" class="brand-mark">
       <span class="brand-name">Pamoni</span>
     </a>
-    <a class="header-find" href="#groups">Find food</a>
+    <a class="header-find" href="find">Find food</a>
     <nav class="nav" id="site-nav" aria-label="Main">
       <ul class="nav-list">
         <li><a href="prices/">Prices</a></li>
-        <li><a href="#groups">Find sellers and groups</a></li>
+        <li><a href="find">Find sellers and groups</a></li>
         <li><a href="#how-it-works">How it works</a></li>
         <li><a href="#trust">Trust</a></li>
         <li><a href="#faq">FAQ</a></li>
@@ -98,7 +101,7 @@
       </ul>
       <a class="btn btn-gold nav-cta" href="#list-group" data-intent="founding">List yours free</a>
     </nav>
-    <a class="header-all-groups" href="./#groups"><span class="header-label-full">Find sellers and groups</span><span class="header-label-short">Find food</span></a>
+    <a class="header-all-groups" href="find"><span class="header-label-full">Find sellers and groups</span><span class="header-label-short">Find food</span></a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
       <svg class="icon icon-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg>
       <svg class="icon icon-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
@@ -212,7 +215,8 @@
 
       <p class="group-link-notice" id="group-link-notice" role="status" hidden>We could not find that link. Showing all sellers and groups on Pamoni.</p>
 
-      <div class="directory" id="directory" aria-live="polite"></div>
+      <div class="directory directory-compact" id="directory" aria-live="polite" aria-busy="true"><div class="pl-loading" role="status"><span class="sr-only">Loading sellers and groups</span><div class="pl-skeleton" aria-hidden="true"><i></i><span><b></b><b></b></span></div><div class="pl-skeleton" aria-hidden="true"><i></i><span><b></b><b></b></span></div><div class="pl-skeleton" aria-hidden="true"><i></i><span><b></b><b></b></span></div></div></div>
+      <div class="pl-see-all"><a class="btn btn-gold" id="directory-see-all" href="find">See all sellers and groups</a></div>
       <p class="groups-find groups-find-after">Can't find what you need? <a href="?find=1" data-find-open aria-haspopup="dialog">We'll find it for you</a></p>
     </div>
   </section>
@@ -642,7 +646,7 @@
     </div>
     <nav class="footer-nav" aria-label="Footer">
       <a href="prices/">Prices</a>
-      <a href="#groups">Find sellers and groups</a>
+      <a href="find">Find sellers and groups</a>
       <a href="#how-it-works">How it works</a>
       <a href="#trust">Trust</a>
       <a href="#faq">FAQ</a>

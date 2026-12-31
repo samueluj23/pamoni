@@ -11,7 +11,7 @@ The Payment Tracker is a tool for Organizers. It shows members what they have pa
 ## Find food
 
 - [Pamoni home](https://usepamoni.com/): Find fresh food, trusted sellers, food groups and market runners near you.
-- [Find sellers and groups](https://usepamoni.com/#groups): Verified food sellers and groups you can reach on WhatsApp.
+- [Find sellers and groups](https://usepamoni.com/find): Search food sellers and groups by name, food item or state.
 - [List what you sell](https://usepamoni.com/#list-group): Free listing for sellers, market runners and food group Organizers.
 - [Food prices by city](https://usepamoni.com/prices/): Food prices sent by sellers and market runners, with a WhatsApp link to the seller.
 

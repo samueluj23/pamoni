@@ -773,59 +773,53 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
 
   function renderDirectory() {
     if (!dirEl) return;
-    var live = groups.filter(matches);
-    var alsoLive = [];
-    if (stateFilterOn()) {
-      alsoLive = live.filter(function (g) { return deliversFromElsewhere(g, state.city); });
-      live = live.filter(function (g) { return !deliversFromElsewhere(g, state.city); });
-    }
-    var shown = live.length + alsoLive.length;
+    var D = window.PamoniDirectory;
+    var publicGroups = groups.filter(function (g) { return g && !g.preview && !g.example; });
+    var eligible = publicGroups.filter(function (g) {
+      var catOk = state.cat === "All" || catOf(g) === state.cat;
+      var q = state.q.trim().toLowerCase();
+      if (!q) return catOk;
+      var hay = [g.name, g.city, g.location, g.deliveryCoverage, g.state, groupStates(g).join(" "), g.country, g.coverage, catOf(g), g.deliveryAreas].join(" ").toLowerCase();
+      return catOk && (hay.indexOf(q) !== -1 || D.search(g, q));
+    });
+    var ranked = D.rank(eligible, state.city);
+    var chosen = state.city !== "All" ? ranked.filter(function (g) { return locationMatches(g, state.city); }) : ranked;
+    var primary = chosen.slice(0, 6);
+    var filler = state.city !== "All" && primary.length < 6
+      ? D.rank(eligible.filter(function (g) { return !locationMatches(g, state.city); }), "All").slice(0, 6 - primary.length)
+      : [];
+    var shown = primary.length + filler.length;
     var html = "";
-    var exampleShown = !groups.length && example && matches(example);
-    var alsoHTML = alsoLive.length
-      ? '<p class="dir-also">' + "Also delivers to " + esc(state.city) + '</p>' +
-        alsoLive.map(function (g) { return dirCardHTML(g); }).join("")
-      : "";
-    if (shown) {
-      html = live.map(function (g) { return dirCardHTML(g); }).join("") + alsoHTML;
-      dirEl.classList.toggle("is-multi", shown > 1);
-    } else if (!groups.length && exampleShown && !isFiltered()) {
-      html = "";
-    } else {
-      var where = (state.city === "All" ? "" : " in " + esc(state.city)) + (state.cat === "All" ? "" : " for " + esc(state.cat.toLowerCase()));
+    function rows(list) { return '<div class="pl-home-list">' + D.list(list, ROOT) + '</div>'; }
+    if (primary.length) html += rows(primary);
+    if (state.city !== "All" && !primary.length && publicGroups.length) {
+      var none = state.city === NATIONWIDE ? "No sellers or groups with nationwide delivery yet" : "No sellers or groups in " + esc(state.city) + " yet";
+      if (state.q.trim() || state.cat !== "All") none = "No matching sellers or groups in " + esc(state.city);
+      html += '<p class="pl-home-empty">' + none + '.</p>';
+    }
+    if (filler.length) {
+      html += '<h3 class="pl-section-title">' + (state.city === NATIONWIDE ? "More sellers and groups" : "More from other states") + '</h3>' + rows(filler);
+    }
+    if (!shown) {
       var filtered = isFiltered();
-      var catOnly = state.cat !== "All" && state.city === "All" && !state.q.trim();
-      var catWords = {
-        "Foodstuff savings": "foodstuff savings groups",
-        "Meat and cow sharing": "meat and cow sharing groups",
-        "Bulk buying": "bulk buying groups",
-        "Market runners": "market runners",
-        "Food marts and wholesalers": "food marts or wholesalers",
-        "Festive hampers and packages": "hamper sellers",
-        "Meat and protein shares": "meat and protein shares",
-        "Fresh produce sellers": "fresh produce sellers",
-        "Farm direct": "farm direct sellers",
-        "Soup and kitchen prep": "soup and kitchen prep sellers"
-      };
-      var title = catOnly ? "No " + esc(catWords[state.cat] || state.cat.toLowerCase()) + " listed yet"
-        : (state.q.trim() || state.cat !== "All") ? "No groups match these filters" : (state.city !== "All" ? "No groups in " + esc(state.city) + " yet" : "No groups listed yet");
-      html = '<div class="empty"><h3>' + title + '</h3>' +
-        '<p>' + (catOnly ? "Run one? Get listed free and let new customers find you." : "Be the first to list here.") + '</p>' +
-        '<div class="empty-actions"><a class="btn btn-gold" href="?find=1" data-find-open="' + esc(state.cat !== "All" ? state.cat : "") + '" aria-haspopup="dialog">Find me a seller or group</a>' +
-        '<a class="btn btn-outline" href="#list-group" data-intent="founding" data-empty-cat="' + esc(state.cat) + '">List yours free</a></div></div>';
+      var title = filtered ? "No sellers or groups match these filters" : "No sellers or groups listed yet";
+      html = '<div class="pl-home-list"><div class="pl-empty"><h3>' + title + '</h3>' +
+        (filtered ? '<p>Try another search or choose all locations.</p>' : '<p>Know one? <a href="' + ROOT + '#list-group">Tell us</a></p>') +
+        '</div></div>';
+      if (filtered) html += '<div class="clear-row"><button class="btn btn-outline" type="button" id="clear-filters">Clear filters</button></div>';
     }
-    if (exampleShown) {
-      html += '<div class="example-block">' + cardHTML(example, { lazy: true }) +
-        '</div>';
-    }
-    if (isFiltered() && !shown) {
-      html += '<div class="clear-row"><button class="btn btn-outline" type="button" id="clear-filters">Clear filters</button></div>';
-    }
+    dirEl.classList.add("directory-compact");
+    dirEl.classList.remove("is-multi");
+    dirEl.setAttribute("aria-busy", "false");
     dirEl.innerHTML = html;
-    applyDefaultPlans(dirEl);
-    dirEl.classList.remove("is-refreshing");
-    void dirEl.offsetWidth;
-    dirEl.classList.add("is-refreshing");
+    var see = document.getElementById("directory-see-all");
+    if (see) {
+      var params = new URLSearchParams();
+      if (state.city !== "All") params.set("state", state.city);
+      if (state.q.trim()) params.set("q", state.q.trim());
+      var qs = params.toString();
+      see.setAttribute("href", ROOT + "find" + (qs ? "?" + qs : ""));
+    }
   }
 
   function applyDefaultPlans(root) {
