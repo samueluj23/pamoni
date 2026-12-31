@@ -26,11 +26,16 @@
     seller    the seller or market runner who sent the price
     whatsapp  optional. The seller's WhatsApp number, so buyers can message them.
     sellerSlug optional. The seller's page name on Pamoni, if they are listed (for example "mimi").
+              When set, the seller is credited as "Price source" with a link to their page.
+    source    optional. "organizer" (a founding Organizer sent Saturday prices), "flyer" (taken from the
+              seller's public flyer, shown as "from their flyer") or "buyer" (a shopper's "What did you pay today?" report).
     date      the day the price was sent, as YYYY-MM-DD
     category  optional. One of the nine category names, for grouping later.
 
   Rules the site follows
     Only the newest date for each item, unit and seller in a city is shown.
+    Prices are grouped by item and unit into one range (lowest to highest reported) with the report count.
+    The trend arrow compares this week's middle price with last week's (reports 8 to 14 days old), so keep old lines.
     A price older than 7 days is hidden. If every price in a city is older than 7 days,
     the city page shows "Prices are coming in" again.
     A city page is open to Google (and listed in the sitemap) only when 3 or more different
@@ -39,7 +44,7 @@
 */
 window.PAMONI_PRICES = {
   cities: [
-    { slug: "lagos", name: "Lagos", state: "Lagos", updateEvery: "each morning" },
+    { slug: "lagos", name: "Lagos", state: "Lagos", updateEvery: "once a week" },
     { slug: "abuja", name: "Abuja", state: "FCT", updateEvery: "once a week" },
     { slug: "port-harcourt", name: "Port Harcourt", state: "Rivers", updateEvery: "once a week" },
     { slug: "benin-city", name: "Benin City", state: "Edo", updateEvery: "once a week" },

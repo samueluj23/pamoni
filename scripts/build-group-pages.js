@@ -249,6 +249,31 @@ function groupPage(home, g, slug) {
     };
     if (g.location || g.city) ld["@graph"][0].areaServed = g.location || g.city;
     if (Array.isArray(g.photos) && g.photos[0] && g.photos[0].src) ld["@graph"][0].image = SITE + g.photos[0].src;
+    var org = ld["@graph"][0];
+    if (g.city || g.state) {
+      org.address = { "@type": "PostalAddress" };
+      if (g.city) org.address.addressLocality = g.city;
+      if (g.state) org.address.addressRegion = g.state;
+      org.address.addressCountry = "NG";
+    }
+    /* Packages with the prices the page already shows */
+    var offers = plansOf(g).map(function (pl) {
+      var label = pl.monthly || pl.price || "";
+      var n = amount(label);
+      if (!pl.name || n == null) return null;
+      var unit = pl.unit != null ? String(pl.unit) : String(g.priceUnit != null ? g.priceUnit : (catOf(g) === "Foodstuff savings" ? "/mo" : ""));
+      unit = unit.trim();
+      if (unit === "/mo") unit = "monthly"; else if (unit.charAt(0) === "/") unit = "per " + unit.slice(1);
+      var offer = { "@type": "Offer", name: String(pl.name), price: n, priceCurrency: "NGN", url: url };
+      var bits = [String(label) + (unit ? " " + unit : "")];
+      if (pl.weekly) bits.push(String(pl.weekly) + " weekly");
+      if (pl.total) bits.push(String(pl.total));
+      offer.description = bits.join(", ");
+      if (Array.isArray(pl.items) && pl.items.length) offer.itemOffered = { "@type": "Product", name: String(pl.name), description: pl.items.join(", ") };
+      return offer;
+    }).filter(Boolean);
+    if (offers.length) org.hasOfferCatalog = { "@type": "OfferCatalog", name: g.plansTitle || "Packages", itemListElement: offers };
+    org.parentOrganization = { "@type": "Organization", "@id": SITE + "#organization", name: "Pamoni", url: SITE };
     html = html.replace("</head>", '<script type="application/ld+json">\n' + JSON.stringify(ld, null, 2).replace(/</g, "\\u003c") + "\n<\/script>\n</head>");
   }
 
@@ -368,6 +393,7 @@ function priceShell(opts) {
     '<meta name="twitter:image" content="' + SITE + 'assets/og-image.png">',
     '<link rel="icon" href="' + root + 'assets/favicon.svg" type="image/svg+xml">',
     '<link rel="icon" href="' + root + 'assets/favicon-32.png" type="image/png" sizes="32x32">',
+    '<link rel="icon" href="' + root + 'assets/icon-192.png" type="image/png" sizes="192x192">',
     '<link rel="apple-touch-icon" href="' + root + 'assets/apple-touch-icon.png" sizes="180x180">',
     '<link rel="manifest" href="' + root + 'site.webmanifest">',
     '<link rel="preload" href="' + root + 'assets/jakarta-var.woff2" as="font" type="font/woff2" crossorigin>',
@@ -417,7 +443,7 @@ function joinButtons(cityName, root) {
 
 function cityLinkList(except, prefix) {
   return '<ul class="city-cards" id="city-cards">' + (PRICES.cities || []).filter(function (c) { return c.slug !== except; }).map(function (c) {
-    return '<li><a class="city-card" href="' + prefix + esc(c.slug) + '/"><strong>Food prices in ' + esc(c.name) + '</strong><span>' + esc(cityState(c.slug).rows ? "See prices" : "Prices are coming in") + '</span></a></li>';
+    return '<li><a class="city-card" href="' + prefix + esc(c.slug) + '/"><strong>Food prices in ' + esc(c.name) + '</strong><span>' + esc(cityState(c.slug).rows ? "See prices" : "Weekly prices start in January") + '</span></a></li>';
   }).join("") + "</ul>";
 }
 
@@ -444,36 +470,76 @@ function alertHTML(city, st) {
   ].join("\n    ");
 }
 
+function paidFormHTML(presetSlug) {
+  var opts = '<option value="">Choose a city</option>' + (PRICES.cities || []).map(function (c) {
+    return '<option value="' + esc(c.slug) + '"' + (c.slug === presetSlug ? " selected" : "") + ">" + esc(c.name) + "</option>";
+  }).join("");
+  return [
+    '<section class="price-paid" id="paid" aria-labelledby="paid-title">',
+    '  <h2 id="paid-title">What did you pay today?</h2>',
+    '  <p class="price-paid-lead">Bought foodstuff this week? Tell us the price. We check every price before it shows on the page.</p>',
+    '  <form class="paid-form" id="paid-form" novalidate>',
+    '    <input class="hp-field" type="text" name="botcheck" id="paid-honey" tabindex="-1" autocomplete="off" aria-hidden="true">',
+    '    <div class="paid-grid">',
+    '      <div class="field"><label for="paid-item">Item</label><input id="paid-item" name="item" type="text" autocomplete="off" placeholder="Rice, tomatoes, garri" required aria-describedby="e-paid-item"><p class="error" id="e-paid-item" hidden></p></div>',
+    '      <div class="field"><label for="paid-unit">Unit <span class="opt">(optional)</span></label><input id="paid-unit" name="unit" type="text" autocomplete="off" placeholder="50kg bag, basket, paint bucket"></div>',
+    '      <div class="field"><label for="paid-price">Price you paid (naira)</label><input id="paid-price" name="price" type="text" inputmode="decimal" autocomplete="off" placeholder="4500" required aria-describedby="e-paid-price"><p class="error" id="e-paid-price" hidden></p></div>',
+    '      <div class="field"><label for="paid-market">Market <span class="opt">(optional)</span></label><input id="paid-market" name="market" type="text" autocomplete="off" placeholder="Mile 12, Wuse market"></div>',
+    '      <div class="field"><label for="paid-city">City</label><select id="paid-city" name="city" required aria-describedby="e-paid-city">' + opts + '</select><p class="error" id="e-paid-city" hidden></p></div>',
+    '    </div>',
+    '    <button class="btn btn-pine" type="submit" id="paid-btn">Send price</button>',
+    '  </form>',
+    '  <p class="alert-done" id="paid-done" role="status" tabindex="-1" hidden></p>',
+    '  <p class="alert-fail" id="paid-fail" role="alert" hidden>We could not send your price right now. <a href="https://wa.me/2348036230712?text=' + encodeURIComponent("Hi Pamoni, I want to share a food price I paid today.") + '" target="_blank" rel="noopener">Send it on WhatsApp instead</a></p>',
+    '</section>'
+  ].join("\n    ");
+}
+
+function sellerLine(city, root) {
+  var text = "Hi Pamoni, I sell food in " + city.name + " and would like to send my prices.";
+  return '<p class="price-seller-ask">Sell food in ' + esc(city.name) + '? <a data-join-wa href="https://wa.me/2348036230712?text=' + encodeURIComponent(text) + '" target="_blank" rel="noopener">Send us your prices</a> or <a href="' + root + '#list-group">fill the form</a>.</p>';
+}
+
 function cityPage(city) {
   var st = cityState(city.slug);
   var root = "../../";
   var url = SITE + "prices/" + city.slug + "/";
-  var title = "Food prices in " + city.name + " today | Pamoni";
-  var desc = "Today's food prices in " + city.name + " from sellers and market runners, with the date each price was updated and a WhatsApp link to the seller.";
+  var n = esc(city.name);
+  var title = "Food prices in " + city.name + " | Pamoni";
+  var desc = "Weekly food prices in " + city.name + " from sellers, Organizers and shoppers, shown as a range with the number of reports and the date.";
+  var waAlert = "https://wa.me/2348036230712?text=" + encodeURIComponent("Hi Pamoni, please send me " + city.name + " food prices when they start.");
   var body = [
-    '<nav class="crumbs" aria-label="Breadcrumb"><a href="' + root + '">Pamoni</a><span class="crumb-item"><span class="crumb-sep" aria-hidden="true"></span><a href="../">Prices</a></span><span class="crumb-item"><span class="crumb-sep" aria-hidden="true"></span><span aria-current="page">' + esc(city.name) + '</span></span></nav>',
-    '<p class="eyebrow">Food prices</p>',
-    "<h1>Food prices in " + esc(city.name) + "</h1>",
+    '<nav class="crumbs" aria-label="Breadcrumb"><a href="' + root + '">Pamoni</a><span class="crumb-item"><span class="crumb-sep" aria-hidden="true"></span><a href="../">Prices</a></span><span class="crumb-item"><span class="crumb-sep" aria-hidden="true"></span><span aria-current="page">' + n + '</span></span></nav>',
+    "<h1>Food prices in " + n + "</h1>",
     '<div id="price-filled"' + (st.rows ? "" : " hidden") + '>',
     '  <p class="prices-updated" id="price-updated"></p>',
     '  <div class="prices-block"><ul class="price-list" id="price-rows"></ul>',
-    '  <p class="price-note">Prices are reported by sellers and shoppers and can change during the day. Confirm on WhatsApp before you pay.</p></div>',
-    '  <div class="prices-block" id="price-sellers-wrap"><h2>Buy from sellers near you</h2><div class="seller-cards" id="price-sellers"></div></div>',
-    '  <div class="prices-block"><h2>Sell foodstuff in ' + esc(city.name) + '?</h2><p>Send your prices ' + everyText(city) + ' and get your name on this page, free.</p>' + joinButtons(city.name, root) + '</div>',
+    '  <p class="price-note">Each price is a range of what sellers, Organizers and shoppers reported. Prices can change during the week, so confirm on WhatsApp before you pay.</p></div>',
+    '  <div class="prices-block" id="price-sellers-wrap" hidden><div class="seller-cards" id="price-sellers"></div></div>',
+    '  <p class="price-report" id="price-report"><a href="https://wa.me/2348036230712?text=' + encodeURIComponent("Hi Pamoni, I want to report a wrong price on the " + city.name + " prices page.") + '" target="_blank" rel="noopener">Report a wrong price</a></p>',
     "</div>",
     '<div class="price-empty" id="price-empty"' + (st.rows ? " hidden" : "") + '>',
-    "  <h2>Prices are coming in. Sellers here send them " + everyText(city) + ".</h2>",
-    "  <p>Sell foodstuff or run market errands in " + esc(city.name) + "? Send your prices and get your name on this page, free.</p>",
-    joinButtons(city.name, root),
+    '  <p class="price-empty-line">Weekly ' + n + ' prices start in January.</p>',
+    '  <form class="alert-form" id="alert-form" novalidate>',
+    '    <input class="hp-field" type="text" name="botcheck" id="alert-honey" tabindex="-1" autocomplete="off" aria-hidden="true">',
+    '    <div class="field">',
+    '      <label for="alert-wa">WhatsApp number</label>',
+    '      <input id="alert-wa" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="0803 000 0000" required aria-describedby="e-alert-wa">',
+    '      <p class="error" id="e-alert-wa" hidden></p>',
+    '    </div>',
+    '    <button class="btn btn-pine btn-block" type="submit" id="alert-btn">Get ' + n + ' prices on WhatsApp</button>',
+    '  </form>',
+    '  <p class="alert-done" id="alert-done" role="status" tabindex="-1" hidden></p>',
+    '  <p class="alert-fail" id="alert-fail" role="alert" hidden>We could not sign you up right now. <a href="' + waAlert + '" target="_blank" rel="noopener" data-alert-wa>Ask on WhatsApp instead</a></p>',
+    sellerLine(city, root),
     "</div>",
-    alertHTML(city, st),
-    '<p class="price-report" id="price-report"' + (st.rows ? '' : ' hidden') + '><a href="https://wa.me/2348036230712?text=' + encodeURIComponent("Hi Pamoni, I want to report a price on the " + city.name + " prices page.") + '" target="_blank" rel="noopener">Report a wrong price</a></p>',
+    paidFormHTML(city.slug),
     '<div class="prices-block"><h2>Other cities</h2>' + cityLinkList(city.slug, "../") + "</div>"
   ].join("\n    ");
   var ld = null;
   if (st.indexable) {
     ld = { "@context": "https://schema.org", "@graph": [
-      { "@type": "Dataset", name: "Food prices in " + city.name, description: desc, url: url, dateModified: st.latest || undefined, spatialCoverage: { "@type": "Place", name: city.name + ", Nigeria" }, creator: { "@type": "Organization", name: "Pamoni", url: SITE } },
+      { "@type": "Dataset", name: "Weekly food prices in " + city.name, description: desc, url: url, dateModified: st.latest || undefined, spatialCoverage: { "@type": "Place", name: city.name + ", Nigeria" }, creator: { "@type": "Organization", name: "Pamoni", url: SITE } },
       { "@type": "BreadcrumbList", itemListElement: [
         { "@type": "ListItem", position: 1, name: "Pamoni", item: SITE },
         { "@type": "ListItem", position: 2, name: "Prices", item: SITE + "prices/" },
@@ -488,12 +554,12 @@ function pricesHome() {
   var anyIndexable = (PRICES.cities || []).some(function (c) { return cityState(c.slug).indexable; });
   var body = [
     '<nav class="crumbs" aria-label="Breadcrumb"><a href="../">Pamoni</a><span class="crumb-item"><span class="crumb-sep" aria-hidden="true"></span><span aria-current="page">Prices</span></span></nav>',
-    '<p class="eyebrow">Food prices</p>',
     "<h1>Food prices by city</h1>",
-    '<p class="prices-intro">Food prices sent by sellers and market runners, with the date each price was updated and a WhatsApp link to the seller.</p>',
-    cityLinkList("", "")
+    '<p class="prices-intro">Weekly food prices from sellers, Organizers and shoppers. Pick your city.</p>',
+    cityLinkList("", ""),
+    paidFormHTML("")
   ].join("\n    ");
-  return priceShell({ root: "../", path: "prices/", page: "all", title: "Food prices by city in Nigeria | Pamoni", desc: "Food prices in Lagos, Abuja, Port Harcourt, Benin City, Calabar and Uyo, sent by sellers and market runners, with the seller's name and a WhatsApp link.", indexable: anyIndexable, body: body, ld: null });
+  return priceShell({ root: "../", path: "prices/", page: "all", title: "Food prices by city in Nigeria | Pamoni", desc: "Weekly food prices in Lagos, Abuja, Port Harcourt, Benin City, Calabar and Uyo, from sellers, Organizers and shoppers.", indexable: anyIndexable, body: body, ld: null });
 }
 
 /* ---------------- Run ---------------- */

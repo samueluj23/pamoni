@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Google Analytics 4 (Pamoni), loaded by analytics.js unless this browser is excluded -->
-<script src="../analytics.js?v=20261225a" defer></script>
+<script src="../analytics.js?v=20261231a" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>Vee Foodstuffs, Lagos on Pamoni</title>
@@ -31,18 +31,19 @@
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="../assets/favicon.png" type="image/png" sizes="64x64">
+<link rel="icon" href="../assets/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" sizes="180x180">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Pamoni">
 <link rel="preload" href="../assets/jakarta-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../styles.css?v=20261225a">
-<script src="../data/groups.js?v=20261225a" defer></script>
-<script src="../data/trackers.js?v=20261225a" defer></script>
-<script src="../data/prices.js?v=20261225a" defer></script>
-<script src="../prices-view.js?v=20261225a" defer></script>
-<script src="../app.js?v=20261225a" defer></script>
-<script src="../tracker.js?v=20261225a" defer></script>
+<link rel="stylesheet" href="../styles.css?v=20261231a">
+<script src="../data/groups.js?v=20261231a" defer></script>
+<script src="../data/trackers.js?v=20261231a" defer></script>
+<script src="../data/prices.js?v=20261231a" defer></script>
+<script src="../prices-view.js?v=20261231a" defer></script>
+<script src="../app.js?v=20261231a" defer></script>
+<script src="../tracker.js?v=20261231a" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -54,7 +55,38 @@
       "url": "https://usepamoni.com/vee-foodstuffs/",
       "description": "Lagos foodstuff savings group. VEE 2027 Foodstuffs Contributions at ₦4,000 weekly, with the full item list and nationwide delivery.",
       "areaServed": "Lagos State",
-      "image": "https://usepamoni.com/assets/groups/vee-flyer.jpg"
+      "image": "https://usepamoni.com/assets/groups/vee-flyer.jpg",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Lagos",
+        "addressRegion": "Lagos",
+        "addressCountry": "NG"
+      },
+      "hasOfferCatalog": {
+        "@type": "OfferCatalog",
+        "name": "Package",
+        "itemListElement": [
+          {
+            "@type": "Offer",
+            "name": "Foodstuffs package",
+            "price": 4000,
+            "priceCurrency": "NGN",
+            "url": "https://usepamoni.com/vee-foodstuffs/",
+            "description": "₦4,000 weekly",
+            "itemOffered": {
+              "@type": "Product",
+              "name": "Foodstuffs package",
+              "description": "1 bag of rice, 1 carton of spaghetti, 5 litres groundnut oil, 1 carton of Indomie, 1 carton of tomato paste, Chicken flavour Maggi, 1 crate of eggs, Milo and milk refill 400g, Custard 400g, Semo 5kg, Soft drinks, Crayfish, Live chicken, Salt, Sugar, Red oil"
+            }
+          }
+        ]
+      },
+      "parentOrganization": {
+        "@type": "Organization",
+        "@id": "https://usepamoni.com/#organization",
+        "name": "Pamoni",
+        "url": "https://usepamoni.com/"
+      }
     },
     {
       "@type": "BreadcrumbList",

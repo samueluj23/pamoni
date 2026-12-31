@@ -1614,3 +1614,33 @@ html.festive-xmas .festive-xmas-msg,html.festive-ny .festive-ny-msg{display:inli
 .festive-bar :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media (min-width:480px){.festive-text{font-size:.875rem}}
 .festive-nowrap{white-space:nowrap}
+
+/* ---------- Next version: weekly price ranges, buyer price form, directory trim ---------- */
+.price-range{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start}
+.price-range .price-meta{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:.875rem;color:var(--slate)}
+.price-range .price-source{grid-column:1/-1;margin:0;font-size:.875rem;line-height:1.5;color:var(--ink)}
+.price-source a{display:inline-flex;align-items:center;min-height:24px;position:relative;color:var(--leaf);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.price-source a::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:44px;transform:translateY(-50%)}
+.price-trend{display:inline-flex;align-items:center;gap:4px;font-weight:600;color:var(--ink)}
+.price-trend svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.price-trend-up{color:var(--clay)}
+.price-trend-down{color:#166B3A}
+@media (max-width:599px){.price-range{grid-template-columns:minmax(0,1fr) auto}.price-range .price-amount{text-align:right}}
+.price-empty-line{margin:0 0 16px!important;font-family:var(--display);font-weight:700;font-size:1.125rem;color:var(--pine)}
+.price-empty .alert-form{margin-top:4px}
+.price-empty .field{margin-bottom:12px}
+.price-seller-ask{margin:16px 0 0!important;font-size:.9375rem;line-height:1.6;color:var(--slate)}
+.price-seller-ask a{display:inline-flex;align-items:center;min-height:24px;position:relative;color:var(--leaf);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.price-seller-ask a::after{content:"";position:absolute;left:-2px;right:-2px;top:50%;height:44px;transform:translateY(-50%)}
+.price-paid{margin:28px 0 0;padding:22px 20px;border:1px solid var(--line);border-radius:16px;background:var(--white)}
+.price-paid h2{margin:0 0 6px;font-size:1.25rem;color:var(--pine)}
+.price-paid-lead{margin:0 0 16px;font-size:.9375rem;line-height:1.55;color:var(--slate)}
+.paid-grid{display:grid;gap:0 16px}
+@media (min-width:640px){.paid-grid{grid-template-columns:1fr 1fr}}
+.paid-form .btn{min-width:160px}
+.paid-form .field{margin-bottom:14px}
+.groups-find-after{margin:20px 0 0;font-size:.9375rem;color:var(--slate)}
+.groups-find-after a{display:inline-flex;align-items:center;min-height:24px;position:relative;color:var(--leaf);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.groups-find-after a::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:44px;transform:translateY(-50%)}
+.offer-trust{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:6px}
+.offer-trust li{font-size:.875rem;line-height:1.5;color:rgba(251,247,238,.86)}

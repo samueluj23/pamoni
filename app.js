@@ -693,13 +693,6 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
       box.hidden = !(showLoc || showCat || showSearch);
       box.classList.toggle("has-search", showSearch);
     }
-    var lead = document.getElementById("groups-lead");
-    if (lead) {
-      var any = showLoc || showCat || showSearch;
-      lead.textContent = any
-        ? (showLoc || showCat ? "Founding groups are joining now. Filter by location or category." : "Founding groups are joining now. Search by group name or city.")
-        : "Verified groups currently open for members.";
-    }
   }
 
   /* Compact directory card: scan and compare, opens the full group view */
@@ -2650,14 +2643,14 @@ var WEB3FORMS_KEY = "65df9c75-1080-4b23-8cbc-e96f34219c7c";
     var cities = window.PamoniPrices.citiesWithPrices(P);
     if (!cities.length) return;
     var pick = cities.filter(function (c) { return c.slug === "lagos"; })[0] || cities[0];
-    var rows = pick.rows.slice(0, 6);
-    document.getElementById("prices-title").textContent = "Today's food prices in " + pick.name;
-    document.getElementById("prices-updated").textContent = "Last updated " + window.PamoniPrices.niceDate(pick.latest);
+    var rows = window.PamoniPrices.rangeRows(P, pick.slug).slice(0, 6);
+    document.getElementById("prices-title").textContent = "This week's food prices in " + pick.name;
+    document.getElementById("prices-updated").textContent = "Updated " + window.PamoniPrices.niceDate(pick.latest);
     document.getElementById("prices-all").setAttribute("href", ROOT + "prices/" + pick.slug + "/");
     document.getElementById("price-cities").innerHTML = cities.map(function (c) {
       return '<a class="price-city" href="' + ROOT + 'prices/' + esc(c.slug) + '/">' + esc(c.name) + '</a>';
     }).join("");
-    document.getElementById("prices-short").innerHTML = rows.map(function (r) { return window.PamoniPrices.rowHTML(r, ROOT); }).join("");
+    document.getElementById("prices-short").innerHTML = rows.map(function (r) { return window.PamoniPrices.rangeHTML(r, ROOT); }).join("");
     sec.hidden = false;
   })();
 

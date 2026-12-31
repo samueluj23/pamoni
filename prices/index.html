@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <!-- Built by scripts/build-group-pages.js. Edit data/prices.js, then rebuild. -->
 <!-- Google Analytics 4 (Pamoni), loaded by analytics.js unless this browser is excluded -->
-<script src="../analytics.js?v=20261225a" defer></script>
+<script src="../analytics.js?v=20261231a" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>Food prices by city in Nigeria | Pamoni</title>
-<meta name="description" content="Food prices in Lagos, Abuja, Port Harcourt, Benin City, Calabar and Uyo, sent by sellers and market runners, with the seller&#39;s name and a WhatsApp link.">
+<meta name="description" content="Weekly food prices in Lagos, Abuja, Port Harcourt, Benin City, Calabar and Uyo, from sellers, Organizers and shoppers.">
 <meta name="theme-color" content="#0B3B2E">
 <meta name="robots" content="noindex, follow">
 <link rel="canonical" href="https://usepamoni.com/prices/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Pamoni">
 <meta property="og:title" content="Food prices by city in Nigeria | Pamoni">
-<meta property="og:description" content="Food prices in Lagos, Abuja, Port Harcourt, Benin City, Calabar and Uyo, sent by sellers and market runners, with the seller&#39;s name and a WhatsApp link.">
+<meta property="og:description" content="Weekly food prices in Lagos, Abuja, Port Harcourt, Benin City, Calabar and Uyo, from sellers, Organizers and shoppers.">
 <meta property="og:url" content="https://usepamoni.com/prices/">
 <meta property="og:image" content="https://usepamoni.com/assets/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -23,17 +23,18 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@usepamoni">
 <meta name="twitter:title" content="Food prices by city in Nigeria | Pamoni">
-<meta name="twitter:description" content="Food prices in Lagos, Abuja, Port Harcourt, Benin City, Calabar and Uyo, sent by sellers and market runners, with the seller&#39;s name and a WhatsApp link.">
+<meta name="twitter:description" content="Weekly food prices in Lagos, Abuja, Port Harcourt, Benin City, Calabar and Uyo, from sellers, Organizers and shoppers.">
 <meta name="twitter:image" content="https://usepamoni.com/assets/og-image.png">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../assets/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" sizes="180x180">
 <link rel="manifest" href="../site.webmanifest">
 <link rel="preload" href="../assets/jakarta-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../styles.css?v=20261225a">
-<script src="../data/prices.js?v=20261225a" defer></script>
-<script src="../prices-view.js?v=20261225a" defer></script>
+<link rel="stylesheet" href="../styles.css?v=20261231a">
+<script src="../data/prices.js?v=20261231a" defer></script>
+<script src="../prices-view.js?v=20261231a" defer></script>
 </head>
 <body data-root="../" data-price-page="all">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -43,10 +44,26 @@
 </div></header>
 <main id="main" class="prices-page"><div class="prices-inner">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="../">Pamoni</a><span class="crumb-item"><span class="crumb-sep" aria-hidden="true"></span><span aria-current="page">Prices</span></span></nav>
-    <p class="eyebrow">Food prices</p>
     <h1>Food prices by city</h1>
-    <p class="prices-intro">Food prices sent by sellers and market runners, with the date each price was updated and a WhatsApp link to the seller.</p>
-    <ul class="city-cards" id="city-cards"><li><a class="city-card" href="lagos/"><strong>Food prices in Lagos</strong><span>Prices are coming in</span></a></li><li><a class="city-card" href="abuja/"><strong>Food prices in Abuja</strong><span>Prices are coming in</span></a></li><li><a class="city-card" href="port-harcourt/"><strong>Food prices in Port Harcourt</strong><span>Prices are coming in</span></a></li><li><a class="city-card" href="benin-city/"><strong>Food prices in Benin City</strong><span>Prices are coming in</span></a></li><li><a class="city-card" href="calabar/"><strong>Food prices in Calabar</strong><span>Prices are coming in</span></a></li><li><a class="city-card" href="uyo/"><strong>Food prices in Uyo</strong><span>Prices are coming in</span></a></li></ul>
+    <p class="prices-intro">Weekly food prices from sellers, Organizers and shoppers. Pick your city.</p>
+    <ul class="city-cards" id="city-cards"><li><a class="city-card" href="lagos/"><strong>Food prices in Lagos</strong><span>Weekly prices start in January</span></a></li><li><a class="city-card" href="abuja/"><strong>Food prices in Abuja</strong><span>Weekly prices start in January</span></a></li><li><a class="city-card" href="port-harcourt/"><strong>Food prices in Port Harcourt</strong><span>Weekly prices start in January</span></a></li><li><a class="city-card" href="benin-city/"><strong>Food prices in Benin City</strong><span>Weekly prices start in January</span></a></li><li><a class="city-card" href="calabar/"><strong>Food prices in Calabar</strong><span>Weekly prices start in January</span></a></li><li><a class="city-card" href="uyo/"><strong>Food prices in Uyo</strong><span>Weekly prices start in January</span></a></li></ul>
+    <section class="price-paid" id="paid" aria-labelledby="paid-title">
+      <h2 id="paid-title">What did you pay today?</h2>
+      <p class="price-paid-lead">Bought foodstuff this week? Tell us the price. We check every price before it shows on the page.</p>
+      <form class="paid-form" id="paid-form" novalidate>
+        <input class="hp-field" type="text" name="botcheck" id="paid-honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="paid-grid">
+          <div class="field"><label for="paid-item">Item</label><input id="paid-item" name="item" type="text" autocomplete="off" placeholder="Rice, tomatoes, garri" required aria-describedby="e-paid-item"><p class="error" id="e-paid-item" hidden></p></div>
+          <div class="field"><label for="paid-unit">Unit <span class="opt">(optional)</span></label><input id="paid-unit" name="unit" type="text" autocomplete="off" placeholder="50kg bag, basket, paint bucket"></div>
+          <div class="field"><label for="paid-price">Price you paid (naira)</label><input id="paid-price" name="price" type="text" inputmode="decimal" autocomplete="off" placeholder="4500" required aria-describedby="e-paid-price"><p class="error" id="e-paid-price" hidden></p></div>
+          <div class="field"><label for="paid-market">Market <span class="opt">(optional)</span></label><input id="paid-market" name="market" type="text" autocomplete="off" placeholder="Mile 12, Wuse market"></div>
+          <div class="field"><label for="paid-city">City</label><select id="paid-city" name="city" required aria-describedby="e-paid-city"><option value="">Choose a city</option><option value="lagos">Lagos</option><option value="abuja">Abuja</option><option value="port-harcourt">Port Harcourt</option><option value="benin-city">Benin City</option><option value="calabar">Calabar</option><option value="uyo">Uyo</option></select><p class="error" id="e-paid-city" hidden></p></div>
+        </div>
+        <button class="btn btn-pine" type="submit" id="paid-btn">Send price</button>
+      </form>
+      <p class="alert-done" id="paid-done" role="status" tabindex="-1" hidden></p>
+      <p class="alert-fail" id="paid-fail" role="alert" hidden>We could not send your price right now. <a href="https://wa.me/2348036230712?text=Hi%20Pamoni%2C%20I%20want%20to%20share%20a%20food%20price%20I%20paid%20today." target="_blank" rel="noopener">Send it on WhatsApp instead</a></p>
+    </section>
 </div></main>
 <footer class="site-footer"><div class="container footer-inner">
   <div class="footer-brand"><a class="brand" href="../" aria-label="Pamoni home"><img src="../assets/pamoni-pfp-1-together-p.svg" alt="" width="32" height="32" class="brand-mark" loading="lazy"><span class="brand-name">Pamoni</span></a>
