@@ -112,6 +112,7 @@ const wrangler = {
   vars: {
     WEB3FORMS_KEY: key[1],
     ALLOWED_HOSTS: ["usepamoni.com","www.usepamoni.com",cfg.stagingHost].filter(Boolean).join(",")
+,    TURNSTILE_SITE_KEY: cfg.turnstileSiteKey || ""
   }
 };
 fs.writeFileSync(path.join(OUT,"..","wrangler.json"),JSON.stringify(wrangler,null,2)+"\n");
