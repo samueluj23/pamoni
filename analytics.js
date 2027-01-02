@@ -240,7 +240,7 @@
   /* The static listing link works before app.js replaces it. Read no contact details here. */
   document.addEventListener("click", function (e) {
     try {
-      var a = e.target && e.target.closest ? e.target.closest("a.cta-btn[data-contact], a.cta-btn[href*='#pamoni-wa=']") : null;
+      var a = e.target && e.target.closest ? e.target.closest("a.cta-btn[href^='https://wa.me/']") : null;
       if (!a || a.hasAttribute("data-wa") || a.hasAttribute("data-wa-bar")) return;
       if (a.closest(".listing, .dir-card, form")) return;
       window.PamoniCount("wa-tap", (document.body.getAttribute("data-page-group") || "").trim().toLowerCase());

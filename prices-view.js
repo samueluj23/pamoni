@@ -31,8 +31,13 @@
     if (!m) return "";
     return (+m[3]) + " " + MONTHS[+m[2] - 1] + " " + m[1];
   }
+  function decodeContact(v) {
+    v = String(v == null ? "" : v);
+    if (v.indexOf("enc:") !== 0) return v;
+    try { return atob(v.slice(4)).split("").reverse().join(""); } catch (e) { return ""; }
+  }
   function waNumber(num) {
-    if (String(num || "").indexOf("enc:") === 0) return String(num);
+    num = decodeContact(num);
     var d = String(num || "").replace(/\D/g, "");
     if (d.charAt(0) === "0") d = "234" + d.slice(1);
     return d;
@@ -90,7 +95,7 @@
     var sellerHTML = "";
     if (seller && wa) {
       var text = "Hi " + seller + ", I saw your " + String(r.item).trim() + " price on Pamoni.";
-      sellerHTML = '<a href="#pamoni-wa=' + encodeURIComponent(window.PamoniContact.stored(wa)) + '&text=' + encodeURIComponent(text) + '" target="_blank" rel="noopener" data-price-wa="' + esc(seller) + '">' + WA_ICON.replace("<svg ", '<svg style="width:16px;height:16px;fill:currentColor" ') + esc(seller) + ' on WhatsApp</a>';
+      sellerHTML = '<a href="https://wa.me/' + wa + '?text=' + encodeURIComponent(text) + '" target="_blank" rel="noopener" data-price-wa="' + esc(seller) + '">' + WA_ICON.replace("<svg ", '<svg style="width:16px;height:16px;fill:currentColor" ') + esc(seller) + ' on WhatsApp</a>';
     } else if (seller && r.sellerSlug) {
       sellerHTML = '<a href="' + esc(root + String(r.sellerSlug) + "/") + '">' + esc(seller) + '</a>';
     } else if (seller) {
@@ -370,7 +375,7 @@
       var wa = waNumber(r.whatsapp);
       var items = rows.filter(function (x) { return String(x.seller || "").trim().toLowerCase() === key; }).map(function (x) { return String(x.item).trim(); });
       cards.push('<div class="seller-card"><h3>' + esc(name) + '</h3><p>' + esc(items.join(", ")) + '</p>' +
-        (wa ? '<a class="btn-wa" data-seller-wa href="#pamoni-wa=' + encodeURIComponent(window.PamoniContact.stored(wa)) + '&text=' + encodeURIComponent("Hi " + name + ", I found you on Pamoni and would like to ask about your prices.") + '" target="_blank" rel="noopener">Message on WhatsApp</a>' : '') +
+        (wa ? '<a class="btn-wa" data-seller-wa href="https://wa.me/' + wa + '?text=' + encodeURIComponent("Hi " + name + ", I found you on Pamoni and would like to ask about your prices.") + '" target="_blank" rel="noopener">Message on WhatsApp</a>' : '') +
         '</div>');
     });
     box.innerHTML = "";

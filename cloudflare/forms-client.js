@@ -178,7 +178,7 @@
     var actions = document.createElement("div");
     actions.className = "pamoni-form-error-actions";
     actions.appendChild(tryAgain);
-    var sourceWa = document.querySelector("#claim-send-error a[data-contact], #fallback-wa, a[data-contact]");
+    var sourceWa = document.querySelector("#claim-send-error a[href^='https://wa.me/'], #fallback-wa, a[href^='https://wa.me/']");
     if (sourceWa) {
       var wa = sourceWa.cloneNode(true);
       wa.hidden = false;

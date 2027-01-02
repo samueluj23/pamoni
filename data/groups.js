@@ -892,7 +892,6 @@ window.LIVE_GROUPS = [
     "facebook": "https://www.facebook.com/profile.php?id=61574498348521",
     "facebookName": "Annie's Super Stores",
     "preferFacebook": true,
-    "sellAllLabel": "See everything she sells",
     "productGroups": [
       {"name":"Seafood","icon":"seafood","items":["Fresh shrimps","Fresh crabs","Fresh seafood","Periwinkle (fresh and dried)"]},
       {"name":"Dried fish","icon":"fish","items":["Stockfish, different types","Stockfish cutlets","Dried fishes","Deboned bonga","Kpanla fish","Bayelsa magala","Deboned Bayelsa magala","River catfish cut cut","Sole fish"]},
